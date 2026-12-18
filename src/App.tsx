@@ -1,0 +1,205 @@
+import {useEffect,useRef,useState,type MouseEvent} from 'react'
+import {ScanLine,LayoutGrid,Search,ChevronDown,Languages,Star,ShieldCheck,FileText,Image,Check,Globe2,Sparkles,X,Menu,LockKeyhole,Layers,Files,SlidersHorizontal} from 'lucide-react'
+import {Lab} from './Lab'
+import {catalog,accept,isHeic,heicAccept,limit,flexible,extra,translate,validType,pathFor,kindCheck,type Language,type Tool,type ID,type Input,type Local} from './catalog'
+import {Chain,Mark,Drop,Layer,Glyph,Info,Alert} from './ui'
+import {Workspace} from './Workspace'
+import {Studio} from './Studio'
+import {Passport} from './Passport'
+import {PdfPro} from './PdfPro'
+import {countries,artName} from './countries'
+import {Finder,resultName,resultPath,otherResults} from './Finder'
+import {findTools} from './discover'
+import {Guides} from './Guides'
+import {Exams} from './ExamPages'
+import {directory} from './exams'
+import {lessons,library} from './lessons'
+import {refreshHead} from './seo'
+import './pro.css'
+import './directory.css'
+import './discovery.css'
+import {Office} from './Office'
+import {Forms} from './Forms'
+import {isOffice,officeInputs,officeFile,officeAccept,groups,hubs,matching,formId,shortcut} from './collections'
+
+type Tab='scan'|'privacy'|'all'|'image'|'pdf'|'star'
+type Popup='privacy'|'how'|'pick'|'menu'|'language'|'tools'|'finder'|null
+export const oneOnly=(id:ID)=>isOffice(id)||id==='add-image-to-pdf'||id==='sign-pdf'||id==='delete-pdf-pages'||shortcut(id)==='pdf-to-images'?true:extra(id)?limit(id)===1:['passport-photo','edit-pdf','watermark-pdf','page-numbers'].includes(id)||id==='split-pdf'||id==='organize-pdf'||id==='pdf-to-images'
+export function App({initialPath}:{initialPath:string}){
+ const [path,setPath]=useState(initialPath)
+ const [preset,setPreset]=useState('')
+ const [files,choose]=useState<File[]>([])
+ const [popup,setPopup]=useState<Popup>(null)
+ const [fav,setFav]=useState<string[]>([])
+ const [tab,setTab]=useState<Tab>('all')
+ const [query,search]=useState('')
+ const [err,error]=useState('')
+ const [warn,warnStorage]=useState('')
+ const [pending,select]=useState<File[]>([])
+ const input=useRef<HTMLInputElement>(null)
+ const lang:Language=path.split('/')[1]==='hi'?'hi':'en'
+ const t=translate(lang),tools=catalog(t)
+ const local=path.replace(/^\/hi(\/|$)/,'/').split('/')
+ const slug=['forms','guides','exams'].includes(local[1])&&local[2]?local[1]+'/'+local[2]:local[1]||'',studio=slug==='studio',place=slug==='passport-photo'?(local[2]||''):''
+ const collections=hubs(t),hub=collections.find(h=>h.id===slug)
+ const lesson=lessons(t).find(x=>x.slug===slug),isGuide=slug==='guides'||!!lesson
+ const exam=slug.startsWith('exams/')?directory(t).find(e=>slug==='exams/'+e.id):undefined,isExam=slug==='exams'||!!exam
+ const tool=tools.find(a=>a.id===slug),home=!(studio||tool||hub||isGuide||isExam)
+ const parent=tool&&collections.find(c=>c.tools.includes(tool.id))
+ const b=(name:string)=>pathFor(lang,name)
+ const privacy=t('Privacy','गोपनीयता'),how=t('How it works','कैसे काम करता है'),all=t('All tools','सभी टूल')
+ const close=()=>{setPopup(null);select([])}
+ const navigate=(href:string,items:File[]=[])=>{
+   const [pathname,hash='']=href.split('#')
+   if(href!==location.pathname+location.hash)window.history.pushState(null,'',href)
+   setPreset(hash?'#'+hash:'');setPath(pathname);choose(items);search('');setTab('all');error('');close();window.scrollTo(0,0)
+ }
+ const follow=(href:string)=>(e:MouseEvent<HTMLAnchorElement>)=>{
+  if(e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return
+  e.preventDefault();navigate(href)
+ }
+ const changeLang=(l:Language)=>{
+  const url=pathFor(l,slug+(place?'/'+place:''));history.replaceState(null,'',url+preset);setPath(url);close()
+ }
+ useEffect(()=>{
+   try{const a=JSON.parse(localStorage.getItem('petal-stars')||'[]');if(Array.isArray(a))setFav(a)}catch{}
+   setPreset(location.hash)
+   const back=()=>{setPreset(location.hash);setPath(location.pathname);close();choose([]);search('');setTab('all');error('')}
+   const outside=(e:Event)=>{if(!(e.target as HTMLElement)?.closest?.('.pop-root'))setPopup(p=>p==='language'||p==='tools'||p==='menu'?null:p)}
+   const prevent=(e:Event)=>e.preventDefault()
+   window.addEventListener('popstate',back);document.addEventListener('pointerdown',outside)
+   window.addEventListener('dragover',prevent);window.addEventListener('drop',prevent)
+   return()=>{window.removeEventListener('popstate',back);document.removeEventListener('pointerdown',outside);window.removeEventListener('dragover',prevent);window.removeEventListener('drop',prevent)}
+ },[])
+ useEffect(()=>{
+  refreshHead(lang,slug+(place?'/'+place:''))
+ },[path])
+ useEffect(()=>{
+  const keys=(e:KeyboardEvent)=>{
+    if(e.key==='Escape'&&!e.isComposing&&(popup==='finder'||popup==='pick')){e.preventDefault();close();return}
+    if(e.key==='Escape'&&(popup==='language'||popup==='tools'||popup==='menu'))close()
+    if(e.key==='/'&&!popup&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!(e.target as Element)?.closest?.('input,textarea,select,[contenteditable],dialog')){
+      e.preventDefault()
+      if(home){input.current?.focus({preventScroll:true});input.current?.scrollIntoView({block:'center'})}
+      else setPopup('finder')
+    }
+  }
+  window.addEventListener('keydown',keys);return()=>window.removeEventListener('keydown',keys)
+ },[path,popup])
+ function star(id:ID){
+  const next=fav.includes(id)?fav.filter(x=>x!==id):fav.concat(id)
+  setFav(next);try{localStorage.setItem('petal-stars',JSON.stringify(next))}catch{warnStorage(t('Favorites are available for this visit only.','पसंदीदा टूल सिर्फ़ इस सत्र तक रहेंगे।'))}
+ }
+ function receive(a:File[]){
+  if(a.length===1&&officeFile(a[0].name))return navigate(b(officeFile(a[0].name)),a)
+  if(a.some(f=>officeFile(f.name)))return error(t('Open one Office document at a time.','एक बार में एक Office दस्तावेज़ खोलें।'))
+  if(a.length&&a.every(isHeic))return navigate(b('heic-to-jpg'),a)
+  const problem=kindCheck(a,t)
+  error(problem)
+  if(!problem){select(a);setPopup('pick')}
+ }
+ const tabs:[Tab,string,typeof Image][]=[['all',all,LayoutGrid],['pdf',t('PDF tools','PDF टूल'),FileText],['image',t('Image tools','इमेज टूल'),Image],['scan',t('Scans','स्कैन'),ScanLine],['privacy',privacy,ShieldCheck],['star',t('Favorites','पसंदीदा'),Star]]
+ const choices=tools.filter(x=>(tab==='all'||tab===x.kind&&!formId(x.id)||tab==='image'&&flexible(x.id)||tab==='scan'&&['scan-to-pdf','ocr-pdf','scan-cleanup','duplex-pdf','split-spreads','booklet-pdf','pdf-to-text','split-by-size','compare-pdf'].includes(x.id)||tab==='privacy'&&['remove-metadata','redact-pdf','watermark-pdf','upload-check'].includes(x.id)||tab==='star'&&fav.includes(x.id)))
+ const matches=findTools(choices,query)
+ const more=tab==='all'?otherResults(query,t):[]
+ const first=more[0]?.href||(matches[0]?resultPath(matches[0],t):undefined)
+ const searchTitle=t('Search tools','टूल खोजें')
+ const examsLink=<a className="navlink exams-link" href={b('exams')} onClick={follow(b('exams'))}>{t('Exams','परीक्षाएँ')}</a>
+ const guidesLink=<a className="navlink" href={b('guides')} onClick={follow(b('guides'))}>{t('Guides','गाइड')}</a>
+ const assurance=t('No sign-up · Files stay on this device','बिना साइन अप · फ़ाइलें इसी डिवाइस पर रहती हैं')
+ const alternate=pathFor(lang==='hi'?'en':'hi',slug+(place?'/'+place:''))
+ const shortcuts=[
+   [b('exams'),t('Exam photo & signature','परीक्षा फ़ोटो और हस्ताक्षर')],
+   [b('compress-image')+'#kb=50',t('Photo to 50 KB','फ़ोटो 50 KB में')],
+   [b('pdf-to-word'),t('PDF to Word','PDF से Word')],
+   [b('merge-pdf'),t('Merge PDFs','PDF जोड़ें')],
+   [b('compress-pdf')+'#kb=2000',t('PDF to 2 MB','PDF 2 MB में')]
+ ]
+ const display=(a:Tool)=> <a key={a.id} className="pickitem" href={b(a.id)} onClick={follow(b(a.id))}><Glyph tool={a}/>{a.title}</a>
+ const kinds=groups(t).map(section=><div className="menu-col" key={section.title}><strong>{section.title}</strong>
+ {section.links.map(display)}
+ {section.hub&&<a className="directory-link" href={b(section.hub)} onClick={follow(b(section.hub))}>{section.hub==='forms'?t('View all forms','सभी फ़ॉर्म देखें'):t('View all','सभी देखें')}</a>}</div>)
+ const collectionNav=<>{collections.map(h=><a className="navlink" key={h.id} href={b(h.id)} onClick={follow(b(h.id))}>{h.title}</a>)}</>
+ const howLink=<button className="navlink" onClick={()=>setPopup('how')}>{how}</button>
+ const privacyLink=<button className="navlink" onClick={()=>setPopup('privacy')}>{privacy}</button>
+ const studioBtn=<a href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav"><Sparkles size={17} strokeWidth={2.1}/>{t('Studio','स्टूडियो')}</a>
+ const types=Array.from(new Set(pending.map(f=>validType(f))))
+ const fit=tools.filter(a=>a.id!==slug&&!formId(a.id)&&!officeInputs[a.id]&&a.id!=='heic-to-jpg'&&pending.every(f=>matching(a.id,f))&&(types.length===1&&types[0]===a.kind||flexible(a.id)||a.id==='combine-pdfs')&&(extra(a.id)?pending.length<=limit(a.id):pending.length===1||!oneOnly(a.id)))
+ return <Chain.Provider value={receive}>
+ <header className="top"><div className="shell header-inner">
+ <a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a>
+ <nav className="desktop"><div className="pop-root">
+ <button className={'navlink '+(popup==='tools'?'active':'')} onClick={()=>setPopup(popup==='tools'?null:'tools')} aria-expanded={popup==='tools'}>{all}<ChevronDown size={15}/></button>
+ {popup==='tools'&&<div className="pop mega directory">{kinds}<a className="directory-all" href={b('')+'#tools'} onClick={e=>{follow(b(''))(e);requestAnimationFrame(()=>document.getElementById('tools')?.scrollIntoView())}}><LayoutGrid size={17}/>{t('Browse all 44 tools and 3 forms','सभी 44 टूल और 3 फ़ॉर्म देखें')}</a></div>}
+ </div><a className="navlink" href={b('forms')} onClick={follow(b('forms'))}>{t('Forms','फ़ॉर्म')}</a>{examsLink}{guidesLink}{privacyLink}</nav>
+ <div className="actions"><button className="round quick-find" aria-label={searchTitle} title={searchTitle+' (/)'} onClick={()=>setPopup('finder')}><Search size={20}/></button><div className="pop-root">
+ <button className="navlink lang-toggle" onClick={()=>setPopup(popup==='language'?null:'language')} aria-expanded={popup==='language'} aria-label={t('Language, English','भाषा, हिन्दी')}><Globe2 size={18}/><span>{t('English','हिन्दी')}</span><ChevronDown size={14}/></button>
+ {popup==='language'&&<div className="pop lang-menu">{(['en','hi'] as const).map(l=><button key={l} lang={l} onClick={()=>changeLang(l)}>{l==='hi'?'हिन्दी':'English'}{l===lang&&<Check size={17}/>}</button>)}</div>}</div>
+ {studioBtn}
+ <div className="mobile pop-root"><button className="round" onClick={()=>setPopup(popup==='menu'?null:'menu')} aria-expanded={popup==='menu'} aria-label={t('Menu','मेन्यू')}><Menu/></button>
+ {popup==='menu'&&<div className="pop mobmenu"><a className="navlink" href={b('')} onClick={follow(b(''))}>{all}</a>{collectionNav}{examsLink}{guidesLink}{howLink}{privacyLink}</div>}</div>
+ </div>
+ </div></header>
+ {home?<main>
+ <section className="hero">
+ <div className="artwrap" aria-hidden="true"><img className="art left" src="/folder.svg" alt=""/><img className="art right" src="/paper.svg" alt=""/></div>
+ <div className="intro">
+ <h1>{t('Free PDF & ','मुफ़्त PDF और ')}<span>{t('image tools','इमेज टूल')}</span></h1>
+ <p>{t('Edit, convert and compress files with 44 tools and 3 forms.','44 टूल और 3 फ़ॉर्म से फ़ाइलें एडिट करें, बदलें और छोटी करें।')}</p>
+ <Drop home accepts={accept()+','+heicAccept+','+officeAccept} t={t} onFiles={receive}><span className="formats">PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, HEIC</span></Drop>
+ <Alert text={err}/>
+ <button className="trust" onClick={()=>setPopup('privacy')}><ShieldCheck size={16} strokeWidth={2.25}/>{assurance}</button>
+ </div></section>
+ <section className="shell tools" id="tools" aria-label={all}>
+ <div className="toolbar"><div className="tabs" role="group" aria-label={t('Filter tools','टूल छाँटें')}>{tabs.map(([id,name,Icon])=><button key={id} className="tab" aria-pressed={tab===id} onClick={()=>{setTab(id);search('')}}><Icon size={17} strokeWidth={2}/>{name}</button>)}</div>
+ <label className="search"><Search size={19}/><input type="search" ref={input} maxLength={120} autoComplete="off" spellCheck={false} enterKeyHint="go" placeholder={t('Search tools, formats or sizes','टूल, फ़ॉर्मैट या साइज़ खोजें')} aria-label={searchTitle} aria-controls="results" value={query} onChange={e=>search(e.target.value)} onKeyDown={e=>{
+   if(e.nativeEvent.isComposing)return
+   if(e.key==='Enter'&&first){e.preventDefault();navigate(first)}
+   if(e.key==='ArrowDown'&&first){e.preventDefault();document.querySelector<HTMLElement>('#results a')?.focus()}
+   if(e.key==='Escape'){e.preventDefault();if(query)search('');else input.current?.blur()}
+ }}/>{!query&&<kbd>/</kbd>}</label></div>
+ {warn&&<p>{warn}</p>}
+ {tab==='all'&&!query&&<><nav className="trending" aria-label={t('Quick tasks','झटपट काम')}><span>{t('Quick start','सीधे खोलें')}</span>{shortcuts.map(([url,label])=><a key={url} href={url} onClick={follow(url)}>{label}</a>)}</nav><nav className="mobile-collections">{collectionNav}{examsLink}</nav></>}
+ <div id="results"><div role="status" className="match-status">{query&&<>{matches.length+more.length}{t(' results',' परिणाम')}{first&&<span>{t('Press Enter to open the first','पहला खोलने के लिए Enter दबाएँ')}</span>}<button className="text-btn" onClick={()=>{search('');input.current?.focus()}}><X size={14}/>{t('Clear','हटाएँ')}</button></>}</div>
+ {more.length>0&&<div className="guide-links">{more.map(({href,title,Icon})=><a key={href} href={href} onClick={follow(href)}><Icon size={17}/>{title}</a>)}</div>}
+ <div className="cards">{matches.map(hit=>{const tool=hit.tool,url=resultPath(hit,t);return <article className="card" key={tool.id}>
+ <a href={url} onClick={follow(url)}><Glyph tool={tool}/><h2>{resultName(hit,t)}</h2><p>{tool.description}</p></a>
+ <button className="round star" aria-pressed={fav.includes(tool.id)} onClick={()=>star(tool.id)} title={fav.includes(tool.id)?t('Remove from favorites','पसंदीदा से हटाएँ'):t('Save to favorites','पसंदीदा में रखें')} aria-label={t('Favorite ','पसंदीदा ')+tool.title}><Star size={19} strokeWidth={1.8} fill={fav.includes(tool.id)?'currentColor':'none'}/></button>
+ </article>})}</div>
+ </div>
+ {!matches.length&&!more.length&&<div className="empty">{tab==='star'?<Star/>:<Search/>}<h2>{tab==='star'&&!fav.length?t('No favorites yet','अभी कोई पसंदीदा टूल नहीं है'):t('No matching tools','कोई टूल नहीं मिला')}</h2><p>{tab==='star'&&!fav.length?t('Select the star on a tool to keep it here.','किसी टूल को यहाँ रखने के लिए उसके तारे पर क्लिक करें।'):t('Try a shorter search or browse all tools.','छोटे शब्द खोजें या सभी टूल देखें।')}</p><button className="button soft" onClick={()=>{setTab('all');search('')}}>{all}</button></div>}
+ <div className="promo"><img width="1200" height="630" loading="lazy" className="mini-illustration" src={artName('studio',lang)} alt={t('Pack a photo, signature and PDF together','फ़ोटो, हस्ताक्षर और PDF का पैक')}/><div className="grow"><h2>{t('One application, many file limits?','एक आवेदन में कई अलग फ़ाइल सीमाएँ?')}</h2><p>{t('Set the rules in Studio and download your whole pack in one ZIP.','Studio में शर्तें तय करें और सारा काम एक ZIP में डाउनलोड करें।')}</p></div><a href={b('studio')} onClick={follow(b('studio'))} className="button primary"><Sparkles size={17}/>{t('Try Studio','स्टूडियो आज़माएँ')}</a></div>
+ </section>
+ </main>:<main className="work-bg"><div className="work shell">
+ <nav className="crumb" aria-label={t('Breadcrumb','पेज की स्थिति')}><a href={b('')} onClick={follow(b(''))}><LayoutGrid size={15}/>{all}</a><span>/</span>
+ {parent&&<><a href={b(parent.id)} onClick={follow(b(parent.id))}>{parent.title}</a><span>/</span></>}
+ {exam&&<>{examsLink}<span>/</span></>}
+ {lesson&&<>{guidesLink}<span>/</span></>}
+ {isExam?exam?.name||t('Exams','परीक्षाएँ'):isGuide?lesson?.short||library(t).title:hub?hub.title:place?<><a href={b('passport-photo')} onClick={follow(b('passport-photo'))}>{tool?.title}</a><span>/</span>{countries(t).find(c=>c.id===place)?.name}</>:studio?t('Studio','स्टूडियो'):tool?.title}
+ <button className="fine assurance" onClick={()=>setPopup('privacy')}><ShieldCheck size={15}/>{assurance}</button></nav>
+ <Alert text={err}/>{isExam?<Exams key={slug} exam={exam} lang={lang} t={t}/>:isGuide?<Guides key={slug} lesson={lesson} t={t}/>:hub?<section className="collection">
+ <div className="tool-guide"><img className="guide-picture" width="1200" height="630" src={artName(hub.id,lang)} alt=""/><div><h1>{hub.title}</h1><p>{hub.description}</p><p className="note">{hub.tip}</p></div></div>
+  <div className="cards">{hub.tools.map(id=>tools.find(a=>a.id===id)!).map(tool=><article className="card" key={tool.id}>
+ <a href={b(tool.id)} onClick={follow(b(tool.id))}><Glyph tool={tool}/><h2>{tool.title}</h2><p>{tool.description}</p></a>
+ <button className="round star" aria-pressed={fav.includes(tool.id)} onClick={()=>star(tool.id)} title={fav.includes(tool.id)?t('Remove from favorites','पसंदीदा से हटाएँ'):t('Save to favorites','पसंदीदा में रखें')} aria-label={t('Favorite ','पसंदीदा ')+tool.title}><Star size={19} strokeWidth={1.8} fill={fav.includes(tool.id)?'currentColor':'none'}/></button>
+ </article>)}</div>
+
+ <nav className="other-collections">{collectionNav}</nav></section>:tool&&formId(tool.id)?<Forms key={tool.id} t={t} tool={tool}/>:tool&&isOffice(tool.id)?<Office key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool&&extra(tool.id)?<Lab key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?.id==='passport-photo'?<Passport place={place} lang={lang} t={t} initial={files} onReset={()=>choose([])} route={href=>{if(href!==path)history.pushState(null,'',href);setPath(href);close()}}/>:tool&&['edit-pdf','sign-pdf','add-image-to-pdf','watermark-pdf','page-numbers'].includes(tool.id)?<PdfPro key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?<Workspace preset={preset} key={tool.id+preset} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:<Studio t={t} initial={files} onReset={()=>choose([])}/>}
+ </div></main>}
+ <footer>
+ <nav className="shell site-map" aria-label={t('Explore FilePetal','FilePetal देखें')}>
+ <section><h2>{t('PDF tools','PDF टूल')}</h2>{['edit-pdf','merge-pdf','compress-pdf','ocr-pdf'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>
+ <section><h2>{t('Photos','फ़ोटो')}</h2>{['passport-photo','resize-image','compress-image','remove-metadata'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>
+ <section><h2>{t('Collections','संग्रह')}</h2>{collectionNav}{examsLink}<a href={b('studio')} onClick={follow(b('studio'))}>Studio</a></section>
+ <section><h2>{guidesLink}</h2>{lessons(t).map(g=><a key={g.slug} href={b(g.slug)} onClick={follow(b(g.slug))}>{g.short}</a>)}</section>
+ </nav>
+ <div className="shell"><a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a><span className="fine"><LockKeyhole size={14}/>{t('Processed on your device','प्रोसेसिंग आपके डिवाइस पर')}</span><div>{howLink}{privacyLink}<a className="navlink" href={alternate} hrefLang={lang==='hi'?'en':'hi'} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();changeLang(lang==='en'?'hi':'en')}}}><Languages size={16}/>{t('हिन्दी','English')}</a></div></div></footer>
+ {popup==='finder'&&<Layer t={t} title={searchTitle} close={close}><Finder t={t} tools={tools} go={href=>navigate(href)}/></Layer>}
+ {(popup==='privacy'||popup==='how')&&<Layer t={t} title={popup==='privacy'?privacy:how} close={close}><Info t={t} privacy={popup==='privacy'}/></Layer>}
+ {popup==='pick'&&<Layer t={t} title={t('What would you like to do?','आप क्या करना चाहते हैं?')} close={close}>
+ <p className="selectsummary"><Files size={18}/>{pending.length===1?pending[0].name:pending.length+t(' files selected',' फ़ाइलें चुनी गईं')}</p>
+ {fit.length?<div className="picks fit-finder"><Finder t={t} tools={fit} go={href=>navigate(href,pending)} compatible/></div>:<p>{t('Use Studio to prepare images and PDFs together.','इमेज और PDF साथ तैयार करने के लिए Studio खोलें।')}</p>}
+ <button className="button soft full" onClick={()=>navigate(b('studio'),pending)}><SlidersHorizontal size={17}/>{t('Set custom limits in Studio','Studio में अपनी सीमा चुनें')}</button>
+ </Layer>}
+ </Chain.Provider>
+}
