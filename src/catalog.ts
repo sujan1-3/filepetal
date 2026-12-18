@@ -26,8 +26,11 @@ export const limit=(id:string)=>['compare-pdf','duplex-pdf'].includes(id)?2:['co
 const entries = [
  ['passport-photo','image','Passport & visa photo','पासपोर्ट और वीज़ा फ़ोटो','Choose a country, check a photo or make a print sheet.','देश चुनें, फ़ोटो जाँचें या प्रिंट शीट बनाएँ।','violet','passport'],
  ['edit-pdf','pdf','Edit PDF','PDF एडिट करें','Change text, add images, draw and highlight.','टेक्स्ट बदलें, चित्र जोड़ें, लिखें और हाइलाइट करें।','red','editor'],
- ['compress-pdf','pdf','Compress PDF','PDF छोटा करें','Shrink large PDFs for sharing or upload.','PDF का साइज़ घटाएँ और आसानी से भेजें।','red','compress'],
- ['compress-image','image','Compress image','इमेज का साइज़ घटाएँ','Reduce file size to a target in KB.','अपनी चुनी हुई KB सीमा में इमेज बनाएँ।','blue','picture'],
+ ['compress-pdf','pdf','Compress PDF','PDF छोटा करें','Reduce a PDF to 200 KB, 500 KB, 1 MB or a custom limit.','PDF को 200 KB, 500 KB, 1 MB या अपनी तय सीमा तक छोटा करें।','red','compress'],
+ ['compress-image','image','Compress image','इमेज का साइज़ घटाएँ','Resize a photo to 20 KB, 50 KB, 100 KB or a custom JPG size.','फ़ोटो को 20 KB, 50 KB, 100 KB या अपनी सीमा में JPG बनाएँ।','blue','picture'],
+ ['signature-resizer','image','Signature resizer','हस्ताक्षर का साइज़ बदलें','Fit your signature to exact pixels and a KB limit without stretching it.','बिना खींचे अपने हस्ताक्षर को तय पिक्सेल और KB सीमा में रखें।','violet','sign'],
+ ['images-to-pdf','image','Images to PDF','इमेज से PDF','Combine JPG, PNG or WebP photos in order and set one PDF size limit.','JPG, PNG या WebP फ़ोटो क्रम से जोड़ें और पूरी PDF की साइज़ सीमा चुनें।','pink','imagepdf'],
+ ['increase-image-size-in-kb','image','Increase image size in KB','फ़ोटो का साइज़ KB में बढ़ाएँ','Make a larger JPG for a minimum file size while keeping the same pixel dimensions.','पिक्सेल बदले बिना न्यूनतम फ़ाइल साइज़ के लिए बड़ी JPG बनाएँ।','green','resize'],
  ["ocr-pdf","pdf","OCR PDF & images","PDF और इमेज OCR","Make scans searchable in English and Hindi.","स्कैन में अंग्रेज़ी और हिन्दी टेक्स्ट खोजें।","blue","ScanText"],
  ["redact-pdf","pdf","Redact PDF & photos","PDF और फ़ोटो छिपाएँ","Permanently black out selected areas in a fresh copy.","नई कॉपी में चुने हुए हिस्से पूरी तरह काले करें।","red","EyeOff"],
  ["compare-pdf","pdf","Compare PDFs","PDF की तुलना","Spot changes with a colour overlay and report.","रंगों और रिपोर्ट से बदलाव पकड़ें।","green","CopyCheck"],
@@ -41,7 +44,6 @@ const entries = [
  ['merge-pdf','pdf','Merge PDF','PDF जोड़ें','Combine multiple PDFs into one file.','कई PDF को एक फ़ाइल में जोड़ें।','violet','merge'],
  ['resize-image','image','Resize image','इमेज का आकार बदलें','Set exact dimensions in pixels.','पिक्सेल में सही चौड़ाई और ऊँचाई चुनें।','green','resize'],
  ['split-pdf','pdf','Split PDF','PDF बाँटें','Extract pages or split a PDF into parts.','चुने हुए पन्ने निकालें या PDF को भागों में बाँटें।','orange','split'],
- ['images-to-pdf','image','Images to PDF','इमेज से PDF','Turn photos into a single PDF.','कई तस्वीरों से एक PDF बनाएँ।','pink','imagepdf'],
  ['pdf-to-images','pdf','PDF to images','PDF से इमेज','Save pages as JPG or PNG images.','पन्नों को JPG या PNG में सेव करें।','cyan','pages'],
  ['crop-image','image','Crop image','इमेज काटें','Frame a photo with a custom crop.','अपनी पसंद का हिस्सा चुनकर काटें।','amber','crop'],
  ['organize-pdf','pdf','Organize PDF','PDF के पन्ने सँवारें','Reorder, rotate or remove pages.','पन्ने घुमाएँ, हटाएँ या उनका क्रम बदलें।','violet','organize'],
@@ -73,6 +75,7 @@ const entries = [
  ['photo','image','Application photo','आवेदन की फ़ोटो','Fit a portrait to a form’s photo limits.','फ़ॉर्म के अनुसार फ़ोटो का आकार और साइज़ चुनें।','red','portrait']
 ] as const
 export type ID = typeof entries[number][0]
+export const toolCount=entries.filter(([id])=>!id.startsWith('forms/')).length
 export const catalog=(t:Local)=>entries.map(([id,kind,title,hindi,desc,hi,color,glyph])=>({id,kind,title:t(title,hindi),description:t(desc,hi),color,glyph,search:[id.startsWith('forms/')?'forms form us government irs passport tax फ़ॉर्म':id==='delete-pdf-pages'?'delete page remove delete pages':id==='pdf-to-excel'?'xlsx spreadsheet':id==='pdf-to-pptx'?'powerpoint presentation':id==='pdf-to-word'?'docx document': '',extraSearch[id]||'',title,hindi,desc,hi,kind,id,id==='edit-pdf'?'editor text editor signature highlight draw annotate type font':id==='passport-photo'?'id photo 2x2 35x45 visa passport size pass port identity print sheet': ''].join(' ').toLowerCase()}))
 export type Tool=ReturnType<typeof catalog>[number]
 export const pathFor=(lang:Language,slug='')=> (lang==='hi'?'/hi':'')+(slug?'/'+slug:'')+'/'

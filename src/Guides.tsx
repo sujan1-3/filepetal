@@ -33,7 +33,7 @@ function Calculator({lesson,t}:{lesson:Lesson,t:Local}){
  return <>
    <h2>{t('Set your file limit','फ़ाइल सीमा चुनें')}</h2>
    {input(t('Maximum size (KB)','अधिकतम साइज़ (KB)'),size,setSize,100000)}
-   <div className="chips">{(pdf?[500,1000,2000,5000]:[20,50,100,200]).map(n=><button key={n} className={size===n?'selected':''} onClick={()=>setSize(n)}>{n>=1000?n/1000+' MB':n+' KB'}</button>)}</div>
+   <div className="chips">{(pdf?[200,500,1000,2000,5000]:[20,50,100,200]).map(n=><button key={n} className={size===n?'selected':''} onClick={()=>setSize(n)}>{n>=1000?n/1000+' MB':n+' KB'}</button>)}</div>
    {pdf&&input(t('Number of pages','कुल पन्ने'),count,number,80)}
    <output>{ok?pdf?Number((size/count).toFixed(2))+t(' KB per page on average',' KB औसत प्रति पन्ना'):(size*1000).toLocaleString('en-US')+t(' bytes maximum',' बाइट अधिकतम'):t('Use 1–100,000 KB and up to 80 PDF pages.','1–100,000 KB और अधिकतम 80 PDF पन्ने चुनें।')}</output>
    {ok&&open(pdf?'compress-pdf':'compress-image',pdf?t('Compress PDF','PDF छोटा करें'):t('Compress photo','फ़ोटो छोटी करें'),'#kb='+size)}

@@ -7,6 +7,7 @@ import {oneOnly} from './App'
 import {Guide} from './Guide'
 import {readLimit} from './discover'
 import {matching,shortcut} from './collections'
+import {SizeControls,sizePreset,sizeControl} from './SizeControls'
 
 export function Field({label,value,change,min=1,max=10000,hint}:{label:string,value:number,change:(v:number)=>void,min?:number,max?:number,hint?:string}){
  return <label className="field">{label}<input type="number" required value={value||''} min={min} max={max} inputMode="numeric" step="1" placeholder={hint} onChange={e=>change(Number(e.target.value))}/></label>
@@ -17,7 +18,7 @@ export function Select({label,value,opts,change}:{label:string,value:string,opts
 function Slider({label,value,change,min=0,max=100,unit='%'}:{label:string,value:number,change:(v:number)=>void,min?:number,max?:number,unit?:string}){
  return <label className="field"><span className="title-row">{label}<output>{value}{unit}</output></span><input type="range" min={min} max={max} step={1} value={value} onChange={e=>change(Number(e.target.value))}/></label>
 }
-function ConfigPanel({id,t,o,update,count}:{id:ID,t:Local,o:Config,update:(c:Partial<Config>)=>void,count:number}){
+function ConfigPanel({id,toolId,t,o,update,count}:{id:ID,toolId:ID,t:Local,o:Config,update:(c:Partial<Config>)=>void,count:number}){
  const isPhoto=id==='photo',isCrop=id==='crop-image',isResize=id==='resize-image',isPDF=id==='compress-pdf'
  const maxKB=t('Maximum size (KB)','अधिकतम साइज़ (KB)')
  return <>
@@ -31,10 +32,18 @@ function ConfigPanel({id,t,o,update,count}:{id:ID,t:Local,o:Config,update:(c:Par
      <Slider label={t('Vertical position','ऊपर या नीचे')} value={o.y} change={y=>update({y})}/>
    </>}
  </>}
- {(id==='compress-image'||isPhoto)&&<>
+ {isPhoto&&<>
    <Field label={maxKB} value={o.kb} max={100000} change={kb=>update({kb})}/>
    <div className="chips">{[20,50,100,200,500].map(n=><button key={n} className={o.kb===n?'selected':''} onClick={()=>update({kb:n})} type="button">{n} KB</button>)}</div>
-   <p className="note">{isPhoto?t('Exact dimensions, JPG output. Check framing and legibility against your form.','तय पिक्सेल में JPG बनेगी। फ़ॉर्म के अनुसार फ़ोटो जाँचें।'):t('Exports a JPG on white. Dimensions may shrink to meet the limit.','सफ़ेद पृष्ठभूमि वाली JPG बनेगी। सीमा के लिए पिक्सेल घट सकते हैं।')}</p>
+   <p className="note">{t('Exact dimensions, JPG output. Check framing and legibility against your form.','तय पिक्सेल में JPG बनेगी। फ़ॉर्म के अनुसार फ़ोटो जाँचें।')}</p>
+ </>}
+ {sizeControl(id)&&<SizeControls toolId={toolId} o={o} t={t} update={update} pages={count}/>}
+ {id==='compress-image'&&<p className="note">{t('Exports a JPG on white. Dimensions may shrink to meet the limit.','सफ़ेद पृष्ठभूमि वाली JPG बनेगी। सीमा के लिए पिक्सेल घट सकते हैं।')}</p>}
+ {id==='signature-resizer'&&<>
+  <label className="size-option"><input type="checkbox" checked={o.trimInk} onChange={e=>update({trimInk:e.target.checked})}/>{t('Remove paper shadows and trim blank edges','कागज़ की परछाई और खाली किनारे हटाएँ')}</label>
+  {o.trimInk&&<Slider label={t('Ink sensitivity','स्याही की संवेदनशीलता')} value={o.threshold} min={40} max={250} unit="" change={threshold=>update({threshold})}/>}
+  <p className="note">{t('Check fine strokes in the preview. Turn off trimming to keep the whole original.','झलक में बारीक रेखाएँ जाँचें। पूरी मूल इमेज रखने के लिए किनारे काटना बंद करें।')}</p>
+  {o.minKB>0&&<label className="size-option"><input type="checkbox" checked={o.allowPadding} onChange={e=>update({allowPadding:e.target.checked})}/>{t('Allow blank JPEG comments if needed to reach the minimum. Some forms strip or reject them.','न्यूनतम साइज़ के लिए ज़रूरत पड़ने पर खाली JPEG टिप्पणियाँ जोड़ें। कुछ फ़ॉर्म इन्हें हटा या अस्वीकार कर सकते हैं।')}</label>}
  </>}
  {id==='signature'&&<>
  <Slider label={t('Ink sensitivity','स्याही की संवेदनशीलता')} min={40} max={250} value={o.threshold} unit="" change={threshold=>update({threshold})}/>
@@ -48,7 +57,6 @@ function ConfigPanel({id,t,o,update,count}:{id:ID,t:Local,o:Config,update:(c:Par
  {id==='images-to-pdf'&&<Select label={t('Page size','पन्ने का आकार')} opts={[['A4','A4'],['letter','US Letter'],['fit',t('Match each photo','हर फ़ोटो के अनुसार')]]} value={o.layout} change={layout=>update({layout})}/>}
  {isPDF&&<>
  <Select label={t('Compression','कंप्रेशन')} opts={[['82',t('Light · sharper detail','हल्का · ज़्यादा स्पष्ट')],['62',t('Balanced','संतुलित')],['40',t('Strong · smaller files','अधिक · छोटी फ़ाइल')]]} value={String(o.quality)} change={v=>update({quality:Number(v)})}/>
- <label className="field">{t('Size limit in KB (optional)','KB सीमा (वैकल्पिक)')}<input type="number" inputMode="numeric" placeholder={t('Automatic','अपने आप')} min={1} max={120000} value={o.kb||''} onChange={e=>update({kb:Number(e.target.value)})}/></label>
  <p className="notice"><Info size={17}/>{t('Best for scans. Compression turns pages into images. Selectable text, links, forms and digital signatures may be lost.','स्कैन के लिए उपयोगी। पन्ने इमेज बनेंगे। टेक्स्ट चयन, लिंक, फ़ॉर्म और डिजिटल हस्ताक्षर हट सकते हैं।')}</p>
  </>}
  {(id==='split-pdf'||id==='pdf-to-images')&&<>
@@ -94,10 +102,10 @@ function Sorter({i,count,t,sort,del,removed,rotate}:{i:number,count:number,t:Loc
 const start=(id:ID)=>({...defaults(id),...(id==='compress-pdf'?{quality:62}:{})})
 export function Workspace({initial,tool,t,onReset,preset=''}:{preset?:string,initial:File[],tool:Tool,t:Local,onReset:()=>void}){
  const {kind}=tool,id=shortcut(tool.id),mixed=id==='combine-pdfs',deleting=tool.id==='delete-pdf-pages'
- const limit=['compress-image','compress-pdf','photo'].includes(id)?readLimit(preset):0
+ const limits=sizeControl(id)?sizePreset(id,preset):id==='photo'&&readLimit(preset)?{kb:readLimit(preset)}:{}
  const dims=id==='resize-image'&&/^#px=([1-9]\d{0,4})x([1-9]\d{0,4})$/.exec(preset)
  const px=dims&&Number(dims[1])<=10000&&Number(dims[2])<=10000&&Number(dims[1])*Number(dims[2])<=24000000?{width:Number(dims[1]),height:Number(dims[2]),mode:'fill' as const}:null
- const init=():Config=>({...start(id),...tool.id==='pdf-to-jpg'?{format:'jpeg' as const}:{},...limit?{kb:limit}:{},...px})
+ const init=():Config=>({...start(id),...tool.id==='pdf-to-jpg'?{format:'jpeg' as const}:{},...limits,...px})
  const [discard,mark]=useState('')
  const formats=tool.id==='jpg-to-pdf'?'image/jpeg,.jpg,.jpeg':tool.id==='png-to-pdf'?'image/png,.png':accept(mixed?undefined:kind)
  async function markPages(){
@@ -124,7 +132,15 @@ export function Workspace({initial,tool,t,onReset,preset=''}:{preset?:string,ini
  const demo=async()=>{
   wait(true)
   try{
-   const a=await sample(kind==='pdf',id==='signature')
+   const a=await sample(kind==='pdf',id==='signature'||id==='signature-resizer')
+   if(id==='increase-image-size-in-kb'){
+    const img=await openImage(a[0],t)
+    try{
+     const c=frame(img,{...defaults('resize-image'),width:240,height:270},'resize-image',t)
+     a[0]=new File([await encode(c,'jpeg',.72)],'small-sunset.jpg',{type:'image/jpeg'})
+     c.width=0
+    }finally{img.close()}
+   }
    if(mixed)a.push(...await sample(false))
    if(tool.id==='png-to-pdf'){
     const i=await openImage(a[0],t),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d')!.drawImage(i,0,0);i.close()
@@ -148,12 +164,21 @@ export function Workspace({initial,tool,t,onReset,preset=''}:{preset?:string,ini
  async function run(){
   if(busy)return
   wait(true);done([]);error('');step('')
-  try{done(await runTool(id,files,o,t,(i,n)=>step(i+' / '+n)))}catch(e){error(message(e,t))}
+  try{
+   const output=await runTool(id,files,o,t,(i,n)=>step(i+' / '+n))
+   if(o.kb&&['compress-image','compress-pdf','images-to-pdf'].includes(id)){
+    for(const item of output){
+     item.info=[item.info,item.blob.size.toLocaleString('en-US')+t(' bytes',' बाइट'),t('Limit ','सीमा ')+o.kb+' KB'].filter(Boolean).join(' · ')
+    }
+   }
+   done(output)
+  }catch(e){error(message(e,t))}
   finally{wait(false);step('')}
  }
  return <>
- <div className="page-head"><Glyph tool={tool}/><div><h1>{tool.title}</h1><p>{tool.description}</p>{!files.length&&(limit||px)?<p className="preset-pill">{t('Preset','सेटिंग')} · {px?px.width+' × '+px.height+' px':limit+' KB'}</p>:null}</div></div>
+ <div className="page-head"><Glyph tool={tool}/><div><h1>{tool.title}</h1><p>{tool.description}</p>{!files.length&&(limits.kb&&limits.kb===o.kb||px)?<p className="preset-pill">{t('Preset','सेटिंग')} · {px?px.width+' × '+px.height+' px':o.kb+' KB'}</p>:null}</div></div>
  {!files.length?<><div className="panel intro-drop">
+ {sizeControl(id)&&<SizeControls toolId={tool.id} o={o} t={t} update={update}/>}
  <Drop t={t} accepts={formats} onFiles={add} multiple={!single} disabled={busy}><span className="formats">{mixed?'PDF, JPG, PNG, WebP':tool.id==='jpg-to-pdf'?'JPG, JPEG':tool.id==='png-to-pdf'?'PNG':kind==='pdf'?'PDF':'JPG, PNG, WebP'} · {t('120 MB per batch','प्रति बैच 120 MB')}</span></Drop>
  <Alert text={err}/>
  <div className="title-row below"><span className="fine"><ShieldCheck size={17}/>{t('Processed locally. No uploads.','आपके डिवाइस पर ही। कोई अपलोड नहीं।')}</span><button className="text-btn" disabled={busy} onClick={demo}><FlaskConical size={17}/>{t('Try a sample','नमूना आज़माएँ')}</button></div>
@@ -179,7 +204,7 @@ export function Workspace({initial,tool,t,onReset,preset=''}:{preset?:string,ini
  <div className="title-row"><button type="button" className="button soft" disabled={!preview||!discard.trim()} onClick={markPages}>{t('Mark pages','पन्ने चुनें')}</button><button type="button" className="text-btn" onClick={()=>{mark('');update({order:o.order.map(p=>({...p,removed:false}))})}}>{t('Restore all','सभी वापस लाएँ')}</button></div>
  <b>{o.order.filter(p=>p.removed).length+t(' marked to delete',' हटाने के लिए चुने')}</b></>}
  {mixed&&<p className="note">{t('Set the order using the buttons beside each file. Pictures become separate pages.','हर फ़ाइल का क्रम चुनें। हर इमेज अलग पन्ने पर आएगी।')}</p>}
- <ConfigPanel id={id} o={o} t={t} update={update} count={preview?.total||0}/>
+ <ConfigPanel id={id} toolId={tool.id} o={o} t={t} update={update} count={id==='images-to-pdf'?files.length:preview?.total||0}/>
  <Alert text={err}/>
  <button className="button primary full" disabled={busy||checking||id==='organize-pdf'&&!preview||deleting&&!o.order.some(p=>p.removed)||(id==='merge-pdf'||mixed)&&files.length<2}>{busy?<><LoaderCircle size={18} className="spin"/>{t('Processing','तैयार हो रहा है')} {progress}</>:<><FileCheck2 size={18}/>{id==='photo'?t('Prepare photo','फ़ोटो तैयार करें'):tool.title}</>}</button>
  {mixed&&files.length<2&&<p className="note">{t('Add another PDF or photo.','एक और PDF या फ़ोटो जोड़ें।')}</p>}

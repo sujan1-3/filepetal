@@ -69,6 +69,8 @@ const titles={
  'crop-image':['Choose a square crop from a photo','फ़ोटो से चौकोर हिस्सा काटें'],
  'convert-image':['Convert a JPG to WebP','JPG को WebP में बदलें'],
  'signature':['Remove the paper background behind ink','हस्ताक्षर के पीछे का कागज़ हटाएँ'],
+ 'signature-resizer':['Fit a signature inside a fixed JPG frame','हस्ताक्षर को तय JPG फ़्रेम में रखें'],
+ 'increase-image-size-in-kb':['Increase file size at the same dimensions','पिक्सेल बदले बिना साइज़ बढ़ाएँ'],
  'photo':['Prepare a portrait for an application','आवेदन के लिए फ़ोटो तैयार करें'],
  'passport-photo':['Choose a destination and check the photo frame','देश चुनें और फ़ोटो का फ़्रेम जाँचें'],
  'edit-pdf':['Select text in a PDF and change it','PDF में टेक्स्ट चुनें और बदलें'],
@@ -147,6 +149,10 @@ function draw(slug,t){
  }
  case 'convert-image':
   return pair(g(0,0,landscape(true),.98,-6),g(0,0,landscape(true),.98,6)+ok(80,59,.9),'JPG','WebP')
+ case 'signature-resizer':
+  return pair(g(0,0,shadow(rect(-102,-80,204,160,12,'white'))+scribble,1,-8),shadow(rect(-108,-46,216,92,7,'white'))+scribble+cropCorners(108,46)+ok(91,48,.75),t('Your scan','आपका स्कैन'),'140 × 60 px')
+ case 'increase-image-size-in-kb':
+  return pair(landscape(true)+badge(0,53,'JPG',80,35,'iris',21),landscape(true)+badge(0,53,'JPG',80,35,'jade',21)+ok(85,-56,.85),'18 KB','50 KB')
  case 'signature':{
   const paper=shadow(rect(-106,-73,212,146,12,'#f7e2cc'))+[-49,-23,3,29,55].map(y=>stroke('M-105 '+y+'H105','#e8d2bf',2)).join('')
   const transparent=shadow(rect(-103,-55,206,110,14,gloss('transparency'),'stroke="white" stroke-width="6"'))

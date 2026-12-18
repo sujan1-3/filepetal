@@ -1,0 +1,15 @@
+// Record meaningful updates in both languages here, newest first.
+// Keep build dates separate from the content dates advertised to crawlers.
+const firstPublished='2026-12-19'
+const releases=[
+ {date:'2026-12-19',slugs:[
+   '', 'signature-resizer', 'increase-image-size-in-kb', 'compress-image', 'compress-pdf',
+   'images-to-pdf', 'png-to-pdf', 'jpg-to-pdf', 'signature', 'photo', 'resize-image',
+   'upload-check', 'guides/compress-pdf-to-2mb', 'guides/compress-photo-to-50kb'
+ ]}
+]
+export const lastModified=slug=>releases.find(r=>r.slugs.includes(slug))?.date??firstPublished
+export const releasePaths=releases[0].slugs.flatMap(slug=>{
+ const path=slug?'/'+slug+'/':'/'
+ return [path,'/hi'+path]
+})

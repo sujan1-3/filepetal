@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type MouseEvent} from 'react'
 import {ScanLine,LayoutGrid,Search,ChevronDown,Languages,Star,ShieldCheck,FileText,Image,Check,Globe2,Sparkles,X,Menu,LockKeyhole,Layers,Files,SlidersHorizontal} from 'lucide-react'
 import {Lab} from './Lab'
-import {catalog,accept,isHeic,heicAccept,limit,flexible,extra,translate,validType,pathFor,kindCheck,type Language,type Tool,type ID,type Input,type Local} from './catalog'
+import {catalog,toolCount,accept,isHeic,heicAccept,limit,flexible,extra,translate,validType,pathFor,kindCheck,type Language,type Tool,type ID,type Input,type Local} from './catalog'
 import {Chain,Mark,Drop,Layer,Glyph,Info,Alert} from './ui'
 import {Workspace} from './Workspace'
 import {Studio} from './Studio'
@@ -15,6 +15,7 @@ import {Exams} from './ExamPages'
 import {directory} from './exams'
 import {lessons,library} from './lessons'
 import {refreshHead} from './seo'
+import {ShareLink} from './ShareLink'
 import './pro.css'
 import './directory.css'
 import './discovery.css'
@@ -108,12 +109,17 @@ export function App({initialPath}:{initialPath:string}){
  const guidesLink=<a className="navlink" href={b('guides')} onClick={follow(b('guides'))}>{t('Guides','गाइड')}</a>
  const assurance=t('No sign-up · Files stay on this device','बिना साइन अप · फ़ाइलें इसी डिवाइस पर रहती हैं')
  const alternate=pathFor(lang==='hi'?'en':'hi',slug+(place?'/'+place:''))
+ const region=place?countries(t).find(c=>c.id===place):undefined
+ const shareTitle=region?region.name+' · '+tool?.title:tool?.title||hub?.title||lesson?.title||exam?.name||
+   (isExam?t('Exam photo & signature','परीक्षा फ़ोटो और हस्ताक्षर'):isGuide?library(t).title:studio?'FilePetal Studio':t('Free PDF & image tools','मुफ़्त PDF और इमेज टूल'))
  const shortcuts=[
    [b('exams'),t('Exam photo & signature','परीक्षा फ़ोटो और हस्ताक्षर')],
    [b('compress-image')+'#kb=50',t('Photo to 50 KB','फ़ोटो 50 KB में')],
    [b('pdf-to-word'),t('PDF to Word','PDF से Word')],
    [b('merge-pdf'),t('Merge PDFs','PDF जोड़ें')],
-   [b('compress-pdf')+'#kb=2000',t('PDF to 2 MB','PDF 2 MB में')]
+   [b('compress-pdf')+'#kb=200',t('PDF to 200 KB','PDF 200 KB में')],
+   [b('signature-resizer'),t('Resize signature','हस्ताक्षर का साइज़ बदलें')],
+   [b('images-to-pdf'),t('Image to PDF','फ़ोटो से PDF')]
  ]
  const display=(a:Tool)=> <a key={a.id} className="pickitem" href={b(a.id)} onClick={follow(b(a.id))}><Glyph tool={a}/>{a.title}</a>
  const kinds=groups(t).map(section=><div className="menu-col" key={section.title}><strong>{section.title}</strong>
@@ -130,7 +136,7 @@ export function App({initialPath}:{initialPath:string}){
  <a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a>
  <nav className="desktop"><div className="pop-root">
  <button className={'navlink '+(popup==='tools'?'active':'')} onClick={()=>setPopup(popup==='tools'?null:'tools')} aria-expanded={popup==='tools'}>{all}<ChevronDown size={15}/></button>
- {popup==='tools'&&<div className="pop mega directory">{kinds}<a className="directory-all" href={b('')+'#tools'} onClick={e=>{follow(b(''))(e);requestAnimationFrame(()=>document.getElementById('tools')?.scrollIntoView())}}><LayoutGrid size={17}/>{t('Browse all 44 tools and 3 forms','सभी 44 टूल और 3 फ़ॉर्म देखें')}</a></div>}
+ {popup==='tools'&&<div className="pop mega directory">{kinds}<a className="directory-all" href={b('')+'#tools'} onClick={e=>{follow(b(''))(e);requestAnimationFrame(()=>document.getElementById('tools')?.scrollIntoView())}}><LayoutGrid size={17}/>{t('Browse all '+toolCount+' tools and 3 forms','सभी '+toolCount+' टूल और 3 फ़ॉर्म देखें')}</a></div>}
  </div><a className="navlink" href={b('forms')} onClick={follow(b('forms'))}>{t('Forms','फ़ॉर्म')}</a>{examsLink}{guidesLink}{privacyLink}</nav>
  <div className="actions"><button className="round quick-find" aria-label={searchTitle} title={searchTitle+' (/)'} onClick={()=>setPopup('finder')}><Search size={20}/></button><div className="pop-root">
  <button className="navlink lang-toggle" onClick={()=>setPopup(popup==='language'?null:'language')} aria-expanded={popup==='language'} aria-label={t('Language, English','भाषा, हिन्दी')}><Globe2 size={18}/><span>{t('English','हिन्दी')}</span><ChevronDown size={14}/></button>
@@ -145,7 +151,7 @@ export function App({initialPath}:{initialPath:string}){
  <div className="artwrap" aria-hidden="true"><img className="art left" src="/folder.svg" alt=""/><img className="art right" src="/paper.svg" alt=""/></div>
  <div className="intro">
  <h1>{t('Free PDF & ','मुफ़्त PDF और ')}<span>{t('image tools','इमेज टूल')}</span></h1>
- <p>{t('Edit, convert and compress files with 44 tools and 3 forms.','44 टूल और 3 फ़ॉर्म से फ़ाइलें एडिट करें, बदलें और छोटी करें।')}</p>
+ <p>{t('Edit, convert and compress files with '+toolCount+' tools and 3 forms.',toolCount+' टूल और 3 फ़ॉर्म से फ़ाइलें एडिट करें, बदलें और छोटी करें।')}</p>
  <Drop home accepts={accept()+','+heicAccept+','+officeAccept} t={t} onFiles={receive}><span className="formats">PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, HEIC</span></Drop>
  <Alert text={err}/>
  <button className="trust" onClick={()=>setPopup('privacy')}><ShieldCheck size={16} strokeWidth={2.25}/>{assurance}</button>
@@ -193,7 +199,9 @@ export function App({initialPath}:{initialPath:string}){
  <section><h2>{t('Collections','संग्रह')}</h2>{collectionNav}{examsLink}<a href={b('studio')} onClick={follow(b('studio'))}>Studio</a></section>
  <section><h2>{guidesLink}</h2>{lessons(t).map(g=><a key={g.slug} href={b(g.slug)} onClick={follow(b(g.slug))}>{g.short}</a>)}</section>
  </nav>
- <div className="shell"><a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a><span className="fine"><LockKeyhole size={14}/>{t('Processed on your device','प्रोसेसिंग आपके डिवाइस पर')}</span><div>{howLink}{privacyLink}<a className="navlink" href={alternate} hrefLang={lang==='hi'?'en':'hi'} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();changeLang(lang==='en'?'hi':'en')}}}><Languages size={16}/>{t('हिन्दी','English')}</a></div></div></footer>
+ <div className="shell"><a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a><span className="fine"><LockKeyhole size={14}/>{t('Processed on your device','प्रोसेसिंग आपके डिवाइस पर')}</span><div>
+ <ShareLink t={t} path={b(home?'':slug+(region?'/'+region.id:''))} name={shareTitle}/>
+ {howLink}{privacyLink}<a className="navlink" href={alternate} hrefLang={lang==='hi'?'en':'hi'} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();changeLang(lang==='en'?'hi':'en')}}}><Languages size={16}/>{t('हिन्दी','English')}</a></div></div></footer>
  {popup==='finder'&&<Layer t={t} title={searchTitle} close={close}><Finder t={t} tools={tools} go={href=>navigate(href)}/></Layer>}
  {(popup==='privacy'||popup==='how')&&<Layer t={t} title={popup==='privacy'?privacy:how} close={close}><Info t={t} privacy={popup==='privacy'}/></Layer>}
  {popup==='pick'&&<Layer t={t} title={t('What would you like to do?','आप क्या करना चाहते हैं?')} close={close}>

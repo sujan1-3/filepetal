@@ -1,7 +1,16 @@
 import { catalog,pathFor,type Local,type ID } from './catalog'
+import {SizeHelp} from './SizeHelp'
 
 type Tips=Record<ID,[string,string,string,string,ID]>
 const tips:Tips={
+ 'signature-resizer':[
+  'How do I resize a signature to 140 × 60 pixels under 20 KB?', 'हस्ताक्षर को 140 × 60 पिक्सेल और 20 KB तक कैसे रखें?',
+  'Choose 140 × 60 and set the maximum to 20 KB. Use your own signature on plain white paper. The tool fits the ink inside the frame and adds white space to keep its shape. Inspect the first and last strokes before you save.',
+  '140 × 60 चुनें और अधिकतम 20 KB रखें। सफ़ेद कागज़ पर अपने हस्ताक्षर की फ़ोटो लें। आकार बनाए रखने के लिए टूल स्याही को फ़्रेम में रखकर किनारे पर सफ़ेद जगह छोड़ता है। सेव करने से पहले पहली और आखिरी रेखा जाँचें।','signature'],
+ 'increase-image-size-in-kb':[
+  'Will a larger JPG make my photo sharper?', 'क्या बड़ी JPG में फ़ोटो ज़्यादा साफ़ दिखेगी?',
+  'The pixel count stays the same. For example, if a form needs at least 20 KB and accepts up to 50 KB, a 30 KB target leaves room on both sides. FilePetal re-encodes the image and fills any remaining space with blank JPEG comments. Some sites remove those comments when they process your file.',
+  'पिक्सेल उतने ही रहते हैं। जैसे 20 से 50 KB वाले फ़ॉर्म के लिए 30 KB चुनने पर दोनों तरफ़ गुंजाइश रहती है। FilePetal नई JPG बनाकर बची जगह खाली JPEG टिप्पणियों से भरता है। कुछ वेबसाइटें फ़ाइल पढ़ते समय इन्हें हटा देती हैं।','resize-image'],
  'pdf-to-word':["Can I edit the converted Word file?","Word फ़ाइल में बदलाव कर सकते हैं?","Editable mode rebuilds paragraphs from selectable text. Layout mode places one picture per page. Run OCR on a scan first if you want editable text.","टेक्स्ट मोड में पैराग्राफ बदल सकते हैं। लेआउट मोड में हर पन्ना इमेज बनेगा। स्कैन का टेक्स्ट बदलने के लिए पहले OCR चलाएँ।","ocr-pdf"],
  'word-to-pdf':["How will my Word document look?","Word दस्तावेज़ कैसा दिखेगा?","Use a DOCX file. Review fonts, tables and page breaks in the finished PDF. The simplified layout is useful for Hindi text when document fonts are unavailable.","DOCX फ़ाइल लें। नई PDF में फ़ॉन्ट, तालिकाएँ और पन्ने जाँचें। मूल फ़ॉन्ट उपलब्ध न हों तो हिन्दी के लिए सरल लेआउट चुनें।","pdf-to-word"],
  'pdf-to-pptx':["Will the slides be editable?","क्या स्लाइड बदली जा सकती हैं?","Choose page images for a visual match or editable text for individual text lines. A PDF has no original animations or PowerPoint objects to restore.","मूल रूप रखने के लिए इमेज या अलग पंक्तियाँ बदलने के लिए टेक्स्ट चुनें। PDF से मूल एनिमेशन वापस नहीं आते।","pptx-to-pdf"],
@@ -58,9 +67,9 @@ const tips:Tips={
   'Enter 1, 3-5 to select the first, third, fourth and fifth pages. Choose one PDF with selected pages. For separate files, choose one PDF per page and download the ZIP.',
   'पहला, तीसरा, चौथा और पाँचवाँ पन्ना लेने के लिए 1, 3-5 लिखें। चुने हुए पन्नों की एक PDF बनाएँ। अलग फ़ाइलों के लिए हर पन्ने की अलग PDF चुनें और ZIP डाउनलोड करें।','merge-pdf'],
  'images-to-pdf':[
-  'Which page size suits my scans?', 'स्कैन के लिए कौन सा पन्ना चुनें?',
-  'Choose A4 or US Letter for printing. Match each photo keeps each page in its original proportions without a border. Reorder the photos before creating the PDF.',
-  'प्रिंट के लिए A4 या US Letter चुनें। हर फ़ोटो के अनुसार पन्ना बनाने पर मूल अनुपात रहता है और बॉर्डर नहीं जुड़ता। PDF बनाने से पहले फ़ोटो का क्रम जाँचें।','compress-pdf'],
+  'How can I combine photos into one PDF under 500 KB?', 'कई फ़ोटो को 500 KB तक की एक PDF में कैसे जोड़ें?',
+  'Select 500 KB for the entire PDF. Add all photos and move them into reading order. For print, use A4 or US Letter. Choose Match each photo to keep the original proportions without borders. Preview the smallest text before sending.',
+  'पूरी PDF के लिए 500 KB चुनें। सभी फ़ोटो जोड़कर सही क्रम में लगाएँ। प्रिंट के लिए A4 या US Letter चुनें। बिना बॉर्डर के मूल अनुपात के लिए हर फ़ोटो के अनुसार पन्ना बनाएँ। भेजने से पहले छोटे अक्षर पढ़कर देखें।','compress-pdf'],
  'pdf-to-images':[
   'Should I save a page as JPG or PNG?', 'पन्ने को JPG या PNG में सेव करें?',
   'Try PNG for fine text and diagrams, or JPG for photos and smaller downloads. Enter a page range to skip the cover. A higher resolution makes larger images and uses more memory.',
@@ -89,9 +98,9 @@ const tips:Tips={
 export function Guide({id,t}:{id:ID,t:Local}){
  const [en,hi,answer,answerHi,other]=tips[id]
  const next=catalog(t).find(tool=>tool.id===other)!
- return <section className="tool-guide">
+ return <><section className="tool-guide">
   <img className="guide-picture" width="1200" height="630" loading="lazy" src={'/diagrams/'+t('en','hi')+'/'+id.replaceAll('/','-')+'.svg'} alt={catalog(t).find(x=>x.id===id)!.description}/>
   <div><h2>{t(en,hi)}</h2><p>{t(answer,answerHi)}</p>
   <a className="text-btn" href={pathFor(t('en','hi')==='en'?'en':'hi',next.id)}>{next.title}</a></div>
- </section>
+ </section><SizeHelp id={id} t={t}/></>
 }

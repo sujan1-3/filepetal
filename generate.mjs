@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises'
 import sharp from 'sharp'
+import {lastModified} from './search-releases.mjs'
 import {gunzipSync} from 'node:zlib'
 import {illustration,photoCard,samplePortrait} from './utility-illustrations.mjs'
 import { createServer } from 'vite'
@@ -19,6 +20,8 @@ try {
  const assets=await fs.readdir('dist/assets')
  const releaseDay=new Date(Date.now()+19800000).toISOString().slice(0,10)
  const urls=[]
+ await sharp('public/petal.svg').resize(96,96).png().toFile('dist/favicon-96.png')
+ await sharp('public/petal.svg').resize(144,144).extend({top:18,bottom:18,left:18,right:18,background:'white'}).flatten({background:'white'}).png().toFile('dist/apple-touch-icon.png')
  await fs.mkdir('dist/diagrams',{recursive:true})
  await sharp(Buffer.from(samplePortrait())).png().toFile('dist/diagrams/sample-portrait.png')
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
@@ -53,7 +56,7 @@ try {
    await fs.mkdir('dist'+path,{recursive:true})
    await fs.writeFile('dist'+path+'index.html',html)
    const media=[...new Set([jpg,...Array.from(body.matchAll(/<img [^>]*?src="(\/[^"]+)"/g),m=>m[1]).filter(a=>!a.endsWith('petal.svg'))])]
-   urls.push('<url><loc>'+origin+path+'</loc><lastmod>'+releaseDay+'</lastmod>'+media.map(a=>'<image:image><image:loc>'+origin+a+'</image:loc></image:image>').join('')+'</url>')
+   urls.push('<url><loc>'+origin+path+'</loc><lastmod>'+lastModified(slug)+'</lastmod>'+media.map(a=>'<image:image><image:loc>'+origin+a+'</image:loc></image:image>').join('')+'</url>')
   }
  }
  await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.join('\n')+'\n</urlset>')

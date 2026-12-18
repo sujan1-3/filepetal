@@ -9,7 +9,7 @@ export function lessons(t:Local){
  [t('Choose the right method','सही तरीका चुनें'),t('For a size limit alone, use Compress image. It may lower the pixel count. If the form also says 350 × 450 px, use Application photo and keep those dimensions.','सिर्फ़ साइज़ की सीमा हो तो इमेज कंप्रेस करें। पिक्सेल भी घट सकते हैं। अगर फ़ॉर्म में 350 × 450 px लिखा है, तो आवेदन की फ़ोटो वाले टूल में यही आकार रखें।')],
  [t('Inspect the saved copy','सेव की गई कॉपी जाँचें'),t('Open the JPG at full size. Check the eyes, lettering and edges. Transparent areas become white. If a minimum file size applies, check the actual bytes before submitting.','JPG को असली आकार में खोलें। आँखें, अक्षर और किनारे देखें। पारदर्शी हिस्से सफ़ेद हो जाते हैं। न्यूनतम साइज़ की शर्त हो तो भेजने से पहले बाइट जाँचें।')]],
  hint:t('A 32 KB photo already fits a 50 KB maximum. There is no need to enlarge it just to reach 50.','32 KB की फ़ोटो पहले से 50 KB की सीमा के अंदर है। उसे 50 KB तक बढ़ाने की ज़रूरत नहीं है।'),
- links:['photo','upload-check','resize-image']},
+ links:['photo','upload-check','resize-image','increase-image-size-in-kb','signature-resizer']},
  {slug:guideSlugs[2],mode:'pdf',title:t('How to compress a PDF to 2 MB','PDF का साइज़ 2 MB कैसे करें'),short:t('PDF under 2 MB','2 MB में PDF'),
  description:t('Set a PDF size limit, estimate the space per page and decide when to split a scan.','PDF की सीमा चुनें, हर पन्ने का औसत साइज़ देखें और समझें कि स्कैन कब बाँटना चाहिए।'),
  steps:[
@@ -17,7 +17,7 @@ export function lessons(t:Local){
  [t('Try the balanced setting','संतुलित कंप्रेशन चुनें'),t('Use 2,000 KB for a decimal 2 MB maximum, or 1,990 KB for a little room. Check the smallest text and stamps at 100% zoom. Try the light setting if details blur.','2 MB की दशमलव सीमा के लिए 2,000 KB चुनें। थोड़ा अंतर रखने के लिए 1,990 KB रखें। छोटे अक्षर और मुहर 100% ज़ूम पर देखें। धुँधले हों तो हल्का कंप्रेशन चुनें।')],
  [t('When one file is too small','अगर एक फ़ाइल में जगह कम पड़े'),t('If multiple uploads are allowed, split by size and keep the pages in order. If only one file is allowed, remove unnecessary blank pages from a copy first.','कई फ़ाइलें भेज सकते हैं तो साइज़ के अनुसार बाँटें और क्रम बनाए रखें। सिर्फ़ एक फ़ाइल भेजनी हो तो पहले कॉपी से खाली पन्ने हटाएँ।')]],
  hint:t('A 20-page scan has only 100 KB per page on average at 2 MB, including the PDF structure. A colour photograph can use much more space than a page of text.','2 MB में 20 पन्नों के स्कैन को औसतन 100 KB प्रति पन्ना मिलता है। इसमें PDF की संरचना भी शामिल है। रंगीन फ़ोटो को टेक्स्ट से ज़्यादा जगह लग सकती है।'),
- links:['split-by-size','delete-pdf-pages','upload-check']},
+ links:['split-by-size','delete-pdf-pages','upload-check','images-to-pdf']},
  {slug:guideSlugs[3],mode:'ruler',title:t('Passport photo size in pixels','पासपोर्ट फ़ोटो का साइज़ पिक्सेल में'),short:t('Millimetres to pixels','मिलीमीटर से पिक्सेल'),
  description:t('Convert a print size in millimetres to pixels at your chosen resolution, then open a matching crop.','प्रिंट के मिलीमीटर को चुने हुए रिज़ॉल्यूशन पर पिक्सेल में बदलें और उसी साइज़ में फ़ोटो काटें।'),
  steps:[

@@ -1,6 +1,21 @@
 # FilePetal
 
-A bilingual, browser-based utility for PDFs, images and application documents. Visit [filepetal.online](https://filepetal.online) to use the tools. The interface draws on Magic UI and 21st.dev, with original SVG artwork.
+[FilePetal](https://filepetal.online/) lets you edit PDFs, resize images and prepare application documents in your browser. Files stay on your device. No account is needed.
+
+## Pick a task
+
+| What you need | English | हिन्दी |
+| --- | --- | --- |
+| A photo under a size limit | [Compress a photo to 50 KB](https://filepetal.online/compress-image/#kb=50) | [फ़ोटो 50 KB तक छोटी करें](https://filepetal.online/hi/compress-image/#kb=50) |
+| A signature that fits a form | [Resize a signature](https://filepetal.online/signature-resizer/) | [हस्ताक्षर का साइज़ बदलें](https://filepetal.online/hi/signature-resizer/) |
+| A JPG above a minimum file size | [Increase JPG size in KB](https://filepetal.online/increase-image-size-in-kb/) | [फ़ोटो का साइज़ बढ़ाएँ](https://filepetal.online/hi/increase-image-size-in-kb/) |
+| A smaller scan | [Compress a PDF to 200 KB](https://filepetal.online/compress-pdf/#kb=200) | [PDF को 200 KB तक छोटा करें](https://filepetal.online/hi/compress-pdf/#kb=200) |
+| One PDF from multiple photos | [Combine images with a 1 MB limit](https://filepetal.online/images-to-pdf/#kb=1000) | [फ़ोटो से 1 MB की PDF बनाएँ](https://filepetal.online/hi/images-to-pdf/#kb=1000) |
+| Photo and signature requirements | [Exam guides and sources](https://filepetal.online/exams/) | [परीक्षा के नियम देखें](https://filepetal.online/hi/exams/) |
+
+Sharing instructions with a class or team? Set the dimensions and file limit, then select **Copy size link** or **QR**. The link contains only the public tool path and numeric size settings. Each person supplies their own file. The **Share page** button in the footer creates a link or a QR card for the public page without custom settings. QR codes are generated on your device.
+
+The JPG size increaser can add blank JPEG comments to meet an exact byte count. Extra bytes do not restore lost image detail. Signature resizing only adds comments if the user enables it. Check the receiving site's requirements.
 
 ## Exam guides
 
@@ -8,11 +23,11 @@ Version 6 adds 36 exam and application guides, available in both languages. Read
 
 ## Public discovery
 
-FilePetal offers 44 tools and 3 forms in English and Hindi. A visitor can open any tool or guide without signing in. Press `/` to find a tool. Search locally for a format pair, country, form or size limit. A link like `/compress-image/#kb=50` presets a public setting. The URL never contains the search query, filenames or file contents.
+FilePetal offers 46 tools and 3 forms in English and Hindi. Press `/` to find a tool. Search locally for a format pair, country, form or size limit. A link like `/compress-image/#kb=50` presets a public setting. The URL never contains the search query, filenames or file contents.
 
 The four guides and their calculators are in `src/lessons.ts` and `src/Guides.tsx`. Keep matching titles in `utility-illustrations.mjs`. Page metadata comes from `src/seo.ts` for both static pages and client-side navigation.
 
-After publishing, `node submit-indexnow.mjs --check-all` verifies the sitemap, public proof and all 218 pages over HTTPS. For this release only, `node submit-indexnow.mjs --submit` sends those changed pages to IndexNow after the checks. For future releases send only the URLs that changed. The text file is an intentionally public ownership marker. A different host needs its own proof and release configuration. No search console credentials are needed by the site. A notification cannot guarantee indexing or traffic.
+Record significant content changes in `search-releases.mjs` before building. After publishing, `node submit-indexnow.mjs --check-all` verifies the sitemap, public proof and all 222 pages over HTTPS. Run `node submit-indexnow.mjs --submit` once per content release to notify IndexNow of just the latest group in both languages. The text file is an intentionally public ownership marker. A different host needs its own proof and release configuration. No search console credentials are needed by the site. A notification cannot guarantee indexing or traffic.
 
 ## Try it
 
@@ -61,7 +76,7 @@ The All tools menu has five groups. Direct links open the correct editing mode o
 
 ## Passport photos and PDF editing
 
-The site now offers 44 tools and 3 forms in English and Hindi. The 15 country and region guides cover 26 application routes. Eight offer targeted JPG export and seven offer printable sheets. Five check original files and six explain professional photo requirements. Verify the official links before applying. Review the rules whenever a government changes its application portal.
+The 15 country and region guides cover 26 application routes. Eight offer targeted JPG export and seven offer printable sheets. Five check original files and six explain professional photo requirements. Verify the official links before applying. Review the rules whenever a government changes its application portal.
 
 - Open Passport & visa photo and choose the issuing country and application. Select Try a sample where available. Drag to reposition. On supported presets choose Fit head in two taps, mark the top of the head and the chin, then adjust the eye guide. Calculations are based on the points you select. FilePetal cannot verify identity, pose, photo age, background or acceptance. Print PDFs at 100% on the stated paper and measure with a ruler. No face retouching or background replacement is performed.
 - Open Edit PDF and click a text line or search for it. Direct editing is available for unambiguous horizontal text with supported font encodings, widths and characters. The embedded font is reused, and a slightly longer replacement may be horizontally fitted. Very long text, missing glyphs, text in scans and complex layouts can require the visual option or the original source document.

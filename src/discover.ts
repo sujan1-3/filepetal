@@ -6,7 +6,9 @@ const aliases:Partial<Record<ID,string>>={
  'combine-pdfs':'combine files pdf jpg png join pictures and pdf mixed',
  'split-pdf':'separate pdf pages extract page cut alag karo',
  'organize-pdf':'rotate rearrange reorder sort pages move',
- 'compress-image':'compress photo compress jpg compress png photo size reducer small image resize kb mb kam karo ghatao फोटो छोटा करें कम आकार घटाना',
+ 'compress-image':'compress photo compress jpg compress png photo size reducer small image resize resizer kb mb kam karo ghatao फोटो छोटा करें कम आकार घटाना',
+ 'signature-resizer':'resize signature resizer sign photo image size kb jpg pixels 140x60 300x80 हस्ताक्षर सिग्नेचर साइन साइज़ पिक्सेल',
+ 'increase-image-size-in-kb':'increase image size in kb jpg jpeg photo enlarger make larger bigger exact minimum increase badhao badhana फोटो बड़ा बढ़ाना बढ़ाएं साइज़',
  'compress-pdf':'pdf size reducer compress pdfs reduce size kb mb pdf chota kam karo साइज़ कम घटाएँ घटाना',
  'edit-pdf':'editor change replace text modify write on pdf pdf edit karna',
  'add-image-to-pdf':'insert photo in pdf paste add picture logo',
@@ -58,9 +60,9 @@ function near(a:string,b:string){
  while(i<a.length&&a[i]===b[i])i++
  return a.length===b.length?a.slice(i+1)===b.slice(i+1)||a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2):a.slice(i)===b.slice(i+1)
 }
-export function readLimit(hash:string){
+export function readLimit(hash:string,max=100000){
  const m=hash.match(/^#?kb=([1-9]\d{0,5})$/)
- return m&&Number(m[1])<=100000?Number(m[1]):0
+ return m&&Number(m[1])<=max?Number(m[1]):0
 }
 export function findTools(pool:Tool[],raw:string){
  const q=normalize(raw.slice(0,120))
@@ -72,11 +74,16 @@ export function findTools(pool:Tool[],raw:string){
  const terms=q.split(' ').filter(w=>!filler.has(w)&&w!=='to'&&w!==size?.[1])
  const phrase=q.split(' ').filter(w=>!filler.has(w)).join(' ')
  const target=targetTool(phrase)
+ const imagePdf=target==='images-to-pdf'||target==='png-to-pdf'||target==='jpg-to-pdf'
+ const increase=!terms.includes('pdf')&&terms.some(k=>['increase','larger','bigger','badhao','बढाए','बढाएं','बढाना','बडा','minimum'].includes(k))
+ const sign=!terms.includes('pdf')&&terms.some(k=>['signature','sign','सिग्नेचर','साइन','हस्ताक्षर'].includes(k))&&
+   (limit||terms.some(w=>['size','resize','resizer','pixels','kb','साइज','पिक्सेल'].includes(w)))
+ const sizeTool=imagePdf?target:increase?'increase-image-size-in-kb':sign?'signature-resizer':terms.includes('pdf')?'compress-pdf':'compress-image'
  const results=plain.map(item=>{
    const row=index.find(x=>x.id===item.tool.id)!
    if(target===row.id&&!limit&&!country)return {...item,score:490}
    if(country&&row.id==='passport-photo')return {...item,slug:row.id+'/'+country.id,score:500}
-   if(limit&&row.id===(terms.includes('pdf')?'compress-pdf':'compress-image')&&!terms.some(w=>['split','check','validate'].includes(w)))return {...item,limit,score:550}
+   if((limit||sign||increase)&&row.id===sizeTool&&!terms.some(w=>['split','check','validate'].includes(w)))return {...item,limit:limit>10000&&(sign||increase)?0:limit,score:550}
    const tokens=terms.length?terms:q.split(' ')
    let score=0
    for(const w of tokens){

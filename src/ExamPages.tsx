@@ -148,6 +148,9 @@ export function Exams({exam,t,lang}:{exam?:Exam,t:Local,lang:Language}){
    </div>
    {tool(e)?<Maker exam={e} t={t}/>:<Checklist e={e} t={t} lang={lang}/>}
   </div>
-  <nav className="guide-links">{related.map(a=><a key={a.id} href={link(a.id)}>{a.name}<ArrowRight size={15}/></a>)}<a href={pathFor(lang,'exams')}>{t('All exams','सभी परीक्षाएँ')}</a></nav>
+  <nav className="guide-links">
+   {e.sign.recipe&&<a href={pathFor(lang,'signature-resizer')}><PenLine size={15}/>{t('Custom signature size','हस्ताक्षर का साइज़ खुद चुनें')}</a>}
+   {related.map(a=><a key={a.id} href={link(a.id)}>{a.name}<ArrowRight size={15}/></a>)}<a href={pathFor(lang,'exams')}>{t('All exams','सभी परीक्षाएँ')}</a>
+  </nav>
  </article>
 }

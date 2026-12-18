@@ -76,6 +76,37 @@ export async function reducePdf(f:File,kb:number,quality:number,t:Local,progress
   return fail(t('The PDF cannot fit this limit at a readable resolution. Raise the KB limit or split it.','इतनी छोटी PDF साफ़ नहीं दिखेगी। KB बढ़ाएँ या पन्ने बाँटें।'))
  }finally{await d.loadingTask.destroy()}
 }
+async function photoPdf(files:File[],o:Config,t:Local,progress:Progress):Promise<Output>{
+ if(!Number.isInteger(o.kb)||o.kb<0||o.kb>100000)fail(t('Choose a valid KB limit.','सही KB सीमा चुनें।'))
+ const ceiling=o.kb*1000
+ let scale=1
+ // Rebuild from the original photos each time. The PDF wrapper and every page
+ // count toward one shared limit. Preserve the physical page size between passes.
+ for(const q of ceiling?[.92,.81,.68,.54,.42]:[.93]){
+   const doc=await PDFDocument.create()
+   for(const [i,f] of files.entries()){
+     progress(i+1,files.length)
+     const img=await openImage(f,t)
+     try{
+       const iw=img.width,ih=img.height,longest=Math.max(iw,ih)
+       const ratio=ceiling?Math.min(1,Math.max(320,Math.min(3600,longest)*scale)/longest):1
+       const c=box(Math.max(1,Math.round(iw*ratio)),Math.max(1,Math.round(ih*ratio)),t),g=pen(c)
+       g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high'
+       g.drawImage(img,0,0,c.width,c.height)
+       const bytes=await encode(c,'jpeg',q)
+       c.width=0
+       const jpg=await doc.embedJpg(await bytes.arrayBuffer())
+       const [w,h]=o.layout==='A4'?[595.28,841.89]:o.layout==='letter'?[612,792]:[iw*.75,ih*.75]
+       const m=o.layout==='fit'?0:24,k=Math.min((w-m*2)/iw,(h-m*2)/ih)
+       doc.addPage([w,h]).drawImage(jpg,{width:iw*k,height:ih*k,x:(w-iw*k)/2,y:(h-ih*k)/2})
+     }finally{img.close()}
+   }
+   const built=await output(doc,stem(files[0].name)+'-photos',t)
+   if(!ceiling||built.blob.size<=ceiling)return built
+   scale*=Math.min(.9,Math.sqrt(ceiling/built.blob.size)*1.05)
+ }
+ return fail(t('These photos could not fit in one PDF at this limit. Remove a page or raise the limit.','सभी फ़ोटो को इस सीमा में एक PDF में नहीं रख पाए। कोई पन्ना हटाएँ या सीमा बढ़ाएँ।'))
+}
 export async function pdfOutput(id:ID,files:File[],o:Config,t:Local,progress:Progress):Promise<Output[]>{
  const results:Output[]=[],first=files[0],base=stem(first.name)
  if(id==='merge-pdf'||id==='combine-pdfs'){
@@ -100,22 +131,7 @@ export async function pdfOutput(id:ID,files:File[],o:Config,t:Local,progress:Pro
    }
    return [await output(doc,'FilePetal-merged',t)]
  }
- if(id==='images-to-pdf'){
-   const doc=await PDFDocument.create()
-   for(const [i,f] of files.entries()){
-     progress(i+1,files.length)
-     const img=await openImage(f,t)
-     try{
-       const c=box(img.width,img.height,t),g=pen(c)
-       g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0)
-       const jpg=await doc.embedJpg(await (await encode(c,'jpeg',.93)).arrayBuffer())
-       const [w,h]=o.layout==='A4'?[595.28,841.89]:o.layout==='letter'?[612,792]:[c.width*.75,c.height*.75]
-       const m=o.layout==='fit'?0:24,k=Math.min((w-m*2)/c.width,(h-m*2)/c.height)
-       doc.addPage([w,h]).drawImage(jpg,{width:c.width*k,height:c.height*k,x:(w-c.width*k)/2,y:(h-c.height*k)/2});c.width=0
-     }finally{img.close()}
-   }
-   return [await output(doc,base+'-photos',t)]
- }
+ if(id==='images-to-pdf')return [await photoPdf(files,o,t,progress)]
  if(id==='compress-pdf'){
    for(const f of files)results.push(await reducePdf(f,o.kb,o.quality,t,progress))
    return results

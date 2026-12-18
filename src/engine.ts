@@ -1,12 +1,16 @@
 import {stem,validType,type Local,type Output,type ID} from './catalog'
+import {extendJpeg} from './jpgSize'
 export type Slot={n:number,turn:number,removed:boolean}
 export type Config={
   width:number,height:number,kb:number,format:'jpeg'|'png'|'webp', quality:number,
   mode:string,x:number,y:number,zoom:number,threshold:number,transparent:boolean,
-  pages:string, order:Slot[],split:string, layout:string,scale:number
+  pages:string, order:Slot[],split:string, layout:string,scale:number,
+  minKB:number,trimInk:boolean,allowPadding:boolean
 }
 export const defaults=(id:ID):Config=>({
- width:id==='photo'?350:1200,height:id==='photo'?450:800,kb:id==='photo'?50:id==='compress-image'?200:0,
+ width:id==='signature-resizer'?140:id==='photo'?350:1200,height:id==='signature-resizer'?60:id==='photo'?450:800,
+ kb:id==='signature-resizer'?20:id==='photo'||id==='increase-image-size-in-kb'?50:id==='compress-image'?200:0,
+ minKB:0,trimInk:true,allowPadding:false,
  format:id==='convert-image'?'webp':id==='pdf-to-images'?'png':'jpeg',quality:85,mode:id==='photo'?'fill':'fit',
  x:50,y:50,zoom:100,threshold:185,transparent:true,pages:'',order:[],split:'each',layout:'A4',scale:1.5
 })
@@ -35,6 +39,17 @@ export async function openImage(f:File,t:Local){
 }
 export function frame(i:ImageBitmap, opt:Config,id:ID,t:Local){
  const {width:W,height:H,x,y,zoom,mode}=opt
+ if(id==='signature-resizer'){
+   const c=box(W,H,t),g=pen(c)
+   const source=opt.trimInk?frame(i,{...opt,transparent:false},'signature',t):i
+   const scale=Math.min(W/source.width,H/source.height)
+   g.fillStyle='#fff';g.fillRect(0,0,W,H)
+   g.imageSmoothingQuality='high'
+   const dw=source.width*scale,dh=source.height*scale
+   g.drawImage(source,(W-dw)/2,(H-dh)/2,dw,dh)
+   if(source instanceof HTMLCanvasElement)source.width=0
+   return c
+ }
  let w=i.width,h=i.height
  if(id==='resize-image'||id==='photo'){
    w=W;h=H
@@ -91,10 +106,32 @@ export async function targetJPEG(c:HTMLCanvasElement,kb:number,shrink:boolean,t:
  }
  return fail(t('That limit would make this unreadable. Raise the KB limit or use smaller dimensions.','इतनी छोटी फ़ाइल साफ़ नहीं दिखेगी। KB सीमा बढ़ाएँ या पिक्सेल घटाएँ।'))
 }
+async function formJpeg(id:ID,f:File,c:HTMLCanvasElement,o:Config,t:Local):Promise<Output>{
+ const exact=id==='increase-image-size-in-kb'
+ const min=exact?o.kb:o.minKB
+ if(!Number.isInteger(min)||min<0||!Number.isInteger(o.kb)||o.kb<1||o.kb>10000||min>o.kb)
+   fail(t('Use whole KB from 1 to 10,000. Keep the minimum at or below the maximum.','1 से 10,000 KB तक पूर्ण अंक चुनें। न्यूनतम सीमा अधिकतम से ज़्यादा न हो।'))
+ const ceiling=o.kb*1000
+ if(exact&&f.size>=ceiling)fail(t('Your file is already this size or larger. Choose a higher target or use Compress image.','फ़ाइल पहले से इतनी या इससे बड़ी है। ज़्यादा साइज़ चुनें या इमेज छोटी करें।'))
+ let blob=await encode(c,'jpeg',1)
+ if(blob.size>ceiling)blob=(await targetJPEG(c,o.kb,false,t)).blob
+ const gap=min*1000-blob.size
+ if(gap>0){
+   if(!exact&&!o.allowPadding)fail(t('At these dimensions the JPG is only ','इस आकार में JPG सिर्फ़ ')+blob.size+t(' bytes. Try a larger original, turn off trimming or allow JPEG padding if the form permits it.',' बाइट की है। बड़ी मूल फ़ाइल लें, किनारे काटना बंद करें या अनुमति होने पर JPEG पैडिंग चुनें।'))
+   blob=await extendJpeg(blob,min*1000)
+ }
+ if(blob.size<min*1000||blob.size>ceiling)fail(t('The JPG did not meet the size limits.','JPG का साइज़ सीमा में नहीं है।'))
+ const info=c.width+' × '+c.height+' px · '+blob.size.toLocaleString('en-US')+t(' bytes',' बाइट')
+ const notice=gap>0?gap.toLocaleString('en-US')+t(' bytes of JPEG padding added. The extra bytes do not add detail.',' बाइट JPEG पैडिंग जोड़ी गई। इससे नई बारीकियाँ नहीं जुड़तीं।'):t('No extra padding needed.','अतिरिक्त पैडिंग की ज़रूरत नहीं पड़ी।')
+ return {blob,name:stem(f.name)+(exact?'-'+o.kb+'KB':'-signature')+'.jpg',info,notice}
+}
 export async function imageOutput(id:ID,f:File,o:Config,t:Local):Promise<Output>{
  const img=await openImage(f,t)
  try{
    const c=frame(img,o,id,t)
+   if(id==='signature-resizer'||id==='increase-image-size-in-kb'){
+     try{return await formJpeg(id,f,c,o,t)}finally{c.width=0}
+   }
    let w=c.width,h=c.height,blob:Blob
    const fmt=id==='signature'?(o.transparent?'png':'jpeg'):id==='photo'||id==='compress-image'?'jpeg':o.format
    if(id==='compress-image'||id==='photo'){

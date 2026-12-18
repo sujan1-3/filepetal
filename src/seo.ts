@@ -1,4 +1,4 @@
-import {catalog,pathFor,translate,type Language} from './catalog'
+import {catalog,pathFor,translate,toolCount,type Language} from './catalog'
 import {countries,countryTitle,artName,spec} from './countries'
 import {hubs,formId} from './collections'
 import {directory,examHead,examTitle} from './exams'
@@ -19,8 +19,11 @@ export function pageData(origin:string,lang:Language,slug:string){
  const specific:Record<string,string>={
   'passport-photo':t('Free passport & visa photo maker by country','देश के अनुसार पासपोर्ट और वीज़ा फ़ोटो बनाएँ'),
   'edit-pdf':t('Free PDF editor – Change text, draw and sign','मुफ़्त PDF एडिटर – टेक्स्ट बदलें और हस्ताक्षर करें'),
-  'compress-image':t('Compress images to a target size in KB','फ़ोटो का साइज़ अपनी KB सीमा तक घटाएँ'),
-  'compress-pdf':t('Compress PDF to a smaller file size for free','PDF को मुफ़्त में छोटा करें और KB सीमा तय करें'),
+  'compress-image':t('Image Resizer in KB – Compress JPG, PNG or WebP','फ़ोटो का साइज़ KB में कम करें – JPG, PNG, WebP'),
+  'compress-pdf':t('Compress PDF to 200 KB, 500 KB or 1 MB Online','PDF को 200 KB, 500 KB या 1 MB तक छोटा करें'),
+  'images-to-pdf':t('Image to PDF Converter – Combine Photos by Size','इमेज से PDF बनाएँ – फ़ोटो जोड़ें और साइज़ चुनें'),
+  'signature-resizer':t('Signature Resizer – Set Pixels and JPG Size in KB','हस्ताक्षर का साइज़ पिक्सेल और KB में बदलें'),
+  'increase-image-size-in-kb':t('Increase Image Size in KB – Set an Exact JPG Size','फ़ोटो का साइज़ बढ़ाएँ – JPG का साइज़ KB में चुनें'),
   'ocr-pdf':t('Free OCR for English and Hindi scans – PDF & images','स्कैन की गई PDF और इमेज के लिए मुफ़्त हिन्दी और अंग्रेज़ी OCR'),
   'forms':t('Fill and download W-9, DS-11 and 1099-MISC forms','W-9, DS-11 और 1099-MISC फ़ॉर्म भरें और डाउनलोड करें'),
   'studio':t('Studio – Prepare photos, signatures and PDFs together','Studio – फ़ोटो, हस्ताक्षर और PDF का पैक तैयार करें'),
@@ -32,7 +35,7 @@ export function pageData(origin:string,lang:Language,slug:string){
  const title=home?t('Free PDF and image tools without sign-up','बिना साइन अप के मुफ़्त PDF और इमेज टूल')+' | FilePetal':heading+' | FilePetal'
  const detail=country?name+' · '+country.list.map(r=>r.name+' '+spec(r,t)).join(', ')+'.':
    guide?.description||hub?.description||tool?.description||(studio?t('Prepare multiple files with custom size limits and download one ZIP.','अलग-अलग साइज़ की फ़ाइलें तैयार करें और एक ZIP डाउनलोड करें।'):
-   t('Edit, merge and compress PDFs, convert Office files and resize photos. Try 44 free tools and 3 forms.','PDF एडिट करें, जोड़ें और छोटा करें। Office फ़ाइलें बदलें और फ़ोटो का साइज़ घटाएँ। 44 मुफ़्त टूल और 3 फ़ॉर्म।'))
+   t('Edit and compress PDFs, convert photos to PDF and resize signatures. Try '+toolCount+' free tools and 3 forms.','PDF एडिट और छोटी करें, फ़ोटो से PDF बनाएँ और हस्ताक्षर का साइज़ बदलें। '+toolCount+' मुफ़्त टूल और 3 फ़ॉर्म।'))
  const description=detail+t(' No sign-up. Files stay on your device.',' साइन अप नहीं। फ़ाइलें आपके डिवाइस पर रहती हैं।')
  const crumbs=[['','FilePetal']]
  if(country&&tool)crumbs.push([tool.id,tool.title])
