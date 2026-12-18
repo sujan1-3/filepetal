@@ -42,7 +42,7 @@ if(failures.length)console.error(failures.slice(0,5))
 assert.equal(failures.length,0,'Public checks failed')
 console.log('Verified public site, robots, sitemap, verification file and '+count+' pages. '+urlList.length+' public URLs in this release.')
 if(submit){
- const r=await fetch('https://api.indexnow.org/indexnow',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},redirect:'error',body:JSON.stringify({host,key,keyLocation,urlList}),signal:AbortSignal.timeout(30000)})
+ const r=await fetch('https://www.bing.com/indexnow',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},redirect:'error',body:JSON.stringify({host,key,keyLocation,urlList}),signal:AbortSignal.timeout(30000)})
  console.log('IndexNow HTTP',r.status,r.status===200?'received':r.status===202?'received, validation pending':'see indexnow.org/documentation')
  if(![200,202].includes(r.status))process.exitCode=1
 }
