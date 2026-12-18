@@ -53,7 +53,7 @@ try {
    await fs.mkdir('dist'+path,{recursive:true})
    await fs.writeFile('dist'+path+'index.html',html)
    const media=[...new Set([jpg,...Array.from(body.matchAll(/<img [^>]*?src="(\/[^"]+)"/g),m=>m[1]).filter(a=>!a.endsWith('petal.svg'))])]
-   urls.push('<url><loc>'+origin+path+'</loc>'+media.map(a=>'<image:image><image:loc>'+origin+a+'</image:loc></image:image>').join('')+'</url>')
+   urls.push('<url><loc>'+origin+path+'</loc><lastmod>'+releaseDay+'</lastmod>'+media.map(a=>'<image:image><image:loc>'+origin+a+'</image:loc></image:image>').join('')+'</url>')
   }
  }
  await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.join('\n')+'\n</urlset>')
