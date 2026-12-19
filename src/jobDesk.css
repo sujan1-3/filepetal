@@ -25,13 +25,14 @@
 .job-desk .field .fine{font-weight:400}
 .job-desk .pack{padding:0;gap:12px;margin:0}
 .job-desk .warning,.job-caution{font-size:.91rem;line-height:1.52;border-left:3px solid #daa345;background:#fff8e9;padding:12px 15px;color:#69471b}
-.job-guide{display:block;max-width:860px;padding:26px 0;margin:24px auto;border-top:1px solid var(--line)}
-.job-guide h2{font-size:1.27rem;margin-bottom:16px}
+/* The shared .tool-guide row can load after this stylesheet on direct visits. */
+.tool-guide.job-guide{display:block;width:100%;max-width:860px;padding:26px 0;margin:24px auto;border-top:1px solid var(--line)}
+.tool-guide.job-guide h2{font-size:1.27rem;line-height:1.4;margin-bottom:16px}
 .job-guide ol{padding-left:1.45em}
-.job-guide li,.job-guide p{margin:9px 0;font-size:1rem;line-height:1.65;color:#45454d}
+.job-guide li,.tool-guide.job-guide p{margin:9px 0;font-size:1rem;line-height:1.65;color:#45454d}
 .job-guide a{color:var(--brand);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
 .job-guide li::marker{color:var(--brand);font-weight:600}
-@media(max-width:840px){.job-desk{grid-template-columns:minmax(0,1fr);gap:14px}.job-desk .panel{padding:16px}.job-files li{gap:3px}.job-files .round{width:30px}.job-desk .tool-drop:not(.compact){min-height:175px}.job-guide{padding:18px 0}}
+@media(max-width:840px){.job-desk{grid-template-columns:minmax(0,1fr);gap:14px}.job-desk .panel{padding:16px}.job-files li{gap:3px}.job-files .round{width:30px}.job-desk .tool-drop:not(.compact){min-height:175px}.tool-guide.job-guide{padding:18px 0}}
 @media(max-width:420px){.job-files li>span:first-child{display:none}.job-desk .full{padding:9px}.job-files li .grow{font-size:.85rem}}
 
 .proof-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}

@@ -48,6 +48,35 @@ async function check(){
  await slow.locator('.batch-area summary').click()
  await slow.locator('.batch-pick input').waitFor({state:'attached'})
  await slow.close()
+ // Direct loads can put shared tool styles after the route stylesheet.
+ // Check the guide itself; a squeezed flex row does not overflow the viewport.
+ for(const slug of ['mask-aadhaar','remove-background','hi/mask-aadhaar']){
+  await go(slug)
+  const guide=at('section.job-guide')
+  for(const width of [1040,1440,360]){
+   await page.setViewportSize({width,height:900})
+   const layout=await guide.evaluate(async el=>{
+    el.scrollIntoView({block:'center',behavior:'instant'})
+    await el.querySelector('img').decode()
+    await document.fonts.ready
+    const rows=Array.from(el.children,child=>child.getBoundingClientRect())
+    const w=el.getBoundingClientRect().width
+    // Different fonts can give the outgoing arrow its own rectangle on the same line.
+    const link=el.querySelector('a')
+    return {
+     stacked:rows.every((rect,i)=>i===0||rect.top>=rows[i-1].bottom-1),
+     readable:rows.every(rect=>rect.width>=w*.9)&&el.querySelector('ol').getBoundingClientRect().width>w*.55,
+     linkLines:Math.round(link.getBoundingClientRect().height/parseFloat(getComputedStyle(link).lineHeight)),
+     overflow:Math.max(el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth)
+    }
+   })
+   const label=slug+' at '+width+' px '+JSON.stringify(layout)
+   assert.ok(layout.stacked&&layout.readable&&layout.overflow<=1,label)
+   if(width>=1040)assert.equal(layout.linkLines,1,label)
+  }
+ }
+ await page.setViewportSize({width:390,height:844})
+ console.log('How-to steps, FAQ and source links stack at desktop and mobile widths')
  const pick=async files=>at('.job-files input[type=file]').first().setInputFiles(files)
  const submit=async()=>{
   await at('.job-options button[type=submit]').click()
