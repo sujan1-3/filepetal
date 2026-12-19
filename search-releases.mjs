@@ -3,6 +3,7 @@ import {products} from './src/products.ts'
 // Keep build dates separate from the content dates advertised to crawlers.
 const firstPublished='2026-12-19'
 const releases=[
+ {date:'2026-12-19',slugs:['resize-image-to-100kb','resize-image-to-200kb','compress-pdf-to-100kb','compress-pdf-to-300kb','compress-image','compress-pdf']},
  {date:'2026-12-19',slugs:[
    'exams/jee','exams/upsc','exams/ssc','exams/ibps','exams/rrb','exams/neet','exams/pan','exams/gate',
    'exams/cuet','exams/act','exams/hsk','exams/jlpt','exams/csat','exams/bcs','exams/mbbs'

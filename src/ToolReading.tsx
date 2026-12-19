@@ -168,6 +168,50 @@ const en:Record<string,LessonCopy>={
   "What if one page is unreadable?",
   "Retake that picture closer to the document and check focus on the smallest letters. If a long set of photos cannot fit legibly, check whether the portal allows separate documents before splitting the packet."
  ],
+ "resize-image-to-100kb":[
+  "How to fit an image into 100 KB",
+  "Read the field label for the format and any pixel size. Decide whether the picture is a portrait, an ID scan or a document page. A document needs readable text, while a portrait needs a clear face.",
+  "Add the image and keep the 100 KB maximum selected. Use 99 KB if the instructions say below 100 KB. Start with the original instead of a copy that was already shrunk.",
+  "Open the JPG at full size. Check small print, edges and skin tones. Compare the width and height with the form, because the byte count can pass while the pixel size fails.",
+  "A phone photo of 3,000 × 4,000 pixels may weigh 2 MB. At 100 KB it keeps only about five percent of that data, so the tool lowers quality, dimensions or both. A tidy 800 × 1,000 pixel crop often looks better than a heavily compressed full frame.",
+  "Is 100 KB the same as 0.1 MB?",
+  "In decimal units, yes: 100 KB is 100,000 bytes and 0.1 MB is the same. Some systems count 1,024 bytes per KB. If the upload is rejected at the boundary, try 95 KB.",
+  "Why is my result much smaller than 100 KB?",
+  "A maximum allows smaller files. Plain backgrounds and small frames compress well. Look for a separate minimum before you upload, and only enlarge the file if the rules say you must."
+ ],
+ "resize-image-to-200kb":[
+  "How to prepare an image for a 200 KB limit",
+  "Check whether the field is for a photograph, a signed form or a certificate page. A 200 KB limit leaves room for fine detail, so keep the best-quality source you have.",
+  "Choose the image and leave the maximum at 200 KB. Use 199 KB for a strict less-than rule. Keep the pixel size unless the instructions give a frame, in which case crop to that frame first.",
+  "Zoom to full size and read the smallest text or check the edge of the face. Compare the byte count and dimensions with the portal wording, and keep the original for any later correction.",
+  "A scanned certificate image of 2,400 × 3,300 pixels may be 1.8 MB. Fitting it into 200 KB removes about 89 percent of the bytes. If a stamp turns unclear, scan again at a lower resolution in even light, or save a PDF where the form allows it.",
+  "Should I choose JPG or PNG?",
+  "JPG is the output here. It is usually smaller for photographs and scans. Flat graphics with large single-colour areas may look sharper as PNG, but only if the form accepts that format.",
+  "Can I make the file smaller than 200 KB to be safe?",
+  "Yes, if the rules give only a maximum. A small margin avoids trouble when systems count bytes differently. Do not shrink more than necessary, because lost detail cannot be restored later."
+ ],
+ "compress-pdf-to-100kb":[
+  "How to compress a PDF to 100 KB",
+  "Count the pages the form really needs. At 100 KB, every extra page takes space from the others. Remove blank pages or unrelated attachments from your own copy before compressing.",
+  "Select the PDF and keep the 100 KB maximum. Start with Balanced for a scan, or Light when there is fine print. Always compress from the original instead of a copy that was already reduced.",
+  "Open the result and read the smallest line, the numbers beside signatures and any stamp. Confirm the page count, then check the final size in the saved file's details.",
+  "A one-page letter scanned in colour may be 1.2 MB. A black-and-white scan of the same page can fall below 100 KB with little visible change. A three-page colour packet leaves about 33 KB per page, so check the busiest page first.",
+  "What if the file will not reach 100 KB?",
+  "Try fewer pages, a black-and-white or grayscale scan, or a lower scanning resolution at the source. Colour photographs inside a PDF use the most space. If the recipient allows it, ask whether a larger limit is available.",
+  "Does compressing change how the text looks?",
+  "It can. Scanned pages are images, so stronger compression softens the edges. A PDF made in a word processor usually has selectable text and shrinks without changing letters. Inspect it before sending."
+ ],
+ "compress-pdf-to-300kb":[
+  "How to keep a short PDF under 300 KB",
+  "List the pages that must be included. Mark any page with a photo, a table or a stamp, because those pages use the most space. Check whether the instructions need one combined file.",
+  "Add the PDF and keep 300 KB as the maximum, or 299 KB for a strict below rule. Begin with Balanced. If a table breaks up, run Light again from the original file.",
+  "Read the densest row of numbers and compare it with the original. Count the pages, scroll to the end and check the size shown in the saved file's details.",
+  "A three-page statement at 300 KB has about 100 KB per page, before the small structure data of the file itself. A two-page file with one colour photograph may need more space for the photo and less for the text page, so inspect each page.",
+  "Is 300 KB the same as 0.3 MB?",
+  "In decimal units, yes: 300 KB is 300,000 bytes. A tool that counts 1,024 bytes per KB shows about 293 KB for the same limit. Compare exact bytes if a strict limit rejects the file.",
+  "Can I split the document instead?",
+  "Only when the form allows separate uploads. If it accepts one attachment, keep one file. Check the label beside the upload button, and use a split tool when each part has its own limit."
+ ],
 }
 const hi:Record<string,LessonCopy>={
  "compress-pdf":[
@@ -334,6 +378,50 @@ const hi:Record<string,LessonCopy>={
   "सीमा पूरी PDF की है। मूल फ़ोटो चुनें ताकि टूल पूरे समूह की गुणवत्ता बदल सके। हर फ़ोटो पहले छोटी करने से दस्तावेज़ बनने से पहले ही बारीकियाँ खो सकती हैं।",
   "एक पन्ना पढ़ा न जाए तो?",
   "दस्तावेज़ के पास जाकर फिर तस्वीर लें और छोटे अक्षरों पर फ़ोकस देखें। बहुत सारे पन्ने एक साथ साफ़ न आएँ तो बाँटने से पहले देखें कि पोर्टल अलग फ़ाइलें स्वीकार करता है या नहीं।"
+ ],
+ "resize-image-to-100kb":[
+  "इमेज को 100 KB में कैसे रखें",
+  "फ़ील्ड के नाम में फ़ॉर्मेट और पिक्सेल साइज़ पढ़ें। तय करें कि तस्वीर पोर्ट्रेट है, ID का स्कैन है या दस्तावेज़ का पन्ना। दस्तावेज़ में पढ़ने लायक अक्षर चाहिए और पोर्ट्रेट में साफ़ चेहरा।",
+  "इमेज जोड़ें और अधिकतम 100 KB रहने दें। निर्देश में 100 KB से कम लिखा हो तो 99 KB भरें। पहले से छोटी की गई प्रति की जगह मूल फ़ाइल से शुरू करें।",
+  "JPG को पूरे आकार में खोलें। बारीक अक्षर, किनारे और त्वचा का रंग देखें। चौड़ाई और ऊँचाई फ़ॉर्म से मिलाएँ, क्योंकि बाइट सही होने पर भी पिक्सेल साइज़ गलत हो सकता है।",
+  "फ़ोन की 3,000 × 4,000 पिक्सेल वाली फ़ोटो करीब 2 MB की हो सकती है। 100 KB में उसका लगभग पाँच प्रतिशत डेटा बचता है, इसलिए टूल गुणवत्ता, आकार या दोनों घटाता है। 800 × 1,000 पिक्सेल का सलीके से कटा हिस्सा अक्सर भारी दबाई गई पूरी फ़ोटो से बेहतर दिखता है।",
+  "क्या 100 KB और 0.1 MB एक ही हैं?",
+  "दशमलव इकाई में हाँ: 100 KB यानी 1,00,000 बाइट, और 0.1 MB भी उतना ही। कुछ सिस्टम 1 KB में 1,024 बाइट गिनते हैं। सीमा पर फ़ाइल अस्वीकार हो तो 95 KB आज़माएँ।",
+  "नतीजा 100 KB से बहुत छोटा क्यों है?",
+  "अधिकतम सीमा छोटी फ़ाइल की अनुमति देती है। सादी पृष्ठभूमि और छोटे फ़्रेम आसानी से सिकुड़ते हैं। अपलोड से पहले अलग से न्यूनतम सीमा देखें, और फ़ाइल तभी बड़ी करें जब नियम माँगें।"
+ ],
+ "resize-image-to-200kb":[
+  "200 KB की सीमा के लिए इमेज कैसे तैयार करें",
+  "देखें कि फ़ील्ड फ़ोटो, हस्ताक्षरित फ़ॉर्म या प्रमाणपत्र के पन्ने के लिए है। 200 KB में बारीकियों की गुंजाइश रहती है, इसलिए आपके पास जो सबसे अच्छी गुणवत्ता का मूल स्रोत हो, वही रखें।",
+  "इमेज चुनें और अधिकतम 200 KB रहने दें। सख़्त “से कम” नियम में 199 KB भरें। निर्देश में फ़्रेम न हो तो पिक्सेल साइज़ न बदलें; फ़्रेम हो तो पहले उसी माप में क्रॉप करें।",
+  "पूरे आकार में ज़ूम करके सबसे छोटा अक्षर पढ़ें या चेहरे का किनारा देखें। बाइट और माप को पोर्टल के शब्दों से मिलाएँ, और बाद में सुधार के लिए मूल प्रति रखें।",
+  "2,400 × 3,300 पिक्सेल के प्रमाणपत्र के स्कैन की इमेज करीब 1.8 MB हो सकती है। उसे 200 KB में लाने पर लगभग 89 प्रतिशत बाइट हटते हैं। मुहर अस्पष्ट हो तो बराबर रोशनी में कम रिज़ॉल्यूशन पर फिर स्कैन करें, या फ़ॉर्म की अनुमति हो तो PDF में सेव करें।",
+  "JPG चुनूँ या PNG?",
+  "यहाँ आउटपुट JPG है। फ़ोटो और स्कैन में यह आम तौर पर छोटा रहता है। एक रंग के बड़े हिस्सों वाले ग्राफ़िक PNG में साफ़ दिख सकते हैं, पर तभी जब फ़ॉर्म वह फ़ॉर्मेट स्वीकारे।",
+  "सुरक्षित रहने के लिए 200 KB से छोटी फ़ाइल बना सकता हूँ?",
+  "हाँ, जब नियम में केवल अधिकतम सीमा हो। थोड़ा अंतर रखने से बाइट गिनने के अलग तरीकों की दिक्कत टल जाती है। ज़रूरत से ज़्यादा न घटाएँ, क्योंकि खोई हुई बारीकियाँ बाद में वापस नहीं आतीं।"
+ ],
+ "compress-pdf-to-100kb":[
+  "PDF को 100 KB में कैसे छोटा करें",
+  "गिनें कि फ़ॉर्म को सच में कितने पन्ने चाहिए। 100 KB में हर अतिरिक्त पन्ना दूसरों की जगह घटाता है। संपीड़न से पहले अपनी प्रति से खाली पन्ने और बेमतलब संलग्नक हटाएँ।",
+  "PDF चुनें और अधिकतम 100 KB रहने दें। स्कैन के लिए संतुलित से शुरू करें, बारीक अक्षर हों तो हल्का चुनें। हमेशा मूल फ़ाइल से संपीड़ित करें, पहले से घटाई गई प्रति से नहीं।",
+  "नतीजा खोलकर सबसे छोटी पंक्ति, हस्ताक्षर के पास के अंक और मुहर पढ़ें। पन्ने गिनें, फिर सेव की गई फ़ाइल की जानकारी में अंतिम साइज़ जाँचें।",
+  "रंगीन स्कैन किया एक पन्ने का पत्र करीब 1.2 MB का हो सकता है। उसी पन्ने का श्वेत-श्याम स्कैन दिखने में लगभग बिना बदलाव 100 KB से नीचे आ सकता है। तीन पन्नों के रंगीन पैकेट में हर पन्ने को करीब 33 KB मिलते हैं, इसलिए सबसे भरे पन्ने को पहले देखें।",
+  "फ़ाइल 100 KB तक न पहुँचे तो क्या करें?",
+  "कम पन्ने रखें, स्रोत को श्वेत-श्याम या ग्रेस्केल में स्कैन करें, या कम स्कैन रिज़ॉल्यूशन चुनें। PDF के अंदर की रंगीन फ़ोटो सबसे ज़्यादा जगह लेती हैं। प्राप्तकर्ता अनुमति दे तो बड़ी सीमा के बारे में पूछें।",
+  "क्या संपीड़न से अक्षरों का रूप बदलता है?",
+  "बदल सकता है। स्कैन किए पन्ने इमेज होते हैं, इसलिए ज़्यादा संपीड़न से किनारे धुँधले होते हैं। वर्ड प्रोसेसर से बनी PDF में आम तौर पर चुने जा सकने वाले अक्षर होते हैं और वह अक्षर बदले बिना अच्छी तरह सिकुड़ती है। भेजने से पहले जाँचें।"
+ ],
+ "compress-pdf-to-300kb":[
+  "छोटी PDF को 300 KB में कैसे रखें",
+  "जो पन्ने ज़रूर शामिल करने हैं उनकी सूची बनाएँ। फ़ोटो, तालिका या मुहर वाले पन्नों को चिह्नित करें, क्योंकि वे सबसे ज़्यादा जगह लेते हैं। देखें कि निर्देश एक संयुक्त फ़ाइल माँगते हैं या नहीं।",
+  "PDF जोड़ें और अधिकतम 300 KB रखें, या सख़्त “से कम” नियम में 299 KB। संतुलित से शुरू करें। तालिका बिखरे तो मूल फ़ाइल से हल्का विकल्प फिर चलाएँ।",
+  "सबसे घनी अंकों वाली पंक्ति पढ़कर मूल से मिलाएँ। पन्ने गिनें, अंत तक स्क्रोल करें और सेव की गई फ़ाइल की जानकारी में साइज़ देखें।",
+  "300 KB में तीन पन्नों के विवरण को फ़ाइल की अपनी छोटी संरचना के अलावा करीब 100 KB प्रति पन्ना मिलता है। एक रंगीन फ़ोटो वाली दो पन्नों की फ़ाइल में फ़ोटो को ज़्यादा और टेक्स्ट वाले पन्ने को कम जगह लगती है, इसलिए हर पन्ना अलग से जाँचें।",
+  "क्या 300 KB और 0.3 MB एक ही हैं?",
+  "दशमलव इकाई में हाँ। 300 KB यानी 3,00,000 बाइट। जो टूल 1 KB में 1,024 बाइट गिनता है, वह उसी सीमा के लिए करीब 293 KB दिखाता है। सख़्त सीमा पर फ़ाइल अस्वीकार हो तो सही बाइट मिलाएँ।",
+  "क्या मैं दस्तावेज़ को बाँट सकता हूँ?",
+  "तभी, जब फ़ॉर्म अलग-अलग अपलोड की अनुमति दे। एक ही संलग्नक स्वीकार हो तो एक ही फ़ाइल रखें। अपलोड बटन के पास का लेबल देखें, और हर हिस्से की अपनी सीमा हो तो बाँटने वाला टूल इस्तेमाल करें।"
  ],
 }
 
