@@ -48,6 +48,25 @@ async function check(){
  await slow.locator('.batch-area summary').click()
  await slow.locator('.batch-pick input').waitFor({state:'attached'})
  await slow.close()
+ // The weather is decorative. Keyboard opt-out must survive navigation, and
+ // a system motion preference must take effect even on an already open page.
+ await page.emulateMedia({reducedMotion:'no-preference',forcedColors:'none'})
+ await go('')
+ const snow=at('.snow-air')
+ await snow.waitFor()
+ assert.equal(await snow.evaluate(el=>getComputedStyle(el).pointerEvents),'none')
+ await page.getByRole('switch',{name:'Snowfall'}).press('Space')
+ await snow.waitFor({state:'detached'})
+ await go('hi')
+ assert.equal(await at('.snow-toggle').getAttribute('aria-checked'),'false')
+ assert.equal(await snow.count(),0)
+ await at('.snow-toggle').click()
+ await snow.waitFor()
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await snow.waitFor({state:'detached'})
+ await page.emulateMedia({reducedMotion:'no-preference'})
+ await snow.waitFor()
+ console.log('Snowfall respects keyboard controls, saved choices and reduced motion')
  // Direct loads can put shared tool styles after the route stylesheet.
  // Check the guide itself; a squeezed flex row does not overflow the viewport.
  for(const slug of ['mask-aadhaar','remove-background','hi/mask-aadhaar']){

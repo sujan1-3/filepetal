@@ -4,6 +4,7 @@ import {infoPages,mainExams,mainTools,presets,publicSize} from './pages'
 import './reading.css'
 import {isProduct,sourceRoute,fileOnly} from './products'
 import {Related} from './Related'
+import {useSnowfall} from './Snowfall'
 import {Proof} from './Proof'
 import {directoryGroups,directories} from './directoryGroups'
 import {LayoutGrid,Search,ChevronDown,Star,ShieldCheck,Check,Globe2,X,Menu,LockKeyhole,UserRoundCheck,Stamp,Infinity as Unlimited,ArrowRight,Eraser,Files,SlidersHorizontal,Languages} from 'lucide-react'
@@ -60,6 +61,7 @@ export function App({initialPath}:{initialPath:string}){
  const baseTool=tools.find(a=>a.id===(sizePage?.id||slug))
  const tool=baseTool&&sizePage?{...baseTool,title:sizePage.title,description:sizePage.description}:baseTool
  const home=!(studio||tool||hub||isGuide||isExam||info)
+ const snow=useSnowfall(t,home)
  const parent=tool&&collections.find(c=>c.tools.includes(tool.id))
  const b=(name:string)=>pathFor(lang,name)
  const privacy=t('Privacy','गोपनीयता'),how=t('How it works','कैसे काम करता है'),all=t('All tools','सभी टूल')
@@ -183,7 +185,7 @@ export function App({initialPath}:{initialPath:string}){
  <button className={'navlink '+(popup==='tools'?'active':'')} onClick={()=>setPopup(popup==='tools'?null:'tools')} aria-expanded={popup==='tools'}>{all}<ChevronDown size={15}/></button>
  {popup==='tools'&&<div className="pop mega directory">{kinds}<a className="directory-all" href={b('')+'#tools'} onClick={e=>{follow(b(''))(e);requestAnimationFrame(()=>document.getElementById('tools')?.scrollIntoView())}}><LayoutGrid size={17}/>{t('Browse all '+toolCount+' tools and 3 forms','सभी '+toolCount+' टूल और 3 फ़ॉर्म देखें')}</a></div>}
  </div><a className="navlink" href={b('forms')} onClick={follow(b('forms'))}>{t('Forms','फ़ॉर्म')}</a>{examsLink}{guidesLink}{privacyLink}</nav>
- <div className="actions"><button className="round quick-find" aria-label={searchTitle} title={searchTitle+' (/)'} onClick={()=>setPopup('finder')}><Search size={20}/></button><div className="pop-root">
+ <div className="actions">{snow.button}<button className="round quick-find" aria-label={searchTitle} title={searchTitle+' (/)'} onClick={()=>setPopup('finder')}><Search size={20}/></button><div className="pop-root">
  <button className="navlink lang-toggle" onClick={()=>setPopup(popup==='language'?null:'language')} aria-expanded={popup==='language'} aria-label={t('Language, English','भाषा, हिन्दी')}><Globe2 size={18}/><span>{t('English','हिन्दी')}</span><ChevronDown size={14}/></button>
  {popup==='language'&&<div className="pop lang-menu">{(['en','hi'] as const).map(l=><button key={l} lang={l} onClick={()=>changeLang(l)}>{l==='hi'?'हिन्दी':'English'}{l===lang&&<Check size={17}/>}</button>)}</div>}</div>
  {studioBtn}
@@ -191,6 +193,7 @@ export function App({initialPath}:{initialPath:string}){
  {popup==='menu'&&<div className="pop mobmenu"><a className="navlink" href={b('')} onClick={follow(b(''))}>{all}</a>{collectionNav}{examsLink}{guidesLink}{howLink}{privacyLink}</div>}</div>
  </div>
  </div></header>
+ {snow.layer}
  {home?<main>
  <section className="hero">
  <div className="shell desk">

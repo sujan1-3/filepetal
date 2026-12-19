@@ -1,0 +1,97 @@
+/* The weather layer sits between the page background and the interface. */
+.snow-air {
+ position: fixed;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ pointer-events: none;
+ user-select: none;
+}
+.top .snow-toggle {
+ flex-shrink: 0;
+ border-radius: 50%;
+ color: #646779;
+}
+.top .snow-toggle[aria-checked="true"] {
+ color: #3455a0;
+ background: #eaf2ff;
+ box-shadow: inset 0 0 0 1px #d3e3fc;
+}
+.top .snow-toggle:hover { color: #324792; background: #dae9ff }
+.top .snow-toggle svg.lucide { width: 20px; height: 20px; stroke-width: 1.7 }
+.top .header-inner .actions { gap: clamp(8px,1.16vw,20px) }
+@media (max-width: 1010px) {
+ .top .header-inner { gap: 16px }
+ .top .header-inner .actions { gap: 6px }
+ .top .desktop { gap: 14px }
+}
+@media (min-width: 821px) and (max-width: 925px) {
+ .top .lang-toggle span,.top .lang-toggle svg:last-child { display: none }
+ .top .lang-toggle { width: 34px; justify-content: center }
+}
+@media (max-width: 640px) {
+ .top .header-inner .actions { gap: 2px }
+ .top .header-inner .actions .round { width: 34px; height: 34px }
+ .top .lang-toggle { width: 32px }
+ .top .studio-nav { padding-inline: 12px }
+}
+@media (max-width: 380px) {
+ .top .header-inner .actions { gap: 0 }
+ .top .header-inner .actions .round,.top .header-inner .actions .lang-toggle { width: 32px; height: 32px }
+ .top .studio-nav { padding: 8px; min-height: 35px }
+ .top .brand { font-size: 1.12rem }
+}
+@media (max-width: 345px) {
+ .top .brand { font-size: 1.04rem }
+ .top .brand img { width: 20px }
+ .top .studio-nav { font-size: .8rem }
+ .top .header-inner { width: calc(100% - 18px) }
+}
+
+@media screen {
+ .snow-air + main :is(.desk,.trust-strip,.shell.tools,.shell.work),
+ .snow-air ~ footer { position: relative }
+ .snow-air + main .hero {
+  --forest: url('/winter-valley.webp');
+  background: linear-gradient(100deg,rgba(11,23,55,.52),rgba(19,34,75,.12) 67%),
+              linear-gradient(0deg,rgba(9,22,52,.69),transparent 35%),
+              var(--forest) center 61% / cover no-repeat #263c64;
+  border-bottom-color: #23365a;
+ }
+ .snow-air + main .desk .intro h1,
+ .snow-air + main .desk .intro > p,
+ .snow-air + main .desk .phone-sample,
+ .snow-air + main .trust-strip button {
+  color: white;
+  text-shadow: 0 1px 5px #0b1b3fa8;
+ }
+ .snow-air + main .trust-strip { border-color: #ffffff47 }
+ .snow-air + main .trust-strip svg.lucide { color: #d0e6ff }
+ .snow-air + main .trust-strip button:hover span { text-decoration: underline; text-underline-offset: 4px }
+ .snow-air + main .desk .proof { border-color: transparent }
+ .snow-air + main .desk .home-drop { border-color: #c8d4ea }
+ .snow-air + main .desk .home-drop.over { border-color: var(--brand) }
+ .snow-air + main.work-bg {
+  background: linear-gradient(180deg,#e8f0fc 0,transparent 340px),
+   linear-gradient(90deg,#e2ebf84a,transparent 25% 75%,#e2ebf84a),var(--tint);
+ }
+ @media (max-width: 1080px) {
+  .snow-air + main .hero { --forest: url('/winter-valley-small.webp') }
+ }
+ @media (max-width: 840px) {
+  .snow-air + main .hero { background-position: center,center,75% center }
+  .snow-air + main .desk .phone-sample:hover { text-decoration: underline }
+ }
+ @media (max-width: 640px) {
+  .snow-air + main .desk .choose { background: white; color: #39228c }
+  .snow-air + main .desk .choose:hover { background: #ebefff }
+  .snow-air + main .hero { background-position: center,center,95% center }
+ }
+}
+@media print {
+ .snow-air, .top .snow-toggle { display: none }
+}
+@media (forced-colors: active) {
+ .snow-air, .top .snow-toggle { display: none }
+ .snow-air + main .hero { background: Canvas }
+}
