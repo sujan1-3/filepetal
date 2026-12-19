@@ -1,4 +1,6 @@
-import {useEffect,useRef,useState,type MouseEvent} from 'react'
+import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent} from 'react'
+import {infoPages,mainExams,mainTools,presets} from './pages'
+import './reading.css'
 import {ScanLine,LayoutGrid,Search,ChevronDown,Languages,Star,ShieldCheck,FileText,Image,Check,Globe2,Sparkles,X,Menu,LockKeyhole,Layers,Files,SlidersHorizontal} from 'lucide-react'
 import {Lab} from './Lab'
 import {catalog,toolCount,accept,isHeic,heicAccept,limit,flexible,extra,translate,validType,pathFor,kindCheck,type Language,type Tool,type ID,type Input,type Local} from './catalog'
@@ -24,6 +26,9 @@ import {Forms} from './Forms'
 import {isOffice,officeInputs,officeFile,officeAccept,groups,hubs,matching,formId,shortcut} from './collections'
 
 type Tab='scan'|'privacy'|'all'|'image'|'pdf'|'star'
+const Information=lazy(()=>import('./Information'))
+const ToolReading=lazy(()=>import('./ToolReading'))
+const ExamReading=lazy(()=>import('./ExamReading'))
 type Popup='privacy'|'how'|'pick'|'menu'|'language'|'tools'|'finder'|null
 export const oneOnly=(id:ID)=>isOffice(id)||id==='add-image-to-pdf'||id==='sign-pdf'||id==='delete-pdf-pages'||shortcut(id)==='pdf-to-images'?true:extra(id)?limit(id)===1:['passport-photo','edit-pdf','watermark-pdf','page-numbers'].includes(id)||id==='split-pdf'||id==='organize-pdf'||id==='pdf-to-images'
 export function App({initialPath}:{initialPath:string}){
@@ -41,11 +46,14 @@ export function App({initialPath}:{initialPath:string}){
  const lang:Language=path.split('/')[1]==='hi'?'hi':'en'
  const t=translate(lang),tools=catalog(t)
  const local=path.replace(/^\/hi(\/|$)/,'/').split('/')
- const slug=['forms','guides','exams'].includes(local[1])&&local[2]?local[1]+'/'+local[2]:local[1]||'',studio=slug==='studio',place=slug==='passport-photo'?(local[2]||''):''
+ const slug=['forms','guides','exams','blog'].includes(local[1])&&local[2]?local[1]+'/'+local[2]:local[1]||'',studio=slug==='studio',place=slug==='passport-photo'?(local[2]||''):''
+ const info=infoPages(t).find(x=>x.slug===slug),sizePage=presets(t).find(x=>x.slug===slug)
  const collections=hubs(t),hub=collections.find(h=>h.id===slug)
  const lesson=lessons(t).find(x=>x.slug===slug),isGuide=slug==='guides'||!!lesson
  const exam=slug.startsWith('exams/')?directory(t).find(e=>slug==='exams/'+e.id):undefined,isExam=slug==='exams'||!!exam
- const tool=tools.find(a=>a.id===slug),home=!(studio||tool||hub||isGuide||isExam)
+ const baseTool=tools.find(a=>a.id===(sizePage?.id||slug))
+ const tool=baseTool&&sizePage?{...baseTool,title:sizePage.title,description:sizePage.description}:baseTool
+ const home=!(studio||tool||hub||isGuide||isExam||info)
  const parent=tool&&collections.find(c=>c.tools.includes(tool.id))
  const b=(name:string)=>pathFor(lang,name)
  const privacy=t('Privacy','गोपनीयता'),how=t('How it works','कैसे काम करता है'),all=t('All tools','सभी टूल')
@@ -110,14 +118,15 @@ export function App({initialPath}:{initialPath:string}){
  const assurance=t('No sign-up · Files stay on this device','बिना साइन अप · फ़ाइलें इसी डिवाइस पर रहती हैं')
  const alternate=pathFor(lang==='hi'?'en':'hi',slug+(place?'/'+place:''))
  const region=place?countries(t).find(c=>c.id===place):undefined
- const shareTitle=region?region.name+' · '+tool?.title:tool?.title||hub?.title||lesson?.title||exam?.name||
+ const shareTitle=region?region.name+' · '+tool?.title:info?.title||tool?.title||hub?.title||lesson?.title||exam?.name||
    (isExam?t('Exam photo & signature','परीक्षा फ़ोटो और हस्ताक्षर'):isGuide?library(t).title:studio?'FilePetal Studio':t('Free PDF & image tools','मुफ़्त PDF और इमेज टूल'))
  const shortcuts=[
    [b('exams'),t('Exam photo & signature','परीक्षा फ़ोटो और हस्ताक्षर')],
-   [b('compress-image')+'#kb=50',t('Photo to 50 KB','फ़ोटो 50 KB में')],
+   [b('resize-image-to-50kb'),t('Photo to 50 KB','फ़ोटो 50 KB में')],
+   [b('resize-image-to-20kb'),t('Image to 20 KB','इमेज 20 KB में')],
    [b('pdf-to-word'),t('PDF to Word','PDF से Word')],
    [b('merge-pdf'),t('Merge PDFs','PDF जोड़ें')],
-   [b('compress-pdf')+'#kb=200',t('PDF to 200 KB','PDF 200 KB में')],
+   [b('compress-pdf-to-200kb'),t('PDF to 200 KB','PDF 200 KB में')],
    [b('signature-resizer'),t('Resize signature','हस्ताक्षर का साइज़ बदलें')],
    [b('images-to-pdf'),t('Image to PDF','फ़ोटो से PDF')]
  ]
@@ -127,7 +136,7 @@ export function App({initialPath}:{initialPath:string}){
  {section.hub&&<a className="directory-link" href={b(section.hub)} onClick={follow(b(section.hub))}>{section.hub==='forms'?t('View all forms','सभी फ़ॉर्म देखें'):t('View all','सभी देखें')}</a>}</div>)
  const collectionNav=<>{collections.map(h=><a className="navlink" key={h.id} href={b(h.id)} onClick={follow(b(h.id))}>{h.title}</a>)}</>
  const howLink=<button className="navlink" onClick={()=>setPopup('how')}>{how}</button>
- const privacyLink=<button className="navlink" onClick={()=>setPopup('privacy')}>{privacy}</button>
+ const privacyLink=<a className="navlink" href={b('privacy')}>{privacy}</a>
  const studioBtn=<a href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav"><Sparkles size={17} strokeWidth={2.1}/>{t('Studio','स्टूडियो')}</a>
  const types=Array.from(new Set(pending.map(f=>validType(f))))
  const fit=tools.filter(a=>a.id!==slug&&!formId(a.id)&&!officeInputs[a.id]&&a.id!=='heic-to-jpg'&&pending.every(f=>matching(a.id,f))&&(types.length===1&&types[0]===a.kind||flexible(a.id)||a.id==='combine-pdfs')&&(extra(a.id)?pending.length<=limit(a.id):pending.length===1||!oneOnly(a.id)))
@@ -181,9 +190,13 @@ export function App({initialPath}:{initialPath:string}){
  {parent&&<><a href={b(parent.id)} onClick={follow(b(parent.id))}>{parent.title}</a><span>/</span></>}
  {exam&&<>{examsLink}<span>/</span></>}
  {lesson&&<>{guidesLink}<span>/</span></>}
+ {info&&<>{slug.startsWith('blog/')&&<><a href={b('blog')}>{t('Blog','ब्लॉग')}</a><span>/</span></>}{info.title}</>}
+ {sizePage&&baseTool&&<><a href={b(baseTool.id)}>{baseTool.title}</a><span>/</span></>}
  {isExam?exam?.name||t('Exams','परीक्षाएँ'):isGuide?lesson?.short||library(t).title:hub?hub.title:place?<><a href={b('passport-photo')} onClick={follow(b('passport-photo'))}>{tool?.title}</a><span>/</span>{countries(t).find(c=>c.id===place)?.name}</>:studio?t('Studio','स्टूडियो'):tool?.title}
  <button className="fine assurance" onClick={()=>setPopup('privacy')}><ShieldCheck size={15}/>{assurance}</button></nav>
- <Alert text={err}/>{isExam?<Exams key={slug} exam={exam} lang={lang} t={t}/>:isGuide?<Guides key={slug} lesson={lesson} t={t}/>:hub?<section className="collection">
+ <Alert text={err}/>{info?<Suspense fallback={null}><Information page={info} lang={lang} t={t}/></Suspense>:sizePage&&tool?
+ <Workspace key={slug} preset={'#kb='+sizePage.kb} tool={tool} t={t} initial={files} onReset={()=>choose([])} dedicated/>:
+ isExam?<Exams key={slug} exam={exam} lang={lang} t={t}/>:isGuide?<Guides key={slug} lesson={lesson} t={t}/>:hub?<section className="collection">
  <div className="tool-guide"><img className="guide-picture" width="1200" height="630" src={artName(hub.id,lang)} alt=""/><div><h1>{hub.title}</h1><p>{hub.description}</p><p className="note">{hub.tip}</p></div></div>
   <div className="cards">{hub.tools.map(id=>tools.find(a=>a.id===id)!).map(tool=><article className="card" key={tool.id}>
  <a href={b(tool.id)} onClick={follow(b(tool.id))}><Glyph tool={tool}/><h2>{tool.title}</h2><p>{tool.description}</p></a>
@@ -191,8 +204,13 @@ export function App({initialPath}:{initialPath:string}){
  </article>)}</div>
 
  <nav className="other-collections">{collectionNav}</nav></section>:tool&&formId(tool.id)?<Forms key={tool.id} t={t} tool={tool}/>:tool&&isOffice(tool.id)?<Office key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool&&extra(tool.id)?<Lab key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?.id==='passport-photo'?<Passport place={place} lang={lang} t={t} initial={files} onReset={()=>choose([])} route={href=>{if(href!==path)history.pushState(null,'',href);setPath(href);close()}}/>:tool&&['edit-pdf','sign-pdf','add-image-to-pdf','watermark-pdf','page-numbers'].includes(tool.id)?<PdfPro key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?<Workspace preset={preset} key={tool.id+preset} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:<Studio t={t} initial={files} onReset={()=>choose([])}/>}
+ {!place&&(sizePage||mainTools.includes(slug))&&<Suspense fallback={null}><ToolReading slug={slug} lang={lang} t={t}/></Suspense>}
+ {exam&&mainExams.includes(exam.id)&&<Suspense fallback={null}><ExamReading exam={exam} lang={lang} t={t}/></Suspense>}
  </div></main>}
  <footer>
+ <nav className="shell resource-nav" aria-label={t('About and help','जानकारी और मदद')}>
+  {[[t('About','परिचय'),'about'],[t('Contact','संपर्क'),'contact'],[t('Blog','ब्लॉग'),'blog'],[t('FAQ','सवाल-जवाब'),'faq'],[privacy,'privacy'],[t('Terms','शर्तें'),'terms']].map(([label,id])=><a key={id} href={b(id)}>{label}</a>)}
+ </nav>
  <nav className="shell site-map" aria-label={t('Explore FilePetal','FilePetal देखें')}>
  <section><h2>{t('PDF tools','PDF टूल')}</h2>{['edit-pdf','merge-pdf','compress-pdf','ocr-pdf'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>
  <section><h2>{t('Photos','फ़ोटो')}</h2>{['passport-photo','resize-image','compress-image','remove-metadata'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>

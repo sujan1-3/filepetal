@@ -88,6 +88,12 @@ function draw(slug,t){
    return pair(portrait(),basePage+copyLines(-56,4)+stroke('M-47 37Q12 -18 -3 28T19 31L38 21L55 26',purple,5)+ok(59,67),code,t('Checklist','जाँच सूची'))
  }
  switch(slug){
+ case 'privacy':case 'terms':case 'about':case 'contact':case 'blog':case 'faq':
+  return pair(g(0,0,petal,2.2),book,'FilePetal',({
+   privacy:t('Privacy','गोपनीयता'),terms:t('Terms','शर्तें'),about:t('About','परिचय'),contact:t('Contact','संपर्क'),blog:t('Blog','ब्लॉग'),faq:t('FAQ','सवाल-जवाब')
+  })[slug])
+ case 'blog/kb-vs-pixels':return pair(portrait(),landscape()+ok(68,60),'350 × 450 px','50 KB')
+ case 'blog/scan-or-original':return pair(g(0,0,page(teal),.95,-7),sheet('Aa'),t('Scan','स्कैन'),t('Original','मूल PDF'))
  case 'exams':return pair(portrait(),book+ok(65,60),t('Photo','फ़ोटो'),t('Exam guide','परीक्षा गाइड'))
  case 'pdf-to-word':case 'pdf-to-excel':case 'pdf-to-pptx':case 'convert-from-pdf':{
   const [letter,kind,color]=slug.endsWith('word')?['W','DOCX','#3169df']:slug.endsWith('excel')?['X','XLSX',teal]:slug.endsWith('pptx')?['P','PPTX','#ef712f']:['Aa','Office',purple]

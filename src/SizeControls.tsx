@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {Check,Link2,SlidersHorizontal} from 'lucide-react'
 import {catalog,pathFor,type ID,type Local} from './catalog'
 import {ShareLink} from './ShareLink'
+import {publicSize} from './pages'
 import {shortcut} from './collections'
 import {readLimit} from './discover'
 import type {Config} from './engine'
@@ -25,7 +26,8 @@ const sizeCap=(id:ID)=>special(id)?10000:id==='compress-pdf'?120000:100000
 type Props={toolId:ID,o:Config,t:Local,update:(c:Partial<Config>)=>void,pages?:number}
 function CopySize({hash,t,toolId,detail}:{hash:string,t:Local,toolId:ID,detail:string}){
  const [copied,setCopied]=useState(''),[manual,setManual]=useState('')
- const href=pathFor(t('en','hi')==='hi'?'hi':'en',toolId)+hash
+ const page=publicSize(toolId,Number(hash.slice(4)))
+ const href=pathFor(t('en','hi')==='hi'?'hi':'en',page||toolId)+(page?'':hash)
  async function copy(){
    const url=location.origin+href
    try{

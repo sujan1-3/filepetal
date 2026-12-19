@@ -1,5 +1,6 @@
 import {ArrowUpRight} from 'lucide-react'
 import {pathFor,type ID,type Local} from './catalog'
+import {publicSize} from './pages'
 
 type Item=[string,string,string]
 
@@ -37,7 +38,8 @@ export function SizeHelp({id,t}:{id:ID,t:Local}){
  return <nav className="size-help" aria-label={t('Related tasks','संबंधित काम')}>
   {items.map(([link,title,detail])=>{
    const [slug,hash]=link.split('#')
-   return <a key={link} href={pathFor(lang,slug)+(hash?'#'+hash:'')}>
+   const page=publicSize(slug,Number(hash?.slice(3)))
+   return <a key={link} href={pathFor(lang,page||slug)+(hash&&!page?'#'+hash:'')}>
     <h3>{title}<ArrowUpRight size={17}/></h3><p>{detail}</p>
    </a>
   })}

@@ -5,7 +5,7 @@ import {gunzipSync} from 'node:zlib'
 import {illustration,photoCard,samplePortrait} from './utility-illustrations.mjs'
 import { createServer } from 'vite'
 import { createElement } from 'react'
-import { renderToString } from 'react-dom/server'
+import { prerender } from 'react-dom/static'
 const origin = new URL(process.env.PUBLIC_ORIGIN || 'https://filepetal.online').origin
 const server = await createServer({server:{middlewareMode:true,hmr:false},appType:'custom',optimizeDeps:{noDiscovery:true}})
 try {
@@ -14,6 +14,7 @@ try {
  const {pageData}=await server.ssrLoadModule('/src/seo.ts')
  const {directory}=await server.ssrLoadModule('/src/exams.ts')
  const {guideSlugs}=await server.ssrLoadModule('/src/lessons.ts')
+ const {permanentSlugs,presetPages}=await server.ssrLoadModule('/src/pages.ts')
  const {hubIds}=await server.ssrLoadModule('/src/collections.ts')
  const {countries,artName,spec,bounds}=await server.ssrLoadModule('/src/countries.ts')
  const template=await fs.readFile('dist/index.html','utf8')
@@ -28,12 +29,12 @@ try {
  for(const lang of ['en','hi']){
   const t=translate(lang),list=catalog(t),regions=countries(t)
   await fs.mkdir('dist/diagrams/'+lang,{recursive:true})
-  for(const slug of ['',...list.map(a=>a.id),...hubIds,...guideSlugs,'exams',...directory(t).map(e=>'exams/'+e.id),'studio',...regions.map(c=>'passport-photo/'+c.id)]){
+  for(const slug of ['',...list.map(a=>a.id),...hubIds,...guideSlugs,...permanentSlugs,'exams',...directory(t).map(e=>'exams/'+e.id),'studio',...regions.map(c=>'passport-photo/'+c.id)]){
    const country=regions.find(c=>'passport-photo/'+c.id===slug)
    const path=pathFor(lang,slug)
    const img=artName(slug,lang),jpg=img.replace(/svg$/,'png')
    const first=country?.list[0]
-   const svg=country?photoCard(country,first,lang,spec(first,t),bounds(first)):illustration(slug,lang)
+   const svg=country?photoCard(country,first,lang,spec(first,t),bounds(first)):illustration(presetPages.find(p=>p[0]===slug)?.[1]||slug,lang)
    await fs.writeFile('dist'+img,svg)
    // Reuse a local QA render only when the entire source illustration is identical.
    let reused=false
@@ -48,7 +49,11 @@ try {
    if(!reused)await sharp(Buffer.from(svg)).resize(1200,630).png({palette:true,quality:92}).toFile('dist'+jpg)
    const data=pageData(origin,lang,slug)
    const title=escape(data.title),desc=escape(data.description),schema=data.schema
-   const body=renderToString(createElement(App,{initialPath:path}))
+   // Finish lazy guides before emitting HTML. A static page cannot rely on
+   // inline streaming scripts to reveal content under our self-only CSP.
+   const {prelude}=await prerender(createElement(App,{initialPath:path}),{progressiveChunkSize:1024*1024,onError(error){throw error}})
+   const body=await new Response(prelude).text()
+   if(/<script>|<div hidden id="S:|<!--\$\?-->/.test(body))throw Error('Unresolved static content on '+path)
    const fonts=assets.filter(x=>x.endsWith('.woff2')&&(x.startsWith('dm-sans-latin-wght-normal-')||lang==='hi'&&x.startsWith('noto-sans-devanagari-devanagari-wght-normal-'))).map(x=>'<link rel="preload" href="/assets/'+x+'" as="font" type="font/woff2" crossorigin/>')
    const tags=[...fonts,'<title>'+title+'</title>','<meta name="description" content="'+desc+'"/>','<meta property="og:title" content="'+title+'"/>','<meta property="og:description" content="'+desc+'"/>','<link rel="canonical" href="'+origin+path+'"/>',...['en','hi','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+pathFor(l,slug)+'"/>')].join('\n  ')
    const extra=['<meta property="og:image" content="'+origin+jpg+'"/>','<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:alt" content="'+title+'"/>','<meta property="og:url" content="'+origin+path+'"/>','<meta property="og:type" content="website"/>','<meta property="og:site_name" content="FilePetal"/>','<meta name="twitter:card" content="summary_large_image"/>','<meta name="robots" content="max-image-preview:large"/>','<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>'].join('\n  ')
@@ -56,12 +61,20 @@ try {
    await fs.mkdir('dist'+path,{recursive:true})
    await fs.writeFile('dist'+path+'index.html',html)
    const media=[...new Set([jpg,...Array.from(body.matchAll(/<img [^>]*?src="(\/[^"]+)"/g),m=>m[1]).filter(a=>!a.endsWith('petal.svg'))])]
-   urls.push('<url><loc>'+origin+path+'</loc><lastmod>'+lastModified(slug)+'</lastmod>'+media.map(a=>'<image:image><image:loc>'+origin+a+'</image:loc></image:image>').join('')+'</url>')
+   const alternates=['en','hi','x-default'].map(code=>'<xhtml:link rel="alternate" hreflang="'+code+'" href="'+origin+pathFor(code,slug)+'"/>').join('')
+   urls.push('<url><loc>'+origin+path+'</loc><lastmod>'+lastModified(slug)+'</lastmod>'+alternates+media.map(a=>'<image:image><image:loc>'+origin+a+'</image:loc></image:image>').join('')+'</url>')
   }
  }
- await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.join('\n')+'\n</urlset>')
+ await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.join('\n')+'\n</urlset>')
  await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
- await fs.writeFile('dist/404.html','<!doctype html><html lang="en"><meta charset="utf-8"><title>FilePetal</title><main style="font:18px system-ui;text-align:center;margin:25vh auto"><h1>Page not found</h1><a href="/">All tools</a> · <a href="/hi/">सभी टूल</a></main></html>')
+ await sharp('public/petal.svg').resize(192,192).png().toFile('dist/icon-192.png')
+ await sharp('public/petal.svg').resize(512,512).png().toFile('dist/icon-512.png')
+ await fs.writeFile('dist/site.webmanifest',JSON.stringify({
+   name:'FilePetal – PDF and image tools',short_name:'FilePetal',start_url:'/',scope:'/',display:'browser',background_color:'#ffffff',theme_color:'#6842ec',
+   icons:[192,512].map(n=>({src:'/icon-'+n+'.png',type:'image/png',sizes:n+'x'+n}))
+ }))
+ const missing=await fs.readFile('not-found.html','utf8')
+ await fs.writeFile('dist/404.html',missing.replace('<!-- site-styles -->',template.match(/<link [^>]*rel="stylesheet"[^>]*>/g)?.join('\n')||''))
  for (const dir of ['cmaps','standard_fonts','wasm','iccs']) await fs.cp('node_modules/pdfjs-dist/'+dir,'dist/reader/'+dir,{recursive:true})
  await fs.mkdir('dist/ocr',{recursive:true})
  await fs.copyFile('node_modules/tesseract.js/dist/worker.min.js','dist/ocr/worker.min.js')

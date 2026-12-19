@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 import {Trash2,RotateCw,Undo2,Plus,ChevronLeft,ChevronRight,ShieldCheck,LoaderCircle,FileCheck2,SlidersHorizontal,FlaskConical,Info} from 'lucide-react'
-import {accept,kindCheck,size,type Tool,type Local,type Output,type ID} from './catalog'
+import {accept,catalog,kindCheck,size,type Tool,type Local,type Output,type ID} from './catalog'
 import {defaults,runTool,openImage,frame,message,sample,encode,type Config} from './engine'
 import {Drop,Glyph,Alert,Exports,FileSymbol} from './ui'
 import {oneOnly} from './App'
@@ -100,12 +100,13 @@ function Sorter({i,count,t,sort,del,removed,rotate}:{i:number,count:number,t:Loc
  <button type="button" className="round remove" aria-label={removed?t('Restore','वापस लाएँ'):t('Remove','हटाएँ')} onClick={del}>{removed?<Undo2 size={16}/>:<Trash2 size={16}/>}</button></div>
 }
 const start=(id:ID)=>({...defaults(id),...(id==='compress-pdf'?{quality:62}:{})})
-export function Workspace({initial,tool,t,onReset,preset=''}:{preset?:string,initial:File[],tool:Tool,t:Local,onReset:()=>void}){
+export function Workspace({initial,tool,t,onReset,preset='',dedicated=false}:{preset?:string,initial:File[],tool:Tool,t:Local,onReset:()=>void,dedicated?:boolean}){
  const {kind}=tool,id=shortcut(tool.id),mixed=id==='combine-pdfs',deleting=tool.id==='delete-pdf-pages'
  const limits=sizeControl(id)?sizePreset(id,preset):id==='photo'&&readLimit(preset)?{kb:readLimit(preset)}:{}
  const dims=id==='resize-image'&&/^#px=([1-9]\d{0,4})x([1-9]\d{0,4})$/.exec(preset)
  const px=dims&&Number(dims[1])<=10000&&Number(dims[2])<=10000&&Number(dims[1])*Number(dims[2])<=24000000?{width:Number(dims[1]),height:Number(dims[2]),mode:'fill' as const}:null
  const init=():Config=>({...start(id),...tool.id==='pdf-to-jpg'?{format:'jpeg' as const}:{},...limits,...px})
+ const action=dedicated?catalog(t).find(entry=>entry.id===id)!.title:tool.title
  const [discard,mark]=useState('')
  const formats=tool.id==='jpg-to-pdf'?'image/jpeg,.jpg,.jpeg':tool.id==='png-to-pdf'?'image/png,.png':accept(mixed?undefined:kind)
  async function markPages(){
@@ -182,7 +183,7 @@ export function Workspace({initial,tool,t,onReset,preset=''}:{preset?:string,ini
  <Drop t={t} accepts={formats} onFiles={add} multiple={!single} disabled={busy}><span className="formats">{mixed?'PDF, JPG, PNG, WebP':tool.id==='jpg-to-pdf'?'JPG, JPEG':tool.id==='png-to-pdf'?'PNG':kind==='pdf'?'PDF':'JPG, PNG, WebP'} · {t('120 MB per batch','प्रति बैच 120 MB')}</span></Drop>
  <Alert text={err}/>
  <div className="title-row below"><span className="fine"><ShieldCheck size={17}/>{t('Processed locally. No uploads.','आपके डिवाइस पर ही। कोई अपलोड नहीं।')}</span><button className="text-btn" disabled={busy} onClick={demo}><FlaskConical size={17}/>{t('Try a sample','नमूना आज़माएँ')}</button></div>
- </div><Guide id={tool.id} t={t}/></>:<>
+ </div>{!dedicated&&<Guide id={tool.id} t={t}/>}</>:<>
  <div className="work-grid">
  <fieldset disabled={busy} className="panel files">
  <div className="title-row"><h2>{t('Your files','आपकी फ़ाइलें')} <em>{files.length}</em></h2><button className="text-btn" onClick={()=>replace([])}>{t('Clear all','सभी हटाएँ')}</button></div>
@@ -206,7 +207,7 @@ export function Workspace({initial,tool,t,onReset,preset=''}:{preset?:string,ini
  {mixed&&<p className="note">{t('Set the order using the buttons beside each file. Pictures become separate pages.','हर फ़ाइल का क्रम चुनें। हर इमेज अलग पन्ने पर आएगी।')}</p>}
  <ConfigPanel id={id} toolId={tool.id} o={o} t={t} update={update} count={id==='images-to-pdf'?files.length:preview?.total||0}/>
  <Alert text={err}/>
- <button className="button primary full" disabled={busy||checking||id==='organize-pdf'&&!preview||deleting&&!o.order.some(p=>p.removed)||(id==='merge-pdf'||mixed)&&files.length<2}>{busy?<><LoaderCircle size={18} className="spin"/>{t('Processing','तैयार हो रहा है')} {progress}</>:<><FileCheck2 size={18}/>{id==='photo'?t('Prepare photo','फ़ोटो तैयार करें'):tool.title}</>}</button>
+ <button className="button primary full" disabled={busy||checking||id==='organize-pdf'&&!preview||deleting&&!o.order.some(p=>p.removed)||(id==='merge-pdf'||mixed)&&files.length<2}>{busy?<><LoaderCircle size={18} className="spin"/>{t('Processing','तैयार हो रहा है')} {progress}</>:<><FileCheck2 size={18}/>{id==='photo'?t('Prepare photo','फ़ोटो तैयार करें'):action}</>}</button>
  {mixed&&files.length<2&&<p className="note">{t('Add another PDF or photo.','एक और PDF या फ़ोटो जोड़ें।')}</p>}
  {id==='merge-pdf'&&files.length<2&&<p className="note">{t('Add another PDF to merge.','जोड़ने के लिए एक और PDF चुनें।')}</p>}
  <span className="fine"><ShieldCheck size={16}/>{t('Processed on this device','इसी डिवाइस पर प्रोसेसिंग')}</span>

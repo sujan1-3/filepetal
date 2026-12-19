@@ -3,6 +3,7 @@ import {ArrowRight,BookOpen} from 'lucide-react'
 import {catalog,pathFor,type Local} from './catalog'
 import {artName} from './countries'
 import {lessons,library,type Lesson} from './lessons'
+import {publicSize} from './pages'
 
 function Calculator({lesson,t}:{lesson:Lesson,t:Local}){
  const [size,setSize]=useState(lesson.mode==='pdf'?2000:50)
@@ -30,13 +31,14 @@ function Calculator({lesson,t}:{lesson:Lesson,t:Local}){
    </>
  }
  const pdf=lesson.mode==='pdf',ok=Number.isInteger(size)&&size>=1&&size<=100000&&(!pdf||(count>=1&&count<=80&&Number.isInteger(count)))
+ const tool=pdf?'compress-pdf':'compress-image',page=publicSize(tool,size)
  return <>
    <h2>{t('Set your file limit','फ़ाइल सीमा चुनें')}</h2>
    {input(t('Maximum size (KB)','अधिकतम साइज़ (KB)'),size,setSize,100000)}
    <div className="chips">{(pdf?[200,500,1000,2000,5000]:[20,50,100,200]).map(n=><button key={n} className={size===n?'selected':''} onClick={()=>setSize(n)}>{n>=1000?n/1000+' MB':n+' KB'}</button>)}</div>
    {pdf&&input(t('Number of pages','कुल पन्ने'),count,number,80)}
    <output>{ok?pdf?Number((size/count).toFixed(2))+t(' KB per page on average',' KB औसत प्रति पन्ना'):(size*1000).toLocaleString('en-US')+t(' bytes maximum',' बाइट अधिकतम'):t('Use 1–100,000 KB and up to 80 PDF pages.','1–100,000 KB और अधिकतम 80 PDF पन्ने चुनें।')}</output>
-   {ok&&open(pdf?'compress-pdf':'compress-image',pdf?t('Compress PDF','PDF छोटा करें'):t('Compress photo','फ़ोटो छोटी करें'),'#kb='+size)}
+   {ok&&open(page||tool,pdf?t('Compress PDF','PDF छोटा करें'):t('Compress photo','फ़ोटो छोटी करें'),page?'':'#kb='+size)}
  </>
 }
 

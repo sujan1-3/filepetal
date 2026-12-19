@@ -6,9 +6,11 @@ import {findTools,type Match} from './discover'
 import {lessons} from './lessons'
 import {Glyph} from './ui'
 import {searchExams} from './exams'
+import {infoPages,publicSize} from './pages'
 
 export function resultPath(hit:Match,t:Local){
- return pathFor(t('en','hi')==='hi'?'hi':'en',hit.slug)+(hit.limit?'#kb='+hit.limit:'')
+ const page=publicSize(hit.slug,hit.limit)
+ return pathFor(t('en','hi')==='hi'?'hi':'en',page||hit.slug)+(hit.limit&&!page?'#kb='+hit.limit:'')
 }
 export function resultName(hit:Match,t:Local){
  const c=hit.slug.startsWith('passport-photo/')&&countries(t).find(c=>hit.slug.endsWith('/'+c.id))
@@ -17,6 +19,12 @@ export function resultName(hit:Match,t:Local){
 export function otherResults(q:string,t:Local){
  const lang=t('en','hi')==='hi'?'hi':'en',s=q.trim().toLowerCase()
  if(!s)return []
+ const help:Record<string,string>={
+   privacy:'privacy','privacy policy':'privacy','गोपनीयता':'privacy',terms:'terms','शर्तें':'terms',about:'about','परिचय':'about',
+   contact:'contact',support:'contact','संपर्क':'contact',blog:'blog','ब्लॉग':'blog',faq:'faq',help:'faq','सवाल':'faq','मदद':'faq'
+ }
+ const pages=infoPages(t).filter(p=>p.slug===help[s]||p.title.toLowerCase()===s)
+ if(pages.length)return pages.map(p=>({href:pathFor(lang,p.slug),title:p.title,Icon:BookOpen}))
  const exams=/^(exams?|exam presets?|exam photos?|परीक्षा|परीक्षाएँ)$/.test(s)
  const matches=exams?[]:searchExams(s,t)
  const found=matches.map(e=>({href:pathFor(lang,'exams/'+e.id),title:e.name+' · '+e.region,Icon:GraduationCap}))
