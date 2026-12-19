@@ -208,14 +208,20 @@ export async function archive(results:Output[],name='FilePetal.zip',report?:stri
 }
 export async function sample(pdf:boolean,sign=false){
  if(pdf)return (await import('./pdf')).examplePDF()
+ if(!sign){
+  const response=await fetch('/sunset-sample.avif')
+  if(!response.ok)throw Error('The sample image could not be loaded.')
+  const bitmap=await createImageBitmap(await response.blob())
+  try{
+   const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height
+   pen(canvas).drawImage(bitmap,0,0)
+   return [new File([await encode(canvas,'jpeg',.97)],'sunset.jpg',{type:'image/jpeg'})]
+  }finally{bitmap.close()}
+ }
  const c=document.createElement('canvas');c.width=960;c.height=1080;const g=pen(c)
  if(sign){
   g.fillStyle='#faf7f1';g.fillRect(0,0,960,1080);g.strokeStyle='#212657';g.lineWidth=7;g.lineCap='round'
   g.stroke(new Path2D('M130 650C430 580 490 200 330 420S230 710 398 536Q490 420 444 523T550 510C640 405 590 620 680 522S823 520 801 552M190 704Q550 590 855 633'))
- }else{
-  const a=g.createLinearGradient(0,0,0,1080);a.addColorStop(0,'#727aff');a.addColorStop(.62,'#ffbba2');a.addColorStop(1,'#ffeaba');g.fillStyle=a;g.fillRect(0,0,960,1080)
-  g.fillStyle='#ffefb6';g.beginPath();g.arc(660,378,143,0,Math.PI*2);g.fill()
-  for(let j=0;j<4;j++){g.beginPath();g.moveTo(0,1080);for(let x=0;x<=960;x++)g.lineTo(x,560+j*128+Math.sin(.007*x+j*10)*65+Math.cos(.021*x+j*7)*12);g.lineTo(960,1080);g.fillStyle=['#c583bc','#9254b6','#55288a','#28154f'][j];g.fill()}
  }
  return [new File([await encode(c,'jpeg',.97)],sign?'signature.jpg':'sunset.jpg',{type:'image/jpeg'})]
 }
