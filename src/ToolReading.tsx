@@ -82,12 +82,12 @@ const en:Record<string,LessonCopy>={
  ],
  "edit-pdf":[
   "How to correct a line of text in a PDF",
-  "Open a working copy and go to the page that needs a correction. Choose Edit text and select the line. Check that the highlighted text is the exact passage you intended to change.",
-  "Enter the replacement and compare its width with the available space. A longer name or sentence can collide with nearby text. Check punctuation, accents and the baseline against the next line.",
+  "Open a copy, choose Edit text and click the words you want to correct. You can also search the current page. If a phrase appears twice, check the highlighted location before typing.",
+  "Check the font label. Original font uses the letters stored in the PDF. On a searchable scan, select a word or choose Edit full line. Open Adjust font and position to fine-tune size, weight, colour and baseline. Check that the text fits before choosing Apply edit.",
   "Apply the change and open the downloaded PDF in a second viewer. Search for the updated words and check nearby content. Keep your original until the document is approved.",
   "If a meeting time changes from 9 AM to 10 AM, check the extra digit against the next column. For a schedule repeated on several pages, inspect each occurrence. A local edit may leave a second copy unchanged.",
   "Why is an exact font match unavailable?",
-  "Some PDFs only include the characters used when the file was created. A new character can be absent. A scanned page can also contain a single picture with no editable letters. Use the source document for extensive changes.",
+  "Some PDFs include only a subset of a font. If a letter is missing, you can choose a visual replacement. A scan stores the print as pixels. When FilePetal can read a hidden search layer, it estimates the font from nearby words and updates the search text where possible. For an image without selectable text, try OCR PDF first.",
   "Can I hide private information with a rectangle?",
   "A visible cover can leave underlying text available to search or copy. Use a dedicated redaction workflow and verify the saved result carefully. Never rely on a coloured shape or a visual replacement to remove private information."
  ],
@@ -249,12 +249,12 @@ const hi:Record<string,LessonCopy>={
  ],
  "edit-pdf":[
   "PDF की एक पंक्ति कैसे ठीक करें",
-  "फ़ाइल की अलग प्रति खोलें और बदलाव वाले पन्ने पर जाएँ। टेक्स्ट बदलने का विकल्प चुनकर पंक्ति चुनें। देखें कि चिह्नित हिस्सा वही है जिसे बदलना चाहते हैं।",
-  "नया टेक्स्ट लिखें और उपलब्ध जगह से उसकी चौड़ाई मिलाएँ। लंबा नाम पास के शब्दों से टकरा सकता है। विराम चिह्न, मात्राएँ और अक्षरों का स्तर पास की पंक्ति से मिलाएँ।",
+  "फ़ाइल की प्रति खोलें और टेक्स्ट बदलें चुनें। जिस शब्द में सुधार करना है उस पर टैप करें या पन्ने पर उसे खोजें। एक ही शब्द दो बार हो तो लिखने से पहले चिह्नित जगह जाँचें।",
+  "मूल फ़ॉन्ट का मतलब है कि PDF में मौजूद अक्षर इस्तेमाल होंगे। खोजने योग्य स्कैन पर एक शब्द चुनें या पूरी पंक्ति बदलें पर टैप करें। फ़ॉन्ट और जगह बदलें में आकार, मोटाई, रंग और ऊँचाई ठीक कर सकते हैं। लागू करने से पहले पंक्ति जाँचें।",
   "बदलाव लागू करके डाउनलोड दूसरी PDF ऐप में खोलें। नए शब्द खोजें और आसपास की सामग्री जाँचें। दस्तावेज़ सही होने तक मूल प्रति सुरक्षित रखें।",
   "बैठक का समय सुबह 9 से 10 बजे हो जाए तो अतिरिक्त अंक के बाद अगले कॉलम की जगह देखें। समय कई पन्नों पर दिया हो तो हर जगह जाँचें। एक पंक्ति बदलने से दूसरी जगह लिखा हुआ समय पुराना रह सकता है।",
   "बिल्कुल वही फ़ॉन्ट क्यों नहीं मिल रहा?",
-  "कुछ PDF में केवल पहले इस्तेमाल हुए अक्षर रहते हैं। नया अक्षर उनमें नहीं मिलता। स्कैन में पूरा पन्ना एक तस्वीर भी हो सकता है। ज़्यादा बदलाव के लिए मूल दस्तावेज़ खोलें।",
+  "कुछ PDF में फ़ॉन्ट के सभी अक्षर नहीं होते। कोई अक्षर न मिले तो दृश्य बदलाव चुन सकते हैं। स्कैन में छपाई एक तस्वीर होती है। अगर पन्ने पर छिपा हुआ टेक्स्ट पढ़ा जा सके तो FilePetal आसपास के शब्दों से फ़ॉन्ट का अनुमान लगाता है और जहाँ संभव हो, खोजने वाला टेक्स्ट भी बदलता है। अगर कोई शब्द न चुन पाएँ तो पहले PDF पर OCR आज़माएँ।",
   "क्या आयत से निजी जानकारी छिपा सकते हैं?",
   "ऊपर से ढकने पर नीचे का टेक्स्ट फिर भी खोजा या कॉपी किया जा सकता है। जानकारी हटाने वाला अलग टूल इस्तेमाल करें और सेव की हुई फ़ाइल जाँचें। रंगीन आकृति पर भरोसा न करें।"
  ],

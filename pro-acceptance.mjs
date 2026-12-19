@@ -1,5 +1,5 @@
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright')
-import {PDFDocument} from 'pdf-lib'
+import {PDFDocument,PDFName,StandardFonts} from 'pdf-lib'
 import {unzipSync} from 'fflate'
 import {preview} from 'vite'
 import fs from 'node:fs/promises'
@@ -108,10 +108,15 @@ try{
  }
  await sample('edit-pdf')
  await button('Edit Daybreak')
+ const canvasPixels=i=>p.locator('.paper-edit canvas').nth(i).evaluate(c=>c.toDataURL())
+ assert.ok(await p.locator('.editor-page').evaluate(el=>el.querySelector('.paper-edit').offsetWidth>el.offsetWidth*.8))
  await p.getByLabel('Replacement text').fill('Sunrise')
+ await p.locator('.edit-preview[data-state=ready]').waitFor()
+ const previewPixels=await canvasPixels(1)
  await shot('editor',true)
  await click('.apply-edit')
  await p.getByRole('button',{name:'Edit Sunrise',exact:true}).waitFor()
+ assert.ok(previewPixels===await canvasPixels(0),'Preview must match the rendered export')
  await button('Undo')
  await p.getByRole('button',{name:'Edit Daybreak',exact:true}).waitFor()
  await button('Redo')
@@ -153,6 +158,39 @@ try{
  const modified=await clickDownload()
  assert.ok((await textAt(modified)).includes('Hello'))
  console.log('Native additions and annotations preserved.')
+ // A scan with coloured paper, two copies of a word and invisible search text.
+ await page('/edit-pdf/')
+ const png=await p.evaluate(()=>{
+   const c=document.createElement('canvas');c.width=960;c.height=640
+   const g=c.getContext('2d')
+   g.fillStyle='#f8f6f1';g.fillRect(0,0,960,640);g.fillStyle='#162933';g.font='36px Arial'
+   g.fillText('Fresh',70,170);g.fillText('notes',179,170)
+   g.fillText('Fresh',70,270);g.fillText('draft',179,270)
+   return c.toDataURL().split(',')[1]
+ })
+ const pdfScan=await PDFDocument.create(),sheet=pdfScan.addPage([480,320]),ctx=pdfScan.context
+ const scanImage=await pdfScan.embedPng(Buffer.from(png,'base64')),face=await pdfScan.embedFont(StandardFonts.Helvetica)
+ sheet.node.set(PDFName.of('Resources'),ctx.obj({Font:{F1:face.ref},XObject:{Im1:scanImage.ref}}))
+ const scanBody='q 480 0 0 320 0 0 cm /Im1 Do Q BT /F1 18 Tf 3 Tr '+
+   '1 0 0 1 35 235 Tm (Fresh ) Tj 1 0 0 1 89.5 235 Tm (notes ) Tj '+
+   '1 0 0 1 35 185 Tm (Fresh ) Tj 1 0 0 1 89.5 185 Tm (draft ) Tj ET'
+ sheet.node.set(PDFName.of('Contents'),ctx.register(ctx.flateStream(scanBody)))
+ await fixture({name:'scan.pdf',mimeType:'application/pdf',buffer:Buffer.from(await pdfScan.save())})
+ await p.locator('.scan-target[title=Fresh]').nth(1).click()
+ assert.equal(await p.locator('.edit-side input[type=color]').first().inputValue(),'#162933')
+ const crop=()=>p.locator('.scan-detail').evaluate(c=>c.toDataURL())
+ const oldCrop=await crop()
+ await p.getByLabel('Replacement text').fill('Final')
+ await button('Edit full line')
+ assert.equal(await p.getByLabel('Replacement text').inputValue(),'Final draft')
+ assert.ok(oldCrop!==await crop())
+ await click('.apply-edit')
+ await p.locator('.scan-target[title=Final]').waitFor()
+ await click('.finish-edit')
+ const scanOutput=await clickDownload()
+ assert.deepEqual((await inspectText(scanOutput,1)).map(r=>r.text.trim()),['Fresh','notes','Final','draft'])
+ assert.match(await textAt(scanOutput),/Final[ |]*draft/)
+ console.log('Selected scan word, line expansion, colour and searchable download passed.')
  await resize(375,850);await inspect('edit-mobile');await shot('mobile-editor',true)
  await resize(1300,900)
  await sample('page-numbers')
