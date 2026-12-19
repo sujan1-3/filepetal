@@ -1,6 +1,6 @@
 // Additional utilities. The UI loads their processing engines only when needed.
 export const products=[
- ['upsc-triple-signature','image','UPSC triple signature maker','UPSC तीन हस्ताक्षर बनाएँ','Clean a scan of three signatures and check signature.jpg.','तीन हस्ताक्षरों का स्कैन साफ़ करें और signature.jpg जाँचें।','purple','sign'],
+ ['upsc-triple-signature','image','UPSC triple signature maker','UPSC तीन हस्ताक्षर बनाएँ','Check three rows and prepare a 20–100 KB signature.jpg for UPSC, including NDA and CDS.','NDA और CDS सहित UPSC फ़ॉर्म के लिए तीन पंक्तियाँ जाँचें और 20–100 KB की signature.jpg बनाएँ।','purple','sign'],
  ['unlock-pdf','pdf','Unlock PDF','PDF अनलॉक करें','Save a copy with the opening password removed.','सही पासवर्ड से खुलने वाली PDF की खुली कॉपी बनाएँ।','red','UnlockKeyhole'],
  ['remove-aadhaar-pdf-password','pdf','Remove Aadhaar PDF password','आधार PDF का पासवर्ड हटाएँ','Open your e-Aadhaar with its password and save locally.','अपने पासवर्ड से ई-आधार खोलें और इसी डिवाइस पर सेव करें।','red','UnlockKeyhole'],
  ['protect-pdf','pdf','Protect PDF','PDF में पासवर्ड लगाएँ','Require a password to open a PDF with AES-256 encryption.','PDF खोलने के लिए AES-256 पासवर्ड लगाएँ।','red','LockKeyhole'],

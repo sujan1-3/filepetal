@@ -130,7 +130,7 @@ async function check(){
  const doc=await PDFDocument.create()
  for(let i=1;i<=2;i++)doc.addPage([400,600]).drawText('PRIVATE_SAMPLE '+i,{x:12,y:330})
  const pdf=file('PRIVATE_SAMPLE.pdf',Buffer.from(await doc.save()),'application/pdf')
- for(const [q,slug] of [['webp to jpg','webp-to-jpg'],['passport photo print A4','passport-photo-print-sheet'],['compress video 100 MB','compress-video-for-whatsapp'],['UPSC triple signature','upsc-triple-signature'],['mask aadhaar','mask-aadhaar'],['Kruti Dev','krutidev-to-unicode']]){
+ for(const [q,slug] of [['webp to jpg','webp-to-jpg'],['passport photo print A4','passport-photo-print-sheet'],['compress video 100 MB','compress-video-for-whatsapp'],['UPSC triple signature','upsc-triple-signature'],['NDA 1 signature size','upsc-triple-signature'],['सीडीएस हस्ताक्षर','upsc-triple-signature'],['mask aadhaar','mask-aadhaar'],['Kruti Dev','krutidev-to-unicode']]){
   await go('')
   await at('.toolbar input').fill(q)
   await at('.toolbar input').press('Enter')

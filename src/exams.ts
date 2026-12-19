@@ -1,5 +1,7 @@
 import type {Local} from './catalog'
 
+export const upscUploadGuide='https://upsconline.nic.in/candidate/resources/bzh30/login/upsc-candidates-portal/dist/assets/instruction-photo-signature-upload-upsc-CCLCIgId.pdf#page=5'
+
 export interface Recipe {
  min:number
  max:number
@@ -47,7 +49,7 @@ export function directory(t:Local):Exam[]{
  add('upsc','UPSC CSE',indian,'CSE 2026 · Prelims','civil services ias upsc cse आईएएस यूपीएससी सिविल सेवा',
  r('photo.jpg · 20–200 KB + '+live,t('Colour on white, face covering at least 75%. Take the separate live photo in the portal.','सफ़ेद पृष्ठभूमि पर रंगीन फ़ोटो। चेहरा कम से कम 75% हो। पोर्टल में लाइव फ़ोटो भी लें।'),{...jpg(20,200),filename:'photo.jpg'}),
  r('signature.jpg · 20–100 KB',t('Sign three times in black ink, one below another, on plain white paper. Scan all three together. The guide mentions 350–500 px without identifying an axis.','सफ़ेद कागज़ पर काली स्याही से एक के नीचे एक तीन बार हस्ताक्षर करें। तीनों एक साथ स्कैन करें। गाइड में 350–500 px है, लेकिन दिशा स्पष्ट नहीं है।'),{...jpg(20,100),filename:'signature.jpg'}),
- [['UPSC · CSE 2026, p. 2','https://upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf#page=2'],['UPSC · JPG','https://upsconline.nic.in/candidate/resources/bzh30/login/upsc-candidates-portal/dist/assets/instruction-photo-signature-upload-upsc-CCLCIgId.pdf#page=5'],['UPSC · Portal','https://upsconline.nic.in/'],['UPSC · 2027, #9','https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf']],
+ [['UPSC · CSE 2026, p. 2','https://upsc.gov.in/uploads/2026/05/Civil-Services-Preliminary-Examination-2026-Notice-E.pdf#page=2'],['UPSC · JPG',upscUploadGuide],['UPSC · Portal','https://upsconline.nic.in/'],['UPSC · 2027, #9','https://www.upsc.gov.in/uploads/2026/06/Calendar-Year-2027-Engl-200526.pdf']],
  '2027-01-13',t('Tentative 2027 notification on 13 January, applications due 2 February. Check the new notice before using these 2026 rules.','2027 की संभावित अधिसूचना 13 जनवरी को और अंतिम तिथि 2 फ़रवरी है। 2026 के नियम इस्तेमाल करने से पहले नई सूचना देखें।'))
  add('ssc','SSC CGL',indian,'CGL 2026','ssc cgl staff selection commission एसएससी कर्मचारी चयन',r(live,camera),
  r('JPG/JPEG · 10–20 KB',t('Section 9.6 says about 6 × 2 cm. Annex IV shows about 4 × 2 cm. Follow the upload screen for dimensions. This preset only adjusts file size.','धारा 9.6 में लगभग 6 × 2 सेमी और अनुलग्नक IV में लगभग 4 × 2 सेमी है। माप के लिए पोर्टल देखें। यहाँ सिर्फ़ फ़ाइल साइज़ बदलेगा।'),jpg(10,20)),

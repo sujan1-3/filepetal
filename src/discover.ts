@@ -95,11 +95,16 @@ export function findTools(pool:Tool[],raw:string){
  if(!q)return plain
  // Specific tasks win over generic size / country matches.
  const aadhaar=/aadh?aar|aadhar|adhar|आधार/.test(q)
+ // NDA can also mean a non-disclosure agreement. Keep contract searches separate.
+ const defenceExam=/(?:^| )(?:nda|cds|एनडीए|सीडीएस)(?:1|2|i|ii)?(?: |$)/.test(q)
+   &&!/\b(?:contract|agreement|disclosure|pdf|docx?|esign|digital)\b|अनुबंध|समझौता/.test(q)
+ const tripleSignature=(defenceExam||/upsc|यूपीएससी/.test(q))
+   &&/triple|\bsign(?:ature)?s?\b|stack|तीन|हस्ताक्षर|सिग्नेचर|साइन/.test(q)
  const intent=
    aadhaar&&/mask|redact|cover|hide|blur|qr|छिप|मास्क/.test(q)?'mask-aadhaar':
    aadhaar&&/pass|unlock|open|offline|पासवर्ड|अनलॉक/.test(q)?'remove-aadhaar-pdf-password':
    /(?:passport|पासपोर्ट)/.test(q)&&/print|sheet|4x6|4 x 6|a4|प्रिंट|शीट/.test(q)?'passport-photo-print-sheet':
-   /upsc|यूपीएससी/.test(q)&&/triple|sign|stack|तीन|हस्ताक्षर/.test(q)?'upsc-triple-signature':
+   tripleSignature?'upsc-triple-signature':
    /whatsapp|whats app|व्हाट्सऐप/.test(q)&&/chat|evidence|transcript|चैट|63/.test(q)?'whatsapp-chat-to-pdf':
    /whatsapp|whats app|व्हाट्सऐप/.test(q)&&/notes|pdf|नोट्स/.test(q)?'notes-to-pdf-for-whatsapp':
    /video|वीडियो|mp4/.test(q)&&/gif/.test(q)?'mp4-to-gif':

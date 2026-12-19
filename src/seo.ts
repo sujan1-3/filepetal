@@ -20,6 +20,7 @@ export function pageData(origin:string,lang:Language,slug:string){
  const url=abs(slug),image=origin+artName(slug,lang).replace(/svg$/,'png')
  const name=country?countryTitle(country,t):info?.title||size?.title||guide?.title||hub?.title||tool?.title||(studio?t('Studio','स्टूडियो'):'FilePetal')
  const specific:Record<string,string>={
+  'upsc-triple-signature':t('UPSC triple signature maker for NDA and CDS','UPSC तीन हस्ताक्षर टूल – NDA और CDS'),
   'passport-photo':t('Free passport & visa photo maker by country','देश के अनुसार पासपोर्ट और वीज़ा फ़ोटो बनाएँ'),
   'edit-pdf':t('Free PDF editor – Change text, draw and sign','मुफ़्त PDF एडिटर – टेक्स्ट बदलें और हस्ताक्षर करें'),
   'resize-image-in-cm':t('Resize images in cm – Set photo dimensions and DPI','सेमी में फ़ोटो का आकार और DPI बदलें'),
