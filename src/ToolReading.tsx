@@ -1,4 +1,4 @@
-import {catalog,type Language,type Local} from './catalog'
+import {type Language,type Local} from './catalog'
 import {presets} from './pages'
 import {Reading,type LessonCopy} from './Reading'
 
@@ -337,27 +337,8 @@ const hi:Record<string,LessonCopy>={
  ],
 }
 
-const related:Record<string,string[]>={
- 'compress-pdf':['compress-pdf-to-200kb','compress-pdf-to-500kb','split-pdf'],
- 'compress-image':['resize-image-to-20kb','resize-image-to-50kb','photo'],
- 'signature-resizer':['resize-image-to-20kb','upload-check'],
- 'images-to-pdf':['image-to-pdf-200kb','combine-pdfs'],
- 'increase-image-size-in-kb':['resize-image-to-50kb','upload-check'],
- 'resize-image':['photo','resize-image-to-20kb','resize-image-to-50kb'],
- 'pdf-to-word':['ocr-pdf','pdf-to-text','word-to-pdf'],
- 'edit-pdf':['redact-pdf','compare-pdf','pdf-to-word'],
- 'passport-photo':['photo','upload-check'],
- 'merge-pdf':['organize-pdf','combine-pdfs','compress-pdf-to-500kb'],
- 'compress-pdf-to-200kb':['compress-pdf','compress-pdf-to-500kb','image-to-pdf-200kb'],
- 'compress-pdf-to-500kb':['compress-pdf','compress-pdf-to-200kb','split-by-size'],
- 'resize-image-to-20kb':['compress-image','signature-resizer','resize-image-to-50kb'],
- 'resize-image-to-50kb':['compress-image','photo','resize-image-to-20kb'],
- 'image-to-pdf-200kb':['images-to-pdf','compress-pdf-to-200kb','scan-to-pdf']
-}
 export default function ToolReading({slug,lang,t}:{slug:string,lang:Language,t:Local}){
  const copy=(lang==='hi'?hi:en)[slug]
- const labels=new Map<string,string>([...catalog(t).map(x=>[x.id,x.title] as const),...presets(t).map(x=>[x.slug,x.title] as const)])
- const links:[string,string][] = related[slug].map(id=>[id,labels.get(id)!])
  const preset=presets(t).find(p=>p.slug===slug)
  const pdf=slug.includes('pdf')
  const specific:Record<string,[string,string]>={
@@ -370,7 +351,7 @@ export default function ToolReading({slug,lang,t}:{slug:string,lang:Language,t:L
  const extra:[string,string]=pdf?
   [t('How can I check the download before sending it?','भेजने से पहले डाउनलोड कैसे जाँचें?'),t('Open the saved file from your downloads folder, ideally in the viewer the recipient uses. Check the page order, a distinctive word and a long number against your source. Give the reviewed copy a clear name so you can pick the right file from the attachment window.','डाउनलोड फ़ोल्डर से सेव की हुई फ़ाइल खोलें। संभव हो तो प्राप्तकर्ता वाला ऐप चुनें। पन्नों का क्रम, कोई खास शब्द और लंबी संख्या मूल से मिलाएँ। जाँची गई प्रति को ऐसा नाम दें जिससे फ़ाइल लगाते समय उसे आसानी से पहचान सकें।')]:
   [t('How do I check the file on a phone?','फ़ोन में फ़ाइल कैसे जाँचें?'),t('Save the result, open your file manager and look for Details or Info. Check the extension, size and image dimensions. Select the downloaded copy directly when filling out a form. Sending it through a messaging app first may change the size and quality again.','नतीजा सेव करें और फ़ाइल मैनेजर में जानकारी खोलें। एक्सटेंशन, फ़ाइल साइज़ और पिक्सेल जाँचें। फ़ॉर्म भरते समय डाउनलोड की हुई प्रति सीधे चुनें। पहले किसी मैसेजिंग ऐप से भेजने पर साइज़ और गुणवत्ता दोबारा बदल सकते हैं।')]
- return <Reading copy={copy} lang={lang} t={t} links={links} extra={slug==='passport-photo'?undefined:specific[slug]||extra}>
+ return <Reading copy={copy} lang={lang} t={t} extra={slug==='passport-photo'?undefined:specific[slug]||extra}>
   {preset&&<p>{pdf?
    t('A size limit applies to the saved PDF, including every page. Compression may change text selection or remove interactive features. Keep an untouched copy for searches, accessibility and any later corrections.','साइज़ सीमा सेव की हुई PDF के सभी पन्नों पर साथ लागू होती है। फ़ाइल छोटी करने पर टेक्स्ट चुनने या फ़ॉर्म भरने की सुविधा हट सकती है। खोजने, स्क्रीन रीडर और बाद के बदलावों के लिए मूल प्रति रखें।'):
    t('The download is a JPG. Transparent areas appear white. If a JPG already meets the maximum, the original may be returned unchanged. Check any separate minimum and review image metadata before sharing.','डाउनलोड JPG होगा। पारदर्शी जगह सफ़ेद दिखाई देगी। JPG पहले से सीमा में हो तो मूल फ़ाइल बिना बदलाव मिल सकती है। भेजने से पहले न्यूनतम साइज़ और मेटाडेटा भी जाँचें।')}</p>}

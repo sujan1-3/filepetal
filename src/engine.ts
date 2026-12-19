@@ -5,16 +5,27 @@ export type Config={
   width:number,height:number,kb:number,format:'jpeg'|'png'|'webp', quality:number,
   mode:string,x:number,y:number,zoom:number,threshold:number,transparent:boolean,
   pages:string, order:Slot[],split:string, layout:string,scale:number,
+  cmWidth:number,cmHeight:number,dpi:number,
   minKB:number,trimInk:boolean,allowPadding:boolean
 }
 export const defaults=(id:ID):Config=>({
  width:id==='signature-resizer'?140:id==='photo'?350:1200,height:id==='signature-resizer'?60:id==='photo'?450:800,
  kb:id==='signature-resizer'?20:id==='photo'||id==='increase-image-size-in-kb'?50:id==='compress-image'?200:0,
+ cmWidth:3.5,cmHeight:4.5,dpi:300,
  minKB:0,trimInk:true,allowPadding:false,
  format:id==='convert-image'?'webp':id==='pdf-to-images'?'png':'jpeg',quality:85,mode:id==='photo'?'fill':'fit',
  x:50,y:50,zoom:100,threshold:185,transparent:true,pages:'',order:[],split:'each',layout:'A4',scale:1.5
 })
 export class InputError extends Error{}
+// Keep a failed size check separate from invalid files and unrelated processing errors.
+// Only the measured byte count is retained. A failed candidate is never offered for download.
+export class SizeTargetError extends InputError{
+ source?:File
+ constructor(message:string,readonly bytes:number,source?:File){
+  super(message)
+  this.source=source
+ }
+}
 export const fail=(text:string):never=>{throw new InputError(text)}
 export function message(e:unknown,t:Local){
  if(e instanceof InputError)return e.message
@@ -84,7 +95,7 @@ export function frame(i:ImageBitmap, opt:Config,id:ID,t:Local){
 }
 export async function targetJPEG(c:HTMLCanvasElement,kb:number,shrink:boolean,t:Local){
  if(!Number.isFinite(kb)||kb<1||kb>100000)fail(t('Enter a size between 1 and 100,000 KB.','1 से 100,000 KB तक सीमा दें।'))
- let temp=c
+ let temp=c,smallest=Infinity
  for(let i=0;i<9;i++){
    let hi=.96,lo=.23
    const b=await encode(temp,'jpeg',hi)
@@ -97,6 +108,7 @@ export async function targetJPEG(c:HTMLCanvasElement,kb:number,shrink:boolean,t:
      }
      return {blob:best,w:temp.width,h:temp.height}
    }
+   smallest=Math.min(smallest,best.size)
    if(!shrink||temp.width<24||temp.height<24)break
    const ratio=Math.max(.2,Math.min(.85,Math.sqrt(kb*1000/best.size)*.84))
    const next=box(Math.max(1,Math.floor(temp.width*ratio)),Math.max(1,Math.floor(temp.height*ratio)),t)
@@ -104,7 +116,7 @@ export async function targetJPEG(c:HTMLCanvasElement,kb:number,shrink:boolean,t:
    if(temp!==c)temp.width=0
    temp=next
  }
- return fail(t('That limit would make this unreadable. Raise the KB limit or use smaller dimensions.','इतनी छोटी फ़ाइल साफ़ नहीं दिखेगी। KB सीमा बढ़ाएँ या पिक्सेल घटाएँ।'))
+ throw new SizeTargetError(t('That limit would make this unreadable. Raise the KB limit or use smaller dimensions.','इतनी छोटी फ़ाइल साफ़ नहीं दिखेगी। KB सीमा बढ़ाएँ या पिक्सेल घटाएँ।'),smallest)
 }
 async function formJpeg(id:ID,f:File,c:HTMLCanvasElement,o:Config,t:Local):Promise<Output>{
  const exact=id==='increase-image-size-in-kb'
@@ -117,10 +129,10 @@ async function formJpeg(id:ID,f:File,c:HTMLCanvasElement,o:Config,t:Local):Promi
  if(blob.size>ceiling)blob=(await targetJPEG(c,o.kb,false,t)).blob
  const gap=min*1000-blob.size
  if(gap>0){
-   if(!exact&&!o.allowPadding)fail(t('At these dimensions the JPG is only ','इस आकार में JPG सिर्फ़ ')+blob.size+t(' bytes. Try a larger original, turn off trimming or allow JPEG padding if the form permits it.',' बाइट की है। बड़ी मूल फ़ाइल लें, किनारे काटना बंद करें या अनुमति होने पर JPEG पैडिंग चुनें।'))
+   if(!exact&&!o.allowPadding)throw new SizeTargetError(t('At these dimensions the JPG is only ','इस आकार में JPG सिर्फ़ ')+blob.size+t(' bytes. Try a larger original, turn off trimming or allow JPEG padding if the form permits it.',' बाइट की है। बड़ी मूल फ़ाइल लें, किनारे काटना बंद करें या अनुमति होने पर JPEG पैडिंग चुनें।'),blob.size)
    blob=await extendJpeg(blob,min*1000)
  }
- if(blob.size<min*1000||blob.size>ceiling)fail(t('The JPG did not meet the size limits.','JPG का साइज़ सीमा में नहीं है।'))
+ if(blob.size<min*1000||blob.size>ceiling)throw new SizeTargetError(t('The JPG did not meet the size limits.','JPG का साइज़ सीमा में नहीं है।'),blob.size)
  const info=c.width+' × '+c.height+' px · '+blob.size.toLocaleString('en-US')+t(' bytes',' बाइट')
  const notice=gap>0?gap.toLocaleString('en-US')+t(' bytes of JPEG padding added. The extra bytes do not add detail.',' बाइट JPEG पैडिंग जोड़ी गई। इससे नई बारीकियाँ नहीं जुड़तीं।'):t('No extra padding needed.','अतिरिक्त पैडिंग की ज़रूरत नहीं पड़ी।')
  return {blob,name:stem(f.name)+(exact?'-'+o.kb+'KB':'-signature')+'.jpg',info,notice}
@@ -144,6 +156,9 @@ export async function imageOutput(id:ID,f:File,o:Config,t:Local):Promise<Output>
    }else blob=await encode(c,fmt,o.quality/100)
    c.width=0
    return {blob,name:stem(f.name)+'-'+id+'.'+(fmt==='jpeg'?'jpg':fmt),info:w+' × '+h+' px'}
+ }catch(e){
+   if(e instanceof SizeTargetError)e.source=f
+   throw e
  }finally{img.close()}
 }
 export type Progress=(current:number,total:number)=>void

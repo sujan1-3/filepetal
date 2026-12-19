@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const sitemap=await readFile('dist/sitemap.xml','utf8')
 const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]))
 const all=new Set(pages.map(u=>u.pathname)),titles=new Set()
-const expected=248
+const expected=262
 assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'))
 const localized=[...sitemap.matchAll(/<url>(.*?)<\/url>/gs)].map(m=>m[1])
 assert.equal(localized.length,expected)
@@ -11,6 +11,16 @@ const missing=await readFile('dist/404.html','utf8')
 assert.match(missing,/<link [^>]*rel="stylesheet"[^>]*href="\/assets\/[^"]+.css"/)
 assert.ok(missing.includes('content="noindex"')&&missing.includes('href="/contact/"'))
 const manifest=JSON.parse(await readFile('dist/site.webmanifest','utf8'))
+assert.ok(manifest.icons.some(i=>i.purpose==='maskable'&&i.sizes==='512x512'))
+const ico=await readFile('dist/favicon.ico')
+assert.equal(ico.readUInt16LE(2),1)
+assert.equal(ico.readUInt16LE(4),3)
+for(const [i,n] of [16,32,48].entries()){
+ const at=6+i*16,offset=ico.readUInt32LE(at+12)
+ assert.equal(ico[at],n)
+ assert.equal(ico.readUInt32BE(offset+16),n)
+ assert.equal(ico.readUInt32BE(offset+20),n)
+}
 for(const i of manifest.icons)assert.ok((await readFile('dist'+i.src)).length>200)
 assert.equal(pages.length,expected)
 assert.equal(all.size,expected)
@@ -20,7 +30,7 @@ for(const path of new Set(imgs))assert.ok((await readFile('dist'+path)).length>2
 console.log(new Set(imgs).size+' sitemap images present.')
 const robots=await readFile('dist/robots.txt','utf8')
 assert.ok(robots.includes(pages[0].origin+'/sitemap.xml'))
-let expanded=0
+let expanded=0,utilities=0
 for(const [index,url] of pages.entries()){
  const html=await readFile('dist'+url.pathname+'index.html','utf8')
  const hindi=url.pathname.startsWith('/hi/')
@@ -29,7 +39,31 @@ for(const [index,url] of pages.entries()){
  assert.ok(body,url.href)
  assert.ok(html.includes('rel="manifest" href="/site.webmanifest"')&&html.includes('rel="icon" href="/favicon-96.png"'),url.href)
  assert.doesNotMatch(html,/<script>|<div hidden id="S:|<!--\$\?-->/)
+ assert.ok(html.includes('rel="icon" href="/favicon.ico"'),url.href)
+ const image=html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+ assert.ok(image?.startsWith(url.origin+'/diagrams/')&&html.includes('name="twitter:image" content="'+image+'"'),url.href)
  if(en==='/'){
+   const groups=[...body.matchAll(/<section class="tool-group" aria-labelledby="group-([^"]+)">(.+?)<\/section>/gs)]
+   assert.deepEqual(groups.map(g=>g[1]),['popular','exams','pdf','convert','image','scans'])
+   const tools=new Set()
+   const prefix=hindi?'/hi/':'/'
+   for(const [i,[,name,markup]] of groups.entries()){
+     const href=['all-tools','exams-and-forms','pdf-tools','convert','image-tools','scan-tools'][i]
+     assert.ok(markup.includes('href="'+prefix+href+'/"'),name)
+     const entries=[...markup.matchAll(/<article class="card"><a href="([^"]+)"><span class="glyph" data-category="([^"]+)"/g)]
+     if(!i)assert.equal(entries.length,8)
+     assert.ok(entries.length>0)
+     for(const [,link,category] of entries){
+       assert.ok(!tools.has(link),link+' listed twice')
+       if(i)assert.equal(category,name)
+       tools.add(link)
+     }
+   }
+   assert.equal(tools.size,50)
+   assert.equal([...tools].filter(path=>path.startsWith(prefix+'forms/')).length,3)
+   assert.ok(tools.has(prefix+'resize-image-in-cm/'))
+   assert.ok(body.includes('class="quick-pills"')&&body.includes('class="shell trust-strip"'))
+   assert.doesNotMatch(body,/class="tabs"|Works offline|Free, no limits/)
    for(const id of ['about','contact','privacy','terms','blog','faq','compress-pdf-to-200kb','resize-image-to-20kb','resize-image-to-50kb']){
      assert.ok(html.includes('href="'+(hindi?'/hi':'')+'/'+id+'/"'),id)
    }
@@ -52,6 +86,20 @@ for(const [index,url] of pages.entries()){
  }
  titles.add(html.match(/<title>([^<]+)<\/title>/)[1])
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])
+ if(schema.mainEntity?.['@type']==='WebApplication'){
+   utilities++
+   const nav=body.match(/<nav class="related-tools"[^>]*>(.*?)<\/nav>/s)?.[1]
+   assert.ok(nav,url.href)
+   const links=[...nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(m=>m[1])
+   assert.ok(links.length>=4&&links.length<=6,url.href)
+   assert.equal(new Set(links).size,links.length)
+   for(const link of links)assert.ok(link!==url.pathname&&link.startsWith('/hi/')===hindi&&all.has(link),link)
+   const preset=en.match(/-(\d+)kb\/$/)
+   if(preset){
+     const svg=await readFile('dist'+new URL(image).pathname.replace(/png$/,'svg'),'utf8')
+     assert.ok(svg.includes(preset[1]+' KB</text>'),en)
+   }
+ }
  assert.equal(schema.url,url.href)
  assert.equal(schema.isPartOf.name,'FilePetal')
  assert.ok(html.includes(hindi?'साइन अप':'No sign-up'))
@@ -88,6 +136,8 @@ assert.equal(expanded,52)
 const reachable=new Set(['/'])
 for(const path of reachable)for(const target of graph.get(path))reachable.add(target)
 assert.deepEqual([...all].filter(path=>!reachable.has(path)),[])
+assert.equal(utilities,142)
+console.log('Both directories and '+utilities+' related-tool rows verified.')
 console.log(reachable.size+' pages reachable via plain links, '+descriptions.size+' distinct descriptions.')
 assert.equal(titles.size,expected)
 console.log('All '+expected+' static routes pass with distinct titles, headings, guides, internal links, language alternates and canonical URLs.')

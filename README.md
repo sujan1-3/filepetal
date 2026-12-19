@@ -23,7 +23,7 @@ Version 6 adds 36 exam and application guides, available in both languages. Read
 
 ## Public discovery
 
-FilePetal offers 46 tools and 3 forms in English and Hindi. Press `/` to find a tool. Search locally for a format pair, country, form or size limit. A link like `/compress-image/#kb=50` presets a public setting. The URL never contains the search query, filenames or file contents.
+FilePetal offers 47 tools and 3 forms in English and Hindi. Press `/` to find a tool. Search locally for a format pair, country, form or size limit. A link like `/compress-image/#kb=50` presets a public setting. The URL never contains the search query, filenames or file contents.
 
 The four guides and their calculators are in `src/lessons.ts` and `src/Guides.tsx`. Keep matching titles in `utility-illustrations.mjs`. Page metadata comes from `src/seo.ts` for both static pages and client-side navigation.
 
@@ -66,7 +66,7 @@ Select **Choose next tool** to open a result in another compatible tool without 
 
 ## Office conversion and forms
 
-The All tools menu has five groups. Direct links open the correct editing mode or export format. **Combine PDFs** can include individual pages made from photographs. **Merge PDF** joins PDFs. The page deletion workspace adds range selection and a reset button.
+The homepage lists each tool or form once. Popular has eight shortcuts, followed by Exams & forms, PDF, Convert, Image and Scans. Each full category also includes its popular tools. The header menu has five groups. Direct links open the correct editing mode or export format. **Combine PDFs** can include individual pages made from photographs. **Merge PDF** joins PDFs. The page deletion workspace adds range selection and a reset button.
 
 - PDF to Word and PDF to PPTX offer editable text and page-image layouts. PDF to Excel groups positioned text into rows and columns. Empty scans need OCR first. Check table boundaries, reading order and figures against the source.
 - Word to PDF accepts DOCX. Original layout uses a local WebAssembly converter with a limited font set. Simplified text renders paragraphs through local browser fonts and supports Hindi. Inspect special characters. PPTX exports static slides. Excel uses saved visible cell values, paginates wide tables and can repeat headers. Workbooks should be recalculated before use.
@@ -115,3 +115,10 @@ Processing runs in the browser. The host receives normal page and asset requests
 `node verify-pages.mjs` checks the built English and Hindi pages. For the browser suite, install Playwright locally as an optional test dependency with `npm install --no-save --package-lock=false playwright`, install Chromium with `npx playwright install chromium` and run `node acceptance.mjs`, `node pro-acceptance.mjs`, `node v3-acceptance.mjs`, `node v4-acceptance.mjs` , `node v5-acceptance.mjs` and `node v6-acceptance.mjs`. You can use an existing browser executable by setting BROWSER_PATH. The tests use generated fixtures and save local screenshots in the ignored .qa directory.
 
 The static site lives at the host root. Serve index.html in each directory and serve .mjs files as JavaScript. Retain all PDF reader resources and licenses. The GitHub Pages workflow builds and publishes on every push to `main`. It sets `PUBLIC_ORIGIN=https://filepetal.online`, verifies all generated routes, and deploys the `dist` directory. The custom domain is stored in `public/CNAME`. Recheck indexing and host access separately after a release.
+
+## Directory and output checks
+
+- Add tools to the catalog and to one category in `src/directoryGroups.ts`. The category determines the tint in the directory, search, picker and page heading. Check its links in `src/Related.tsx`.
+- The centimetre resizer rounds cm × DPI ÷ 2.54 to whole pixels and marks both JPEG density fields in dots per inch. Print at actual size in a viewer that honours DPI.
+- Size results use the saved blob's byte count. A KB is 1,000 bytes, with the existing conservative 1,024-byte minimum on exam presets. A passing size check says nothing about a portal's other requirements.
+- Browser and app icons are built from `public/petal.svg`. Some tools load additional code or data on demand. Keep connection and file-limit claims precise.

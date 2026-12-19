@@ -2,21 +2,12 @@ import {useState,useEffect,useRef} from 'react'
 import {ArrowRight,BookOpen,CalendarDays,CheckCircle2,Download,ExternalLink,FileCheck2,GraduationCap,Image,PenLine,Search,ShieldCheck} from 'lucide-react'
 import {pathFor,type Language,type Local} from './catalog'
 import {directory,searchExams,asDate,examHead,examTitle,type Exam,type Recipe} from './exams'
-import {defaults,frame,openImage,encode,targetJPEG,saveAs,message} from './engine'
+import {SizeResult,sizeVerdict} from './SizeResult'
+import {SizeTargetError,defaults,frame,openImage,encode,targetJPEG,saveAs,message} from './engine'
 import {Drop,Alert} from './ui'
 import './exams.css'
 
-function jpgWithDensity(blob:Blob,bytes:Uint8Array,dpi:number){
- // JFIF stores the density unit at offset 13 when APP0 immediately follows the SOI.
- if(bytes[0]!==255||bytes[1]!==216)throw Error()
- if(bytes[2]===255&&bytes[3]===224&&String.fromCharCode(...bytes.slice(6,10))==='JFIF'){
-   const view=new DataView(bytes.buffer)
-   view.setUint8(13,1);view.setUint16(14,dpi);view.setUint16(16,dpi)
-   return new Blob([bytes.slice()],{type:'image/jpeg'})
- }
- const head=Uint8Array.of(255,216,255,224,0,16,74,70,73,70,0,1,2,1,dpi>>8,dpi&255,dpi>>8,dpi&255,0,0)
- return new Blob([head,blob.slice(2)],{type:'image/jpeg'})
-}
+import {jpgWithDensity} from './jpgSize'
 async function pack(canvas:HTMLCanvasElement,p:Recipe,t:Local){
  let b=(await targetJPEG(canvas,p.max,false,t)).blob
  if(b.size<p.min*1024){
@@ -26,7 +17,7 @@ async function pack(canvas:HTMLCanvasElement,p:Recipe,t:Local){
      if(alt.size<=p.max*1000&&alt.size>b.size)b=alt
    }
  }
- if(p.dpi)b=jpgWithDensity(b,new Uint8Array(await b.arrayBuffer()),p.dpi)
+ if(p.dpi)b=await jpgWithDensity(b,p.dpi)
  return b
 }
 function Maker({exam,t}:{exam:Exam,t:Local}){
@@ -35,9 +26,10 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
  const [source,choose]=useState<File>(),[input,setInput]=useState(''),[error,warn]=useState('')
  const [x,setX]=useState(50),[y,setY]=useState(50),[z,setZoom]=useState(100)
  const [original,setOriginal]=useState(false)
+ const [miss,setMiss]=useState<number>()
  const [result,set]=useState<Blob>(),[working,setBusy]=useState(false)
  const canvas=useRef<HTMLCanvasElement>(null)
- const clear=()=>{choose(undefined);setInput('');set(undefined);warn('');setX(50);setY(50);setZoom(100);setOriginal(false);setBusy(false)}
+ const clear=()=>{setMiss(undefined);choose(undefined);setInput('');set(undefined);warn('');setX(50);setY(50);setZoom(100);setOriginal(false);setBusy(false)}
  const place=(files:File[])=>{
    clear()
    if(files.length!==1||!files[0]?.size||files[0].size>30000000){warn(t('Choose one image up to 30 MB.','30 MB तक एक इमेज चुनें।'));return}
@@ -47,7 +39,7 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
  useEffect(()=>{
   if(!source)return
   let ignore=false
-  set(undefined);setBusy(true);warn('')
+  set(undefined);setMiss(undefined);setBusy(true);warn('')
   async function render(f:File){
    const bmp=await openImage(f,t)
    try{
@@ -61,10 +53,11 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
     if(!ignore)set(file)
    }finally{bmp.close()}
   }
-  const timer=setTimeout(()=>render(source).catch(e=>{if(!ignore)warn(message(e,t))}).finally(()=>{if(!ignore)setBusy(false)}),80)
+  const timer=setTimeout(()=>render(source).catch(e=>{if(!ignore){if(e instanceof SizeTargetError)setMiss(e.bytes);warn(message(e,t))}}).finally(()=>{if(!ignore)setBusy(false)}),80)
   return()=>{ignore=true;clearTimeout(timer)}
  },[source,sign,editable,x,y,z,t('en','hi')])
- const ok=result&&result.size>=p.min*1024&&result.size<=p.max*1000
+ const limit={min:p.min,max:p.max,minUnit:1024 as const}
+ const ok=result&&sizeVerdict(result.size,limit,t).passed
  const title=sign?t('Signature','हस्ताक्षर'):t('Photo','फ़ोटो')
  const slider=(name:string,value:number,on:(n:number)=>void,zoom=false)=><label className="ex-slider">{name}<input type="range" min={zoom?100:0} max={zoom?250:100} value={value} onChange={e=>{set(undefined);on(Number(e.target.value))}}/></label>
  return <section className="ex-make panel">
@@ -77,9 +70,10 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
    <div className="ex-readout"><small>{t('Original','मूल')} · {input}</small><button className="text-btn" onClick={clear}>{t('Clear','हटाएँ')}</button></div>
    {editable&&!sign&&<div className="ex-controls">{slider(t('Zoom','ज़ूम'),z,setZoom,true)}{slider(t('Horizontal','दाएँ-बाएँ'),x,setX)}{slider(t('Vertical','ऊपर-नीचे'),y,setY)}</div>}
    <div aria-live="polite">{working?t('Preparing JPG…','JPG बन रही है…'):result&&<>
-    <p className={ok?'ex-pass':'ex-low'}>{result.size.toLocaleString('en-US')+' '+t('bytes','बाइट')+' · '+(ok?t('Within the size range','साइज़ सीमा के अंदर'):t('Outside the size range','साइज़ सीमा से बाहर'))}</p>
+    <SizeResult t={t} before={source.size} after={result.size} limit={limit}/>
     {!ok&&<p className="ex-help">{t('Try a sharper original or a larger scan. FilePetal does not pad a file to meet the minimum.','ज़्यादा साफ़ या बड़ा स्कैन चुनें। न्यूनतम सीमा के लिए अतिरिक्त डेटा नहीं जोड़ा जाता।')}</p>}
    </>}</div>
+   {!working&&!result&&miss!==undefined&&<SizeResult t={t} before={source.size} after={miss} limit={limit} attempt/>}
    {ok&&!working&&<button className="button primary full ex-save" onClick={()=>saveAs(result!,p.filename||exam.id+(sign?'-signature':'-photo')+'.jpg')}><Download size={17}/>{t('Download JPG','JPG डाउनलोड करें')}</button>}
   </>}
   <Alert text={error}/>

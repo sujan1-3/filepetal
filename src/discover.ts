@@ -19,6 +19,7 @@ const aliases:Partial<Record<ID,string>>={
  'pdf-to-images':'pdf to photo picture', 'images-to-pdf':'photo to pdf picture photos to pdf',
  'remove-metadata':'hide location geotag gps remove metadata',
  'passport-photo':'passport photo passport size pic visa maker id पासपोर्ट वीजा',
+ 'resize-image-in-cm':'resize photo in cm centimeters centimetres centimeter centimetre cm to pixel dpi print size JPG सेमी सेंटीमीटर',
  'resize-image':'resize photo dimensions pixel px resolution change',
  'photo':'form photo 350x450 application photo form fill',
  'ocr-pdf':'scan to text read photo extract text hindi english हिंदी हिन्दी',

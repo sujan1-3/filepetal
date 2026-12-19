@@ -4,6 +4,7 @@ import '@fontsource-variable/noto-sans-devanagari'
 import './style.css'
 import {App} from './App'
 import './desk.css'
+import './browse.css'
 const root=document.getElementById('root')!
 const app=<App initialPath={location.pathname}/>
 if(root.hasChildNodes())hydrateRoot(root,app)

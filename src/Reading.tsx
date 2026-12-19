@@ -5,7 +5,7 @@ type Pair=[string,string]
 export function Answers({items}:{items:Pair[]}){
  return <div className="answers">{items.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
 }
-export function Reading({copy,t,lang,links,extra,children}:{copy:LessonCopy,t:Local,lang:Language,links:Pair[],extra?:Pair,children?:ReactNode}){
+export function Reading({copy,t,lang,links,extra,children}:{copy:LessonCopy,t:Local,lang:Language,links?:Pair[],extra?:Pair,children?:ReactNode}){
  const [title,a,b,c,example,q1,a1,q2,a2]=copy
  const questions:Pair[]=[[q1,a1],[q2,a2]]
  if(extra)questions.push(extra)
@@ -16,6 +16,6 @@ export function Reading({copy,t,lang,links,extra,children}:{copy:LessonCopy,t:Lo
    {children}
    <h2>{t('Frequently asked questions','अक्सर पूछे जाने वाले सवाल')}</h2>
    <Answers items={questions}/>
-   <nav className="guide-links" aria-label={t('More help','अधिक मदद')}>{links.map(([slug,label])=><a key={slug} href={pathFor(lang,slug)}>{label}</a>)}</nav>
+   {links&&<nav className="guide-links" aria-label={t('More help','अधिक मदद')}>{links.map(([slug,label])=><a key={slug} href={pathFor(lang,slug)}>{label}</a>)}</nav>}
  </section>
 }

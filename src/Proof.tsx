@@ -25,6 +25,9 @@ export function Proof({t,open}:{t:Local,open:(file:File,kb:number)=>void}){
    return ()=>{active=false;if(url)URL.revokeObjectURL(url)}
  },[source,kb,lang])
  return <aside className="proof" aria-label={t('Live compression example','कंप्रेशन का उदाहरण')}>
+  <button type="button" className="phone-sample" disabled={!source} onClick={()=>source&&open(source,kb)}>
+   {source&&preview?.kb===kb?<>{t('Try it: ','आज़माएँ: ')}{size(source.size)}<ArrowRight aria-hidden="true"/><b>{size(preview.bytes)}</b></>:t('Try a sample','नमूना आज़माएँ')}
+  </button>
   <div className="print">{preview&&<img width="960" height="1080" alt={t('Sunset over layered hills','पहाड़ियों पर सूर्यास्त')} src={preview.url}/>}</div>
   <div className="proof-data">
    <span>{t('Sample image','नमूना फ़ोटो')}</span>

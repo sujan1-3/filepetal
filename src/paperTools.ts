@@ -1,6 +1,6 @@
 import {PDFDocument,degrees} from 'pdf-lib'
 import {stem,type Output} from './catalog'
-import {box,pen,fail,encode} from './engine'
+import {SizeTargetError,box,pen,fail,encode} from './engine'
 import {ranges,render} from './pdf'
 import {addCanvas,duplex,pagePairs,sides,paper,pdf,step,txt,type Job} from './labCore'
 const load=async(f:File)=>PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false})
@@ -11,16 +11,17 @@ async function split(j:Job,source:PDFDocument){
  // Exponential search stays inexpensive even when the cap fits only a page or two.
  for(let start=0;start<total;){
   step(j,start+1,total)
-  let lo=0,hi=total-start+1,k=1,best:Output|undefined
+  let lo=0,hi=total-start+1,k=1,firstBytes=0,best:Output|undefined
   while(hi-lo>1){
    j.signal.throwIfAborted()
    const part=await PDFDocument.create()
    for(const page of await part.copyPages(source,sequence(start,k)))part.addPage(page)
    const result=await pdf(part,stem(files[0].name)+'-p'+(start+1)+'-'+(start+k),t)
+   if(k===1)firstBytes=result.blob.size
    if(result.blob.size<=limit){lo=k;best=result}else hi=k
    k=hi===total-start+1?Math.min(lo*2,total-start):Math.floor((hi+lo)/2)
   }
-  if(!best)return fail(t('Page ','पन्ना ')+(start+1)+t(' alone exceeds the limit. Compress it first or increase the limit.',' अकेला सीमा से बड़ा है। पहले छोटा करें या सीमा बढ़ाएँ।'))
+  if(!best)throw new SizeTargetError(t('Page ','पन्ना ')+(start+1)+t(' alone exceeds the limit. Compress it first or increase the limit.',' अकेला सीमा से बड़ा है। पहले छोटा करें या सीमा बढ़ाएँ।'),firstBytes,files[0])
   parts.push(best);start+=lo
  }
  return parts

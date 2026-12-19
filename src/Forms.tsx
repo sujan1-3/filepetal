@@ -60,6 +60,6 @@ export function Forms({tool,t}:{tool:Tool,t:Local}){
  })}</div></div>
  <div className="title-row form-nav"><b>{count+t(' fields filled',' खाने भरे')}</b><button className="button primary form-save" disabled={!count||busy} onClick={save}>{t('Prepare print copy','प्रिंट कॉपी बनाएँ')}</button></div>
  </div>}
- <Alert text={err}/>{!!out.length&&<Exports t={t} results={out} onClear={clear}/>}
+ <Alert text={err}/>{!!out.length&&<Exports sources={blank?[blank]:[]} t={t} results={out} onClear={clear}/>}
  <Guide id={tool.id} t={t}/></>
 }

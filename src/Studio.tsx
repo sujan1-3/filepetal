@@ -3,7 +3,8 @@ import {Copy,Sparkles,Save,Trash2,Plus,CheckCircle2,FlaskConical,LoaderCircle,Sh
 import {type Local,type Output,validType,kindCheck,size,accept,stem} from './catalog'
 import {Field,Select} from './Workspace'
 import {Drop,Exports,FileSymbol,Alert} from './ui'
-import {imageOutput,defaults,fail,message,sample,safeNames} from './engine'
+import {SizeResult} from './SizeResult'
+import {SizeTargetError,imageOutput,defaults,fail,message,sample,safeNames} from './engine'
 
 type Rule={kind:'photo'|'jpg'|'pdf',label:string,w:number,h:number,kb:number,min:number}
 type Row=Rule&{file?:File}
@@ -27,12 +28,13 @@ function rules(input:string,t:Local):Row[]{
  })
 }
 export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>void}){
+ const [miss,setMiss]=useState<{row:Row,bytes:number}>()
  const [rows,setRows]=useState<Row[]>(()=>initial.length?fromFiles(initial):basic())
  const [name,setName]=useState(''),[templates,save]=useState<Template[]>([])
  const [outputs,setOut]=useState<Output[]>([]),[err,error]=useState(''),[info,say]=useState('')
  const [copy,text]=useState(''),[busy,progress]=useState(''),[report,setReport]=useState('')
  useEffect(()=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(a)&&a.every(m=>typeof m.name==='string'&&Array.isArray(m.rules)))save(a)}catch{}},[])
- function change(v:Row[]){setRows(v);setOut([]);error('');say('')}
+ function change(v:Row[]){setRows(v);setOut([]);setMiss(undefined);error('');say('')}
  function duplicate(i:number){
    const next=[...rows]
    next.splice(i+1,0,{...rows[i],label:rows[i].label.slice(0,42)+'-'+(rows.length+1)})
@@ -74,23 +76,26 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
   if(rows.some(r=>!r.file)){error(t('Choose a file for each item or remove unused items.','हर पंक्ति में फ़ाइल चुनें या खाली पंक्तियाँ हटाएँ।'));return}
   const problem=kindCheck(rows.map(r=>r.file!),t)
   if(problem){error(problem);return}
-  setOut([]);error('');say('')
-  let item=''
+  setOut([]);setMiss(undefined);error('');say('')
+  let item:Row|undefined
   try{
    const all:Output[]=[]
    for(const [i,r] of rows.entries()){
-    item=r.label
+    item=r
     progress((i+1)+' / '+rows.length)
     const f=r.file!,id=r.kind==='photo'?'photo':'compress-image'
     const output=r.kind==='pdf'?await (await import('./pdf')).reducePdf(f,r.kb,68,t,()=>{}):await imageOutput(id,f,{...defaults(id),width:r.w,height:r.h,kb:r.kb},t)
-    if(output.blob.size>r.kb*1000||output.blob.size<r.min*1000)fail(t('Outside the requested size range. Choose a different original or revise the range.','फ़ाइल तय सीमा से बाहर है। दूसरी फ़ाइल या सही सीमा चुनें।'))
+    if(output.blob.size>r.kb*1000||output.blob.size<r.min*1000)throw new SizeTargetError(t('Outside the requested size range. Choose a different original or revise the range.','फ़ाइल तय सीमा से बाहर है। दूसरी फ़ाइल या सही सीमा चुनें।'),output.blob.size,f)
     all.push({...output,name:stem(r.label)+(r.kind==='pdf'?'.pdf':'.jpg')})
    }
    const items=safeNames(all)
    const entries=items.map((r,i)=>[r.name,r.blob.size+' B',rows[i].min+'–'+rows[i].kb+' KB',r.info,t('Size passed','साइज़ सही है')].join('  |  '))
    setReport(['FilePetal Studio',new Date().toISOString(),t('1 KB = 1,000 bytes. Check appearance and portal rules manually.','1 KB = 1,000 बाइट। फ़ाइल और पोर्टल की शर्तें स्वयं जाँचें।'),'',...entries].join('\n'))
    setOut(items)
-  }catch(e){error(item+' · '+message(e,t))}finally{progress('')}
+  }catch(e){
+   if(e instanceof SizeTargetError&&item?.file)setMiss({row:item,bytes:e.bytes})
+   error((item?item.label+' · ':'')+message(e,t))
+  }finally{progress('')}
  }
  const example=t('Photo: JPG 350 x 450, 20-50 KB\nSignature: JPG 50 KB\nCertificate: PDF 200 KB','फ़ोटो: JPG 350 x 450, 20-50 KB\nहस्ताक्षर: JPG 50 KB\nप्रमाणपत्र: PDF 200 KB')
  return <>
@@ -119,6 +124,7 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
  <img className="studio-diagram" width="1200" height="630" src={'/diagrams/'+t('en','hi')+'/studio.svg'} alt={t('Image and PDF checklist to ZIP','इमेज और PDF से ZIP')}/><h2>{t('Prepare your pack','पैक तैयार करें')}</h2>
  <p className="note">{t('Exact pixels use a center crop. Large PDFs are flattened into images and may lose selectable text, links and signatures. 1 KB = 1,000 bytes.','तय पिक्सेल वाली फ़ोटो बीच से कटेगी। बड़ी PDF इमेज बनेंगी। टेक्स्ट चयन, लिंक और हस्ताक्षर हट सकते हैं। 1 KB = 1,000 बाइट।')}</p>
  <span className="fine"><CheckCircle2 size={17}/>{rows.filter(r=>!!r.file).length} / {rows.length} {t('files selected','फ़ाइलें चुनी गईं')}</span>
+ {miss?.row.file&&<SizeResult t={t} before={miss.row.file.size} after={miss.bytes} limit={{min:miss.row.min,max:miss.row.kb}} attempt/>}
  <Alert text={err}/>
  <button className="button primary full" disabled={!rows.length||!!busy} onClick={run}>{busy?<><LoaderCircle size={19} className="spin"/>{busy}</>:<><FileCheck2 size={18}/>{t('Prepare & check','बनाएँ और जाँचें')}</>}</button>
  <button className="text-btn" onClick={demo}><FlaskConical size={17}/>{t('Load sample pack','नमूना पैक खोलें')}</button>
@@ -130,6 +136,6 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
  <button className="button soft" onClick={remember}><Save size={17}/>{t('Save template','टेम्पलेट सेव करें')}</button>
  {info&&<p className="note" role="status">{info}</p>}</div></aside>
  </fieldset>
- {!!outputs.length&&<Exports results={outputs} t={t} onClear={clear} report={report} zipName="FilePetal-pack.zip"/>}
+ {!!outputs.length&&<Exports sources={rows.map(r=>r.file!)} limits={rows.map(r=>({min:r.min,max:r.kb}))} results={outputs} t={t} onClear={clear} report={report} zipName="FilePetal-pack.zip"/>}
  </>
 }

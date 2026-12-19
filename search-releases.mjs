@@ -3,6 +3,20 @@
 const firstPublished='2026-12-19'
 const releases=[
  {date:'2026-12-19',slugs:[
+   '', 'all-tools','exams-and-forms','pdf-tools','convert','image-tools','scan-tools','studio',
+   'compress-pdf-to-200kb','compress-pdf-to-500kb','resize-image-to-20kb','resize-image-to-50kb','image-to-pdf-200kb',
+   'passport-photo','signature-resizer','photo','signature','upload-check','forms/w-9','forms/ds-11','forms/1099-misc',
+   'compress-pdf','edit-pdf','merge-pdf','sign-pdf','split-pdf','organize-pdf','redact-pdf','compare-pdf','split-by-size',
+   'add-image-to-pdf','combine-pdfs','delete-pdf-pages','watermark-pdf','page-numbers','booklet-pdf',
+   'images-to-pdf','pdf-to-word','word-to-pdf','pdf-to-pptx','pptx-to-pdf','pdf-to-excel','excel-to-pdf','pdf-to-images',
+   'pdf-to-jpg','pdf-to-png','jpg-to-pdf','png-to-pdf','convert-image','heic-to-jpg',
+   'compress-image','resize-image','resize-image-in-cm','increase-image-size-in-kb','crop-image','remove-metadata','contact-sheet',
+   'ocr-pdf','scan-to-pdf','scan-cleanup','split-spreads','duplex-pdf','pdf-to-text',
+   ...['jee','upsc','ssc','ibps','rrb','neet','pan','gate','cuet','act','hsk','jlpt','csat','bcs','mbbs'].map(id=>'exams/'+id),
+   ...['united-states','india','united-kingdom','canada','singapore','china','hong-kong','new-zealand','japan',
+     'south-korea','germany','ireland','france','australia','netherlands'].map(id=>'passport-photo/'+id)
+ ]},
+ {date:'2026-12-19',slugs:[
   '', 'about','contact','privacy','terms','faq','blog','blog/kb-vs-pixels','blog/scan-or-original',
   'compress-pdf-to-200kb','compress-pdf-to-500kb','resize-image-to-20kb','resize-image-to-50kb','image-to-pdf-200kb',
   'compress-pdf','compress-image','signature-resizer','images-to-pdf','increase-image-size-in-kb','resize-image',

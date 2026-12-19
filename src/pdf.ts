@@ -1,6 +1,6 @@
 import {PDFDocument,degrees,rgb,StandardFonts} from 'pdf-lib'
 import {stem,validType,type Local,type ID,type Output} from './catalog'
-import {openImage,pen,box,encode,fail,type Config,type Progress} from './engine'
+import {SizeTargetError,openImage,pen,box,encode,fail,type Config,type Progress} from './engine'
 import type {PDFDocumentProxy} from 'pdfjs-dist'
 const pp=(n:number,t:Local)=>n+' '+t(n===1?'page':'pages','पन्ने')
 async function load(f:File){
@@ -73,13 +73,13 @@ export async function reducePdf(f:File,kb:number,quality:number,t:Local,progress
    if(!kb||best.blob.size<=kb*1000)return best
    ratio=Math.max(.29,ratio*Math.min(.8,Math.sqrt(kb*1000/r.blob.size)*.94))
   }
-  return fail(t('The PDF cannot fit this limit at a readable resolution. Raise the KB limit or split it.','इतनी छोटी PDF साफ़ नहीं दिखेगी। KB बढ़ाएँ या पन्ने बाँटें।'))
+  throw new SizeTargetError(t('The PDF cannot fit this limit at a readable resolution. Raise the KB limit or split it.','इतनी छोटी PDF साफ़ नहीं दिखेगी। KB बढ़ाएँ या पन्ने बाँटें।'),best.blob.size,f)
  }finally{await d.loadingTask.destroy()}
 }
 async function photoPdf(files:File[],o:Config,t:Local,progress:Progress):Promise<Output>{
  if(!Number.isInteger(o.kb)||o.kb<0||o.kb>100000)fail(t('Choose a valid KB limit.','सही KB सीमा चुनें।'))
  const ceiling=o.kb*1000
- let scale=1
+ let scale=1,smallest=Infinity
  // Rebuild from the original photos each time. The PDF wrapper and every page
  // count toward one shared limit. Preserve the physical page size between passes.
  for(const q of ceiling?[.92,.81,.68,.54,.42]:[.93]){
@@ -103,9 +103,10 @@ async function photoPdf(files:File[],o:Config,t:Local,progress:Progress):Promise
    }
    const built=await output(doc,stem(files[0].name)+'-photos',t)
    if(!ceiling||built.blob.size<=ceiling)return built
+   smallest=Math.min(smallest,built.blob.size)
    scale*=Math.min(.9,Math.sqrt(ceiling/built.blob.size)*1.05)
  }
- return fail(t('These photos could not fit in one PDF at this limit. Remove a page or raise the limit.','सभी फ़ोटो को इस सीमा में एक PDF में नहीं रख पाए। कोई पन्ना हटाएँ या सीमा बढ़ाएँ।'))
+ throw new SizeTargetError(t('These photos could not fit in one PDF at this limit. Remove a page or raise the limit.','सभी फ़ोटो को इस सीमा में एक PDF में नहीं रख पाए। कोई पन्ना हटाएँ या सीमा बढ़ाएँ।'),smallest)
 }
 export async function pdfOutput(id:ID,files:File[],o:Config,t:Local,progress:Progress):Promise<Output[]>{
  const results:Output[]=[],first=files[0],base=stem(first.name)

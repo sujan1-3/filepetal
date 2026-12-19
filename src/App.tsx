@@ -1,8 +1,10 @@
 import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent} from 'react'
 import {infoPages,mainExams,mainTools,presets,publicSize} from './pages'
 import './reading.css'
+import {Related} from './Related'
 import {Proof} from './Proof'
-import {ScanLine,LayoutGrid,Search,ChevronDown,Languages,Star,ShieldCheck,FileText,Image,Check,Globe2,X,Menu,LockKeyhole,Layers,Files,SlidersHorizontal} from 'lucide-react'
+import {directoryGroups,directories} from './directoryGroups'
+import {LayoutGrid,Search,ChevronDown,Star,ShieldCheck,Check,Globe2,X,Menu,LockKeyhole,UserRoundCheck,Stamp,Infinity as Unlimited,ArrowRight,Eraser,Files,SlidersHorizontal,Languages} from 'lucide-react'
 import {Lab} from './Lab'
 import {catalog,toolCount,accept,isHeic,heicAccept,limit,flexible,extra,translate,validType,pathFor,kindCheck,type Language,type Tool,type ID,type Input,type Local} from './catalog'
 import {Chain,Mark,Drop,Layer,Glyph,Info,Alert} from './ui'
@@ -26,7 +28,7 @@ import {Office} from './Office'
 import {Forms} from './Forms'
 import {isOffice,officeInputs,officeFile,officeAccept,groups,hubs,matching,formId,shortcut} from './collections'
 
-type Tab='scan'|'privacy'|'all'|'image'|'pdf'|'star'
+type Tab='privacy'|'all'|'star'
 const Information=lazy(()=>import('./Information'))
 const ToolReading=lazy(()=>import('./ToolReading'))
 const ExamReading=lazy(()=>import('./ExamReading'))
@@ -108,9 +110,10 @@ export function App({initialPath}:{initialPath:string}){
   error(problem)
   if(!problem){select(a);setPopup('pick')}
  }
- const tabs:[Tab,string,typeof Image][]=[['all',all,LayoutGrid],['pdf',t('PDF tools','PDF टूल'),FileText],['image',t('Image tools','इमेज टूल'),Image],['scan',t('Scans','स्कैन'),ScanLine],['privacy',privacy,ShieldCheck],['star',t('Favorites','पसंदीदा'),Star]]
- const choices=tools.filter(x=>(tab==='all'||tab===x.kind&&!formId(x.id)||tab==='image'&&flexible(x.id)||tab==='scan'&&['scan-to-pdf','ocr-pdf','scan-cleanup','duplex-pdf','split-spreads','booklet-pdf','pdf-to-text','split-by-size','compare-pdf'].includes(x.id)||tab==='privacy'&&['remove-metadata','redact-pdf','watermark-pdf','upload-check'].includes(x.id)||tab==='star'&&fav.includes(x.id)))
- const matches=findTools(choices,query)
+ const choices=tools.filter(x=>!home||tab==='all'||(tab==='star'?fav.includes(x.id):['remove-metadata','redact-pdf','watermark-pdf','upload-check','scan-cleanup'].includes(x.id)))
+ const browse=tab==='all'&&!query.trim()
+ const toggle=(id:Tab)=>{setTab(tab===id?'all':id);search('')}
+ const matches=findTools(choices,home?query:'')
  const more=tab==='all'?otherResults(query,t):[]
  const first=more[0]?.href||(matches[0]?resultPath(matches[0],t):undefined)
  const searchTitle=t('Search tools','टूल खोजें')
@@ -122,25 +125,43 @@ export function App({initialPath}:{initialPath:string}){
  const shareTitle=region?region.name+' · '+tool?.title:info?.title||tool?.title||hub?.title||lesson?.title||exam?.name||
    (isExam?t('Exam photo & signature','परीक्षा फ़ोटो और हस्ताक्षर'):isGuide?library(t).title:studio?'FilePetal Studio':t('Free PDF & image tools','मुफ़्त PDF और इमेज टूल'))
  const shortcuts=[
-   [b('exams'),t('Exam photo & signature','परीक्षा फ़ोटो और हस्ताक्षर')],
-   [b('resize-image-to-50kb'),t('Photo to 50 KB','फ़ोटो 50 KB में')],
-   [b('resize-image-to-20kb'),t('Image to 20 KB','इमेज 20 KB में')],
-   [b('pdf-to-word'),t('PDF to Word','PDF से Word')],
-   [b('merge-pdf'),t('Merge PDFs','PDF जोड़ें')],
-   [b('compress-pdf-to-200kb'),t('PDF to 200 KB','PDF 200 KB में')],
-   [b('signature-resizer'),t('Resize signature','हस्ताक्षर का साइज़ बदलें')],
-   [b('images-to-pdf'),t('Image to PDF','फ़ोटो से PDF')]
+   [b('exams'),t('Exam presets','परीक्षा सेटिंग')],
+   [b('resize-image-to-20kb'),t('Image to 20 KB','इमेज 20 KB')],
+   [b('resize-image-to-50kb'),t('Photo to 50 KB','फ़ोटो 50 KB')],
+   [b('compress-pdf-to-200kb'),t('PDF to 200 KB','PDF 200 KB')]
  ]
+ const clean=t('Redact & clean','छिपाएँ और साफ़ करें'),favorites=t('Favorites','पसंदीदा')
+ const benefits=[
+  [LockKeyhole,t('No upload','कोई अपलोड नहीं')],
+  [UserRoundCheck,t('No sign-up','बिना साइन अप')],
+  [Stamp,t('No watermark','बिना वॉटरमार्क')],
+  [Unlimited,t('Free, no daily cap','मुफ़्त, रोज़ की सीमा नहीं')]
+ ] as const
  const display=(a:Tool)=> <a key={a.id} className="pickitem" href={b(a.id)} onClick={follow(b(a.id))}><Glyph tool={a}/>{a.title}</a>
  const kinds=groups(t).map(section=><div className="menu-col" key={section.title}><strong>{section.title}</strong>
  {section.links.map(display)}
  {section.hub&&<a className="directory-link" href={b(section.hub)} onClick={follow(b(section.hub))}>{section.hub==='forms'?t('View all forms','सभी फ़ॉर्म देखें'):t('View all','सभी देखें')}</a>}</div>)
- const collectionNav=<>{collections.map(h=><a className="navlink" key={h.id} href={b(h.id)} onClick={follow(b(h.id))}>{h.title}</a>)}</>
+ const collectionNav=<>{collections.slice(0,3).map(h=><a className="navlink" key={h.id} href={b(h.id)} onClick={follow(b(h.id))}>{h.title}</a>)}</>
  const howLink=<button className="navlink" onClick={()=>setPopup('how')}>{how}</button>
  const privacyLink=<a className="navlink" href={b('privacy')}>{privacy}</a>
- const studioBtn=<a href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav">{t('Studio','स्टूडियो')}</a>
+ const studioTitle=t('Studio: exam pack','स्टूडियो: परीक्षा पैक')
+ const studioBtn=<a title={studioTitle} aria-label={studioTitle} href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav">{t('Studio','स्टूडियो')}<span>{t(': exam pack',': परीक्षा पैक')}</span></a>
  const types=Array.from(new Set(pending.map(f=>validType(f))))
  const fit=tools.filter(a=>a.id!==slug&&!formId(a.id)&&!officeInputs[a.id]&&a.id!=='heic-to-jpg'&&pending.every(f=>matching(a.id,f))&&(types.length===1&&types[0]===a.kind||flexible(a.id)||a.id==='combine-pdfs')&&(extra(a.id)?pending.length<=limit(a.id):pending.length===1||!oneOnly(a.id)))
+ const CardHeading=hub&&hub.id!==directories.popular?'h2':'h3'
+ const cards=(hits:typeof matches)=> <div className="cards">{hits.map(hit=>{const tool=hit.tool,url=resultPath(hit,t);return <article className="card" key={tool.id}>
+ <a href={url} onClick={follow(url)}><Glyph tool={tool}/><CardHeading>{resultName(hit,t)}</CardHeading><p>{tool.description}</p></a>
+ <button className="round star" aria-pressed={fav.includes(tool.id)} onClick={()=>star(tool.id)} title={fav.includes(tool.id)?t('Remove from favorites','पसंदीदा से हटाएँ'):t('Save to favorites','पसंदीदा में रखें')} aria-label={t('Favorite ','पसंदीदा ')+tool.title}><Star size={19} strokeWidth={1.8} fill={fav.includes(tool.id)?'currentColor':'none'}/></button>
+ </article>})}</div>
+ const byId=new Map(matches.map(hit=>[hit.tool.id,hit]))
+ const grouped=()=>directoryGroups(t).map(group=>{
+    const url=b(group.href)
+    return <section className="tool-group" key={group.key} aria-labelledby={'group-'+group.key}>
+     <div className="group-heading"><h2 id={'group-'+group.key}>{group.label}<span>{group.ids.length}</span></h2>
+     {slug===group.href?<button className="text-btn" onClick={()=>setPopup('finder')}><Search/>{searchTitle}</button>:<a href={url} onClick={follow(url)} aria-label={t('See all · ','सभी देखें · ')+group.label}>{t('See all','सभी देखें')}<ArrowRight aria-hidden="true"/></a>}</div>
+     {cards(group.ids.map(id=>byId.get(id)!))}
+    </section>
+ })
  return <Chain.Provider value={receive}>
  <header className="top"><div className="shell header-inner">
  <a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a>
@@ -161,30 +182,33 @@ export function App({initialPath}:{initialPath:string}){
  <div className="shell desk">
  <div className="intro">
  <h1>{t('Free PDF & ','मुफ़्त PDF और ')}<span>{t('image tools','इमेज टूल')}</span></h1>
- <p>{t('Resize a signature, compress a PDF or prepare a form right in your browser. Choose from '+toolCount+' tools and 3 forms.','अपने ब्राउज़र में हस्ताक्षर का आकार बदलें, PDF छोटी करें या फ़ॉर्म भरें। '+toolCount+' टूल और 3 फ़ॉर्म में से चुनें।')}</p>
+ <p><span className="intro-long">{t('Resize a signature, compress a PDF or prepare a form right in your browser. Choose from '+toolCount+' tools and 3 forms.','अपने ब्राउज़र में हस्ताक्षर का आकार बदलें, PDF छोटी करें या फ़ॉर्म भरें। '+toolCount+' टूल और 3 फ़ॉर्म में से चुनें।')}</span>
+ <span className="intro-short">{t('Prepare photos, signatures and PDFs with '+toolCount+' tools and 3 forms.','फ़ोटो, हस्ताक्षर और PDF के लिए '+toolCount+' टूल और 3 फ़ॉर्म।')}</span></p>
  <Drop home accepts={accept()+','+heicAccept+','+officeAccept} t={t} onFiles={receive}><span className="formats">PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, HEIC</span></Drop>
  <Alert text={err}/>
- <button className="trust" onClick={()=>setPopup('privacy')}><ShieldCheck size={16} strokeWidth={2.25}/>{assurance}</button>
  </div><Proof t={t} open={(file,kb)=>{
    const page=publicSize('compress-image',kb)
    navigate(page?b(page):b('compress-image')+'#kb='+kb,[file])
- }}/></div></section>
+ }}/></div>
+ <div className="shell trust-strip"><button type="button" onClick={()=>setPopup('privacy')}>{benefits.map(([Icon,label])=><span key={label}><Icon aria-hidden="true"/>{label}</span>)}</button></div>
+ </section>
  <section className="shell tools" id="tools" aria-label={all}>
- <div className="toolbar"><div className="tabs" role="group" aria-label={t('Filter tools','टूल छाँटें')}>{tabs.map(([id,name,Icon])=><button key={id} className="tab" aria-pressed={tab===id} onClick={()=>{setTab(id);search('')}}><Icon size={17} strokeWidth={2}/>{name}</button>)}</div>
+ <div className="toolbar">
  <label className="search"><Search size={19}/><input type="search" ref={input} maxLength={120} autoComplete="off" spellCheck={false} enterKeyHint="go" placeholder={t('Search tools, formats or sizes','टूल, फ़ॉर्मैट या साइज़ खोजें')} aria-label={searchTitle} aria-controls="results" value={query} onChange={e=>search(e.target.value)} onKeyDown={e=>{
    if(e.nativeEvent.isComposing)return
    if(e.key==='Enter'&&first){e.preventDefault();navigate(first)}
    if(e.key==='ArrowDown'&&first){e.preventDefault();document.querySelector<HTMLElement>('#results a')?.focus()}
    if(e.key==='Escape'){e.preventDefault();if(query)search('');else input.current?.blur()}
- }}/>{!query&&<kbd>/</kbd>}</label></div>
+ }}/>{!query&&<kbd>/</kbd>}</label>
+ <button className="favorite-filter" title={favorites} aria-label={favorites} aria-pressed={tab==='star'} onClick={()=>toggle('star')}><Star size={17} fill={tab==='star'?'currentColor':'none'}/></button>
+ <nav className="quick-pills" aria-label={t('Quick start','सीधे खोलें')}><span>{t('Quick start','सीधे खोलें')}</span>
+ {shortcuts.map(([url,label])=><a key={url} href={url} onClick={follow(url)}>{label}</a>)}
+ <button aria-pressed={tab==='privacy'} onClick={()=>toggle('privacy')}><Eraser size={15}/>{clean}</button></nav></div>
  {warn&&<p>{warn}</p>}
- {tab==='all'&&!query&&<><nav className="trending" aria-label={t('Quick tasks','झटपट काम')}><span>{t('Quick start','सीधे खोलें')}</span>{shortcuts.map(([url,label])=><a key={url} href={url} onClick={follow(url)}>{label}</a>)}</nav><nav className="mobile-collections">{collectionNav}{examsLink}</nav></>}
  <div id="results"><div role="status" className="match-status">{query&&<>{matches.length+more.length}{t(' results',' परिणाम')}{first&&<span>{t('Press Enter to open the first','पहला खोलने के लिए Enter दबाएँ')}</span>}<button className="text-btn" onClick={()=>{search('');input.current?.focus()}}><X size={14}/>{t('Clear','हटाएँ')}</button></>}</div>
  {more.length>0&&<div className="guide-links">{more.map(({href,title,Icon})=><a key={href} href={href} onClick={follow(href)}><Icon size={17}/>{title}</a>)}</div>}
- <div className="cards">{matches.map(hit=>{const tool=hit.tool,url=resultPath(hit,t);return <article className="card" key={tool.id}>
- <a href={url} onClick={follow(url)}><Glyph tool={tool}/><h2>{resultName(hit,t)}</h2><p>{tool.description}</p></a>
- <button className="round star" aria-pressed={fav.includes(tool.id)} onClick={()=>star(tool.id)} title={fav.includes(tool.id)?t('Remove from favorites','पसंदीदा से हटाएँ'):t('Save to favorites','पसंदीदा में रखें')} aria-label={t('Favorite ','पसंदीदा ')+tool.title}><Star size={19} strokeWidth={1.8} fill={fav.includes(tool.id)?'currentColor':'none'}/></button>
- </article>})}</div>
+ {browse?grouped():<section className="tool-group"><div className="group-heading"><h2>{tab==='star'?favorites:tab==='privacy'?clean:t('Search results','खोज के नतीजे')}</h2>
+ <button className="text-btn" onClick={()=>{setTab('all');search('')}}>{all}<ArrowRight/></button></div>{cards(matches)}</section>}
  </div>
  {!matches.length&&!more.length&&<div className="empty">{tab==='star'?<Star/>:<Search/>}<h2>{tab==='star'&&!fav.length?t('No favorites yet','अभी कोई पसंदीदा टूल नहीं है'):t('No matching tools','कोई टूल नहीं मिला')}</h2><p>{tab==='star'&&!fav.length?t('Select the star on a tool to keep it here.','किसी टूल को यहाँ रखने के लिए उसके तारे पर क्लिक करें।'):t('Try a shorter search or browse all tools.','छोटे शब्द खोजें या सभी टूल देखें।')}</p><button className="button soft" onClick={()=>{setTab('all');search('')}}>{all}</button></div>}
  <div className="promo"><img width="1200" height="630" loading="lazy" className="mini-illustration" src={artName('studio',lang)} alt={t('Pack a photo, signature and PDF together','फ़ोटो, हस्ताक्षर और PDF का पैक')}/><div className="grow"><h2>{t('One application, many file limits?','एक आवेदन में कई अलग फ़ाइल सीमाएँ?')}</h2><p>{t('Set the rules in Studio and download your whole pack in one ZIP.','Studio में शर्तें तय करें और सारा काम एक ZIP में डाउनलोड करें।')}</p></div><a href={b('studio')} onClick={follow(b('studio'))} className="button primary">{t('Try Studio','स्टूडियो आज़माएँ')}</a></div>
@@ -202,14 +226,12 @@ export function App({initialPath}:{initialPath:string}){
  <Workspace key={slug} preset={'#kb='+sizePage.kb} tool={tool} t={t} initial={files} onReset={()=>choose([])} dedicated/>:
  isExam?<Exams key={slug} exam={exam} lang={lang} t={t}/>:isGuide?<Guides key={slug} lesson={lesson} t={t}/>:hub?<section className="collection">
  <div className="tool-guide"><img className="guide-picture" width="1200" height="630" src={artName(hub.id,lang)} alt=""/><div><h1>{hub.title}</h1><p>{hub.description}</p><p className="note">{hub.tip}</p></div></div>
-  <div className="cards">{hub.tools.map(id=>tools.find(a=>a.id===id)!).map(tool=><article className="card" key={tool.id}>
- <a href={b(tool.id)} onClick={follow(b(tool.id))}><Glyph tool={tool}/><h2>{tool.title}</h2><p>{tool.description}</p></a>
- <button className="round star" aria-pressed={fav.includes(tool.id)} onClick={()=>star(tool.id)} title={fav.includes(tool.id)?t('Remove from favorites','पसंदीदा से हटाएँ'):t('Save to favorites','पसंदीदा में रखें')} aria-label={t('Favorite ','पसंदीदा ')+tool.title}><Star size={19} strokeWidth={1.8} fill={fav.includes(tool.id)?'currentColor':'none'}/></button>
- </article>)}</div>
-
+ {hub.id===directories.exams&&<nav className="guide-links">{examsLink}{studioBtn}</nav>}
+ {hub.id===directories.popular?grouped():cards(hub.tools.map(id=>byId.get(id)!))}
  <nav className="other-collections">{collectionNav}</nav></section>:tool&&formId(tool.id)?<Forms key={tool.id} t={t} tool={tool}/>:tool&&isOffice(tool.id)?<Office key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool&&extra(tool.id)?<Lab key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?.id==='passport-photo'?<Passport place={place} lang={lang} t={t} initial={files} onReset={()=>choose([])} route={href=>{if(href!==path)history.pushState(null,'',href);setPath(href);close()}}/>:tool&&['edit-pdf','sign-pdf','add-image-to-pdf','watermark-pdf','page-numbers'].includes(tool.id)?<PdfPro key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?<Workspace preset={preset} key={tool.id+preset} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:<Studio t={t} initial={files} onReset={()=>choose([])}/>}
  {!place&&(sizePage||mainTools.includes(slug))&&<Suspense fallback={null}><ToolReading slug={slug} lang={lang} t={t}/></Suspense>}
  {exam&&mainExams.includes(exam.id)&&<Suspense fallback={null}><ExamReading exam={exam} lang={lang} t={t}/></Suspense>}
+ {(tool||studio)&&<Related slug={slug} id={tool?.id||'studio'} lang={lang} t={t}/>}
  </div></main>}
  <footer>
  <nav className="shell resource-nav" aria-label={t('About and help','जानकारी और मदद')}>
@@ -217,8 +239,8 @@ export function App({initialPath}:{initialPath:string}){
  </nav>
  <nav className="shell site-map" aria-label={t('Explore FilePetal','FilePetal देखें')}>
  <section><h2>{t('PDF tools','PDF टूल')}</h2>{['edit-pdf','merge-pdf','compress-pdf','ocr-pdf'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>
- <section><h2>{t('Photos','फ़ोटो')}</h2>{['passport-photo','resize-image','compress-image','remove-metadata'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>
- <section><h2>{t('Collections','संग्रह')}</h2>{collectionNav}{examsLink}<a href={b('studio')} onClick={follow(b('studio'))}>Studio</a></section>
+ <section><h2>{t('Photos','फ़ोटो')}</h2>{['passport-photo','resize-image','resize-image-in-cm','compress-image','remove-metadata'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>
+ <section><h2>{t('Collections','संग्रह')}</h2><a href={b(directories.popular)} onClick={follow(b(directories.popular))}>{all}</a>{collectionNav}{examsLink}<a href={b('studio')} onClick={follow(b('studio'))}>Studio</a></section>
  <section><h2>{guidesLink}</h2>{lessons(t).map(g=><a key={g.slug} href={b(g.slug)} onClick={follow(b(g.slug))}>{g.short}</a>)}</section>
  </nav>
  <div className="shell"><a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a><span className="fine"><LockKeyhole size={14}/>{t('Processed on your device','प्रोसेसिंग आपके डिवाइस पर')}</span><div>

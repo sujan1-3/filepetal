@@ -22,6 +22,7 @@ export function pageData(origin:string,lang:Language,slug:string){
  const specific:Record<string,string>={
   'passport-photo':t('Free passport & visa photo maker by country','देश के अनुसार पासपोर्ट और वीज़ा फ़ोटो बनाएँ'),
   'edit-pdf':t('Free PDF editor – Change text, draw and sign','मुफ़्त PDF एडिटर – टेक्स्ट बदलें और हस्ताक्षर करें'),
+  'resize-image-in-cm':t('Resize images in cm – Set photo dimensions and DPI','सेमी में फ़ोटो का आकार और DPI बदलें'),
   'compress-image':t('Image Resizer in KB – Compress JPG, PNG or WebP','फ़ोटो का साइज़ KB में कम करें – JPG, PNG, WebP'),
   'compress-pdf':t('Compress PDF to 200 KB, 500 KB or 1 MB Online','PDF को 200 KB, 500 KB या 1 MB तक छोटा करें'),
   'images-to-pdf':t('Image to PDF Converter – Combine Photos by Size','इमेज से PDF बनाएँ – फ़ोटो जोड़ें और साइज़ चुनें'),
@@ -71,9 +72,11 @@ export function refreshHead(lang:Language,slug:string){
  canonical.href=page.url
  document.querySelectorAll<HTMLLinkElement>('link[hreflang]').forEach(a=>a.href=origin+pathFor(a.hreflang==='hi'?'hi':'en',slug))
  document.querySelector('meta[name=description]')?.setAttribute('content',page.description)
- for(const [key,value] of Object.entries({title:page.title,description:page.description,url:page.url,image:page.image,'image:alt':page.title})){
+ for(const [key,value] of Object.entries({title:page.title,description:page.description,url:page.url,image:page.image,'image:secure_url':page.image,'image:alt':page.title})){
    document.querySelector('meta[property="og:'+key+'"]')?.setAttribute('content',value)
  }
+ document.querySelector('meta[name="twitter:image"]')?.setAttribute('content',page.image)
+ document.querySelector('meta[name="twitter:image:alt"]')?.setAttribute('content',page.title)
  const data=document.querySelector('script[type="application/ld+json"]')
  if(data)data.textContent=JSON.stringify(page.schema).replaceAll('<','\\u003c')
 }

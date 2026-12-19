@@ -61,6 +61,6 @@ function Stamp({file,tool,t,clear}:{file:File,tool:Tool,t:Local,clear:()=>void})
  <label className="field">{t('Opacity','अपारदर्शिता')} · {o.opacity}%<input type="range" min="1" value={o.opacity} onChange={e=>update({opacity:+e.target.value})}/></label>
  <Alert text={err}/><button className="button primary full" disabled={!total||busy} onClick={run}><FileCheck2 size={17}/>{busy?t('Processing…','तैयार हो रहा है…'):tool.title}</button>
  </fieldset></div>
- {!!out.length&&<Exports results={out} t={t} onClear={clear}/>}
+ {!!out.length&&<Exports sources={file?[file]:[]} results={out} t={t} onClear={clear}/>}
  </>
 }

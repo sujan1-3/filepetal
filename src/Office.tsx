@@ -102,5 +102,5 @@ export function Office({tool,t,initial,onReset}:{tool:Tool,t:Local,initial:File[
  <p className="note">{t('Prints visible values as a paginated grid. Recalculate and save formulas first. Charts and custom formatting are omitted.','दिखते मान ग्रिड में छपेंगे। पहले फ़ॉर्मूले की गणना कर सेव करें। चार्ट और विशेष फ़ॉर्मैट शामिल नहीं होंगे।')}</p></>}
  <Alert text={err}/><button disabled={!ready} className="button primary full office-run">{busy?<><LoaderCircle className="spin"/>{progress||t('Converting…','बदल रहे हैं…')}</>:<><FileCheck2 size={17}/>{t('Convert','बदलें')}</>}</button>
  </fieldset></form></div>
- {out.length>0&&<Exports t={t} results={out} onClear={clear}/>}</>}</>
+ {out.length>0&&<Exports sources={file?[file]:[]} t={t} results={out} onClear={clear}/>}</>}</>
 }

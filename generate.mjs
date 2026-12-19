@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises'
 import sharp from 'sharp'
+import {writeIcons} from './site-icons.mjs'
 import {lastModified} from './search-releases.mjs'
 import {gunzipSync} from 'node:zlib'
 import {illustration,photoCard,samplePortrait} from './utility-illustrations.mjs'
@@ -21,8 +22,7 @@ try {
  const assets=await fs.readdir('dist/assets')
  const releaseDay=new Date(Date.now()+19800000).toISOString().slice(0,10)
  const urls=[]
- await sharp('public/petal.svg').resize(96,96).png().toFile('dist/favicon-96.png')
- await sharp('public/petal.svg').resize(144,144).extend({top:18,bottom:18,left:18,right:18,background:'white'}).flatten({background:'white'}).png().toFile('dist/apple-touch-icon.png')
+ await writeIcons()
  await fs.mkdir('dist/diagrams',{recursive:true})
  await sharp(Buffer.from(samplePortrait())).png().toFile('dist/diagrams/sample-portrait.png')
  const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
@@ -34,7 +34,8 @@ try {
    const path=pathFor(lang,slug)
    const img=artName(slug,lang),jpg=img.replace(/svg$/,'png')
    const first=country?.list[0]
-   const svg=country?photoCard(country,first,lang,spec(first,t),bounds(first)):illustration(presetPages.find(p=>p[0]===slug)?.[1]||slug,lang)
+   const preset=presetPages.find(p=>p[0]===slug)
+   const svg=country?photoCard(country,first,lang,spec(first,t),bounds(first)):illustration(preset?.[1]||slug,lang,preset?.[2])
    await fs.writeFile('dist'+img,svg)
    // Reuse a local QA render only when the entire source illustration is identical.
    let reused=false
@@ -56,7 +57,7 @@ try {
    if(/<script>|<div hidden id="S:|<!--\$\?-->/.test(body))throw Error('Unresolved static content on '+path)
    const fonts=assets.filter(x=>x.endsWith('.woff2')&&(x.startsWith('dm-sans-latin-wght-normal-')||lang==='hi'&&x.startsWith('noto-sans-devanagari-devanagari-wght-normal-'))).map(x=>'<link rel="preload" href="/assets/'+x+'" as="font" type="font/woff2" crossorigin/>')
    const tags=[...fonts,'<title>'+title+'</title>','<meta name="description" content="'+desc+'"/>','<meta property="og:title" content="'+title+'"/>','<meta property="og:description" content="'+desc+'"/>','<link rel="canonical" href="'+origin+path+'"/>',...['en','hi','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+pathFor(l,slug)+'"/>')].join('\n  ')
-   const extra=['<meta property="og:image" content="'+origin+jpg+'"/>','<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:alt" content="'+title+'"/>','<meta property="og:url" content="'+origin+path+'"/>','<meta property="og:type" content="website"/>','<meta property="og:site_name" content="FilePetal"/>','<meta name="twitter:card" content="summary_large_image"/>','<meta name="robots" content="max-image-preview:large"/>','<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>'].join('\n  ')
+   const extra=['<meta property="og:image" content="'+origin+jpg+'"/>','<meta property="og:image:secure_url" content="'+origin+jpg+'"/>','<meta property="og:image:type" content="image/png"/>','<meta name="twitter:image" content="'+origin+jpg+'"/>','<meta name="twitter:image:alt" content="'+title+'"/>','<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:alt" content="'+title+'"/>','<meta property="og:url" content="'+origin+path+'"/>','<meta property="og:type" content="website"/>','<meta property="og:site_name" content="FilePetal"/>','<meta name="twitter:card" content="summary_large_image"/>','<meta name="robots" content="max-image-preview:large"/>','<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>'].join('\n  ')
    const html=template.replace('lang="en"','lang="'+lang+'" data-release-day="'+releaseDay+'"').replace('<title>FilePetal</title>',tags+'\n  '+extra).replace('<div id="root"></div>',()=>'<div id="root">'+body+'</div>')
    await fs.mkdir('dist'+path,{recursive:true})
    await fs.writeFile('dist'+path+'index.html',html)
@@ -67,12 +68,6 @@ try {
  }
  await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.join('\n')+'\n</urlset>')
  await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
- await sharp('public/petal.svg').resize(192,192).png().toFile('dist/icon-192.png')
- await sharp('public/petal.svg').resize(512,512).png().toFile('dist/icon-512.png')
- await fs.writeFile('dist/site.webmanifest',JSON.stringify({
-   name:'FilePetal – PDF and image tools',short_name:'FilePetal',start_url:'/',scope:'/',display:'browser',background_color:'#ffffff',theme_color:'#6842ec',
-   icons:[192,512].map(n=>({src:'/icon-'+n+'.png',type:'image/png',sizes:n+'x'+n}))
- }))
  const missing=await fs.readFile('not-found.html','utf8')
  await fs.writeFile('dist/404.html',missing.replace('<!-- site-styles -->',template.match(/<link [^>]*rel="stylesheet"[^>]*>/g)?.join('\n')||''))
  for (const dir of ['cmaps','standard_fonts','wasm','iccs']) await fs.cp('node_modules/pdfjs-dist/'+dir,'dist/reader/'+dir,{recursive:true})

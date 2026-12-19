@@ -20,3 +20,16 @@ export async function extendJpeg(encoded:Blob,bytes:number){
  padding.fill(0xff,pos)
  return new Blob([encoded.slice(0,offset),padding,encoded.slice(offset)],{type:'image/jpeg'})
 }
+
+export async function jpgWithDensity(blob:Blob,dpi:number){
+ const bytes=new Uint8Array(await blob.slice(0,18).arrayBuffer())
+ // JFIF stores the density unit at offset 13 when APP0 immediately follows the SOI.
+ if(bytes[0]!==255||bytes[1]!==216)throw Error()
+ if(bytes[2]===255&&bytes[3]===224&&String.fromCharCode(...bytes.slice(6,10))==='JFIF'){
+   const view=new DataView(bytes.buffer)
+   view.setUint8(13,1);view.setUint16(14,dpi);view.setUint16(16,dpi)
+   return new Blob([bytes,blob.slice(18)],{type:'image/jpeg'})
+ }
+ const head=Uint8Array.of(255,216,255,224,0,16,74,70,73,70,0,1,2,1,dpi>>8,dpi&255,dpi>>8,dpi&255,0,0)
+ return new Blob([head,blob.slice(2)],{type:'image/jpeg'})
+}

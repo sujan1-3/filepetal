@@ -107,6 +107,6 @@ export default function Editor({file,t,clear,initialMode='edit'}:{file:File,t:Lo
  <button className="button soft full finish-edit" disabled={!count||busy||!!ready||!view} onClick={finish}><Download size={17}/>{t('Finish PDF','PDF बनाएँ')} ({count})</button>
  <p className="note">{t('Apply each change before switching tools or pages. Edits can invalidate digital signatures.','टूल या पन्ना बदलने से पहले बदलाव लागू करें। डिजिटल हस्ताक्षर अमान्य हो सकते हैं।')}</p>
  </div></div></fieldset>
- {!!out.length&&<Exports results={out} t={t} onClear={clear}/>}
+ {!!out.length&&<Exports sources={[file]} results={out} t={t} onClear={clear}/>}
  </>
 }

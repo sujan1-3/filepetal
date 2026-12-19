@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {ArrowDown,ArrowUp,ArrowRight,Copy,LoaderCircle,X,SlidersHorizontal} from 'lucide-react'
 import {type Output,type Local,type Tool,size,limit,pathFor} from './catalog'
-import {message,safeNames} from './engine'
+import {SizeResult} from './SizeResult'
+import {SizeTargetError,message,safeNames} from './engine'
 import {FileSymbol,Alert,Exports} from './ui'
 import {type Job,type Options,type Doc,type Candidate,candidates,defaults,initDocs} from './labCore'
 import {CanvasView} from './CanvasView'
@@ -52,10 +53,11 @@ export default function Workbench({tool,t,files,reset,replace,drop}:{tool:Tool,t
  const id=tool.id,pair=limit(id)===2,missing=pair&&files.length<2
  const [o,config]=useState(()=>defaults(id,t)),[docs,open]=useState<Doc[]>([]),[rows,list]=useState<Candidate[]>([])
  const [ready,enable]=useState(false),[err,warn]=useState(''),[page,flip]=useState(1),[loading,stage]=useState(''),[busy,lock]=useState(false)
+ const [miss,setMiss]=useState<number>()
  const [results,publish]=useState<Output[]>([]),[value,write]=useState('')
  const signal=useRef(new AbortController())
  const job:Job={id,t,files,o,docs,signal:signal.current.signal,progress:stage}
- const invalidate=()=>{publish([]);write('');warn('')}
+ const invalidate=()=>{setMiss(undefined);publish([]);write('');warn('')}
  const patch=(x:Partial<Options>)=>{if(!busy){invalidate();config(v=>({...v,...x}))}}
  const proof=useRef<HTMLDivElement>(null)
  useEffect(()=>{
@@ -77,7 +79,12 @@ export default function Workbench({tool,t,files,reset,replace,drop}:{tool:Tool,t
    const output=safeNames(await run(job)),txt=output.find(x=>x.blob.type==='text/plain')
    if(txt)write(await txt.blob.text())
    if(!job.signal.aborted)publish(output)
-  }catch(e){if(!job.signal.aborted)warn(message(e,t))}finally{lock(false);stage('')}
+  }catch(e){
+   if(!job.signal.aborted){
+    if(e instanceof SizeTargetError)setMiss(e.bytes)
+    warn(message(e,t))
+   }
+  }finally{lock(false);stage('')}
  }
  const shift=(i:number,by:number)=>{const a=files.slice();a.splice(i+by,0,...a.splice(i,1));replace(a)}
  const canView=!['upload-check','heic-to-jpg','remove-metadata','contact-sheet'].includes(id)
@@ -107,10 +114,15 @@ export default function Workbench({tool,t,files,reset,replace,drop}:{tool:Tool,t
  <h2><SlidersHorizontal size={19}/>{t('Settings','सेटिंग्स')}</h2>
  {!ready&&!err&&<div className="loading"><LoaderCircle className="spin"/>{t('Reading files…','फ़ाइलें पढ़ रहे हैं…')} {loading}</div>}
  {ready&&!missing&&<LabSettings {...{job,patch,flip}}/>}
+ {id==='split-by-size'&&miss!==undefined&&<SizeResult t={t} before={files[0].size} after={miss} limit={{max:o.kb}} attempt/>}
  <Alert text={err}/>
  <button className="button primary full lab-run" type="submit" disabled={id==='redact-pdf'&&!o.boxes.length||id==='scan-cleanup'&&!o.omit.length}>{busy?<><LoaderCircle className="spin" size={18}/>{loading||t('Working…','काम जारी है…')}</>:<>{t(en,hi)} <ArrowRight size={18}/></>}</button>
  </fieldset></form></div>
- {results.length>0&&<><Exports t={t} results={results} onClear={reset}/>{value&&<Reader text={value} t={t}/>}
+ {results.length>0&&<>
+ {id==='upload-check'&&files.map((file,i)=><div key={i} className="size-inspection"><strong>{file.name}</strong>
+  <SizeResult t={t} before={file.size} after={file.size} limit={o.kb?{max:o.kb}:undefined} inspection/>
+ </div>)}
+ <Exports sources={id==='upload-check'?[]:files} limits={id==='split-by-size'?[{max:o.kb}]:undefined} t={t} results={results} onClear={reset}/>{value&&<Reader text={value} t={t}/>}
  {id==='pdf-to-text'&&results[0].notice&&<a className="button soft" href={pathFor(t('en','hi')==='en'?'en':'hi','ocr-pdf')}>{t('Open OCR for scanned pages','स्कैन के लिए OCR खोलें')}</a>}</>}
  </div>
 }

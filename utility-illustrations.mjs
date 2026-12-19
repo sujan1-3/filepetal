@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 // Self-contained FilePetal artwork for guides, image sitemaps and share cards.
 // Every scene uses a 600 × 315 drawing surface at 2× for the exported SVG.
 const purple='#7145ed',ink='#292047',teal='#0a967d',red='#e83953',lilac='#c1b3fd'
@@ -48,7 +49,9 @@ const portrait=()=>shadow(rect(-79,-97,158,198,15,'#d4c9ed')+rect(-79,-99,158,19
  rect(-38,-59,76,98,37,'#ffcca8')+path('M-41 1Q-59 -51 -27 -65Q-9 -78 10 -68Q51 -66 41 0L35 -8Q34 -30 17 -40Q9 -21 -28 -26L-36 -3Z','#31294d')+
  circle(-15,-3,3.5,ink)+circle(15,-3,3.5,ink)+stroke('M-23 -14Q-16 -18 -10 -15M23 -14Q16 -18 10 -15','#52354e',2.8)+stroke('M0 1L-2 8H1','#db8b70',2.5)+stroke('M-7 19H7','#ad5c5d',3.3)+'</g>'
 const scribble=stroke('M-75 22Q-51 -4 -51 18C-42 -23 0 -63 -19 -14Q-37 21 -35 29C-10 -9 -15 19 -5 9S3 2 6 12Q9 18 22 6C31 0 27 15 42 7L65 -4M-51 33Q-11 27 75 20','#36338b',4.5)
-const petal=Array.from({length:4},(_,i)=>g(0,0,path('M-2 -2Q-34 0 -34 -20A14 14 0 0 1 -20 -34Q0 -34 -2 -2Z',gloss('iris')),1,i*90)).join('')
+const logo=readFileSync(new URL('./public/petal.svg',import.meta.url),'utf8').trim().replace(/^<svg[^>]*>|<\/svg>$/g,'')
+const petal=g(-34,-34,logo,68/44)
+const cornerMark=g(20,20,petal,.37)
 const caption=(x,text,size=26,color=ink)=>label(x,282,text,size,color)
 const pair=(a,b,left,right,extra='')=>g(150,138,a)+step()+g(450,138,b)+caption(150,left)+caption(450,right,26,'#5727c3')+extra
 const titles={
@@ -65,6 +68,7 @@ const titles={
  'organize-pdf':['Change PDF page order','PDF में पन्नों का क्रम बदलें'],
  'images-to-pdf':['Combine photos into a PDF','तस्वीरों को एक PDF में जोड़ें'],
  'pdf-to-images':['Export PDF pages to images','PDF पन्नों को इमेज में सेव करें'],
+ 'resize-image-in-cm':['Set print dimensions and DPI','फ़ोटो का माप और DPI चुनें'],
  'resize-image':['Resize a picture in pixels','पिक्सेल में तस्वीर का आकार बदलें'],
  'crop-image':['Choose a square crop from a photo','फ़ोटो से चौकोर हिस्सा काटें'],
  'convert-image':['Convert a JPG to WebP','JPG को WebP में बदलें'],
@@ -78,7 +82,7 @@ const titles={
  'page-numbers':['Add numbers to PDF pages','PDF के पन्नों पर नंबर लगाएँ'],
  'studio':['Bundle multiple documents into a ZIP','कई दस्तावेज़ों की ZIP बनाएँ']
 }
-function draw(slug,t){
+function draw(slug,t,kb){
  const sheet=(n,c=purple)=>page(c,label(0,66,n,54,c,800))
  const set=g(-44,-24,sheet('1',purple),.74,-11)+g(43,24,sheet('2',red),.74,9)
  const book=g(-9,-5,basePage,1,-7)+g(5,4,pdf())+ok(75,71,.9)
@@ -94,7 +98,7 @@ function draw(slug,t){
   })[slug])
  case 'blog/kb-vs-pixels':return pair(portrait(),landscape()+ok(68,60),'350 × 450 px','50 KB')
  case 'blog/scan-or-original':return pair(g(0,0,page(teal),.95,-7),sheet('Aa'),t('Scan','स्कैन'),t('Original','मूल PDF'))
- case 'exams':return pair(portrait(),book+ok(65,60),t('Photo','फ़ोटो'),t('Exam guide','परीक्षा गाइड'))
+ case 'exams-and-forms':case 'exams':return pair(portrait(),book+ok(65,60),t('Photo','फ़ोटो'),t('Exam guide','परीक्षा गाइड'))
  case 'pdf-to-word':case 'pdf-to-excel':case 'pdf-to-pptx':case 'convert-from-pdf':{
   const [letter,kind,color]=slug.endsWith('word')?['W','DOCX','#3169df']:slug.endsWith('excel')?['X','XLSX',teal]:slug.endsWith('pptx')?['P','PPTX','#ef712f']:['Aa','Office',purple]
   return pair(g(0,0,pdf(),1,-6),sheet(letter,color)+ok(76,48),'PDF',kind)
@@ -125,25 +129,26 @@ function draw(slug,t){
  case 'upload-check':return pair(photos,book+ok(-58,64,.75),t('Limits','सीमाएँ'),t('Checked','जाँच हुई'))
  case 'remove-metadata':return pair(landscape()+rect(-44,-23,88,46,10,ink)+label(0,9,'GPS',23,'white'),landscape()+ok(75,60),'EXIF',t('Clean copy','नई कॉपी'))
  case 'contact-sheet':return pair(photos,basePage+[-1,1].map(i=>[-1,1].map(k=>g(i*34,k*33,landscape(i===k),.34)).join('')).join(''),t('Photos','फ़ोटो'),t('Grid','ग्रिड'))
- case 'scan-to-pdf':return pair(g(0,0,page(purple),1,-15),page(teal)+ok(77,55),t('Photo','फ़ोटो'),t('Straighten','सीधा करें'))
+ case 'scan-tools':case 'scan-to-pdf':return pair(g(0,0,page(purple),1,-15),page(teal)+ok(77,55),t('Photo','फ़ोटो'),t('Straighten','सीधा करें'))
  case 'heic-to-jpg':return pair(g(0,0,landscape(true),.98,-6),landscape()+ok(79,48),'HEIC','JPG / PNG')
  case 'guides':return pair(photos,book+ok(68,62),t('Your files','फ़ाइलें'),t('Guides','गाइड'))
  case 'guides/compress-photo-to-50kb':return pair(g(0,0,landscape(true),1.1,-6),g(0,0,landscape(true),.75)+ok(63,41),'640 KB','≤ 50 KB')
  case 'guides/compress-pdf-to-2mb':return pair(set,g(0,0,pdf(),.85)+ok(65,60),'8 MB','≤ 2 MB')
  case 'guides/passport-photo-pixels':return pair(portrait(),portrait()+cropCorners(71,91),'35 × 45 mm','413 × 531 px')
  case 'guides/make-a-pdf-searchable':return pair(g(0,0,page(teal),.95,-7),sheet('Aa')+badge(42,51,'OCR',92,43,'jade'),t('Scan','स्कैन'),t('Text','टेक्स्ट'))
- case 'compress-pdf':
-  return pair(g(0,0,pdf(),1.04,-6),g(0,9,pdf(),.79,5)+ok(54,-43,.87),'2 MB','200 KB')
- case 'compress-image':
-  return pair(g(0,0,landscape(),1.05,-7),g(0,0,landscape(),.78,5)+ok(68,54,.88),'1 MB','50 KB')
+ case 'pdf-tools':case 'compress-pdf':
+  return pair(g(0,0,pdf(),1.04,-6),g(0,9,pdf(),.79,5)+ok(54,-43,.87),'2 MB',(kb||200)+' KB')
+ case 'image-tools':case 'compress-image':
+  return pair(g(0,0,landscape(),1.05,-7),g(0,0,landscape(),.78,5)+ok(68,54,.88),'1 MB',(kb||50)+' KB')
  case 'merge-pdf':return pair(set,book,t('2 files','2 फ़ाइलें'),'1 PDF')
  case 'split-pdf':return pair(g(0,0,pdf(),1,-6),set,'1 PDF',t('2 files','2 फ़ाइलें'))
- case 'images-to-pdf':return pair(photos,book,t('Photos','तस्वीरें'),'1 PDF')
+ case 'images-to-pdf':return pair(photos,book,t('Photos','तस्वीरें'),kb?kb+' KB':'1 PDF')
  case 'pdf-to-images':return pair(g(0,0,pdf(),1,-6),photos,'PDF','JPG / PNG')
  case 'organize-pdf':{
   const row=nums=>nums.map((n,i)=>g((i-1)*72,0,sheet(n,[purple,teal,red][n-1]),.5)).join('')
   return pair(row([1,2,3])+stroke('M-65 -55Q-40 -106 0 -74L-3 -91M0 -74L-18 -74',purple,6),row([2,1,3])+ok(0,-71,.76),t('Before','पहले'),t('After','बाद में'))
  }
+ case 'resize-image-in-cm':return pair(portrait(),g(0,0,portrait(),.9)+ok(68,55),'3.5 × 4.5 cm','300 DPI')
  case 'resize-image':{
   const ruler=(w,y)=>stroke(`M-${w} ${y}H${w}`,purple,3)+circle(-w,y,5,purple)+circle(w,y,5,purple)
   return pair(landscape()+ruler(98,95),g(0,0,landscape(),.69)+ruler(68,77),'1200 px','800 px')
@@ -153,7 +158,7 @@ function draw(slug,t){
   const outside=rect(-90,-65,25,130,3,'#28205999')+rect(65,-65,25,130,3,'#28205999')
   return pair(landscape()+outside+cropCorners(65,65,'white',5),g(0,0,shadow(rect(-73,-73,146,146,13,'white'))+selected+cropCorners(66,66),1.15),'4 × 3','1 × 1')
  }
- case 'convert-image':
+ case 'convert':case 'convert-image':
   return pair(g(0,0,landscape(true),.98,-6),g(0,0,landscape(true),.98,6)+ok(80,59,.9),'JPG','WebP')
  case 'signature-resizer':
   return pair(g(0,0,shadow(rect(-102,-80,204,160,12,'white'))+scribble,1,-8),shadow(rect(-108,-46,216,92,7,'white'))+scribble+cropCorners(108,46)+ok(91,48,.75),t('Your scan','आपका स्कैन'),'140 × 60 px')
@@ -213,11 +218,11 @@ export function photoCard(country,rule,lang,measure,limit){
  const guide=stroke('M'+left+' 150H'+right+'M'+left+' 82H'+right+'M'+left+' 192H'+right,'#835cef',2,'5 6')+stroke('M'+left+' 270V281H'+right+'V270','#8155ef',2.7)
  const mask='<clipPath id="mat"><rect x="'+left+'" y="58" width="'+width+'" height="190" rx="9"/></clipPath>'
  const art=mask+shadow(rect(left-6,52,width+12,202,14,'white'))+'<g clip-path="url(#mat)">'+rect(left,58,width,190,9,'#dcf4ff')+g(125,152,portrait().slice(portrait().indexOf('<g clip-path')))+ '</g>'
- return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 600 315" role="img" xml:lang="'+lang+'"><title>'+esc(title+' · '+measure)+'</title>'+defs+'<g font-family="Arial, Nirmala UI, sans-serif">'+backdrop+art+guide+info+'</g></svg>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 600 315" role="img" xml:lang="'+lang+'"><title>'+esc(title+' · '+measure)+'</title>'+defs+'<g font-family="Arial, Nirmala UI, sans-serif">'+backdrop+art+guide+info+cornerMark+'</g></svg>'
 }
 
-export function illustration(slug='',lang='en'){
+export function illustration(slug='',lang='en',kb){
  const hi=lang==='hi', t=(en,hn)=>hi?hn:en
  const title=slug.startsWith('exams')?(slug.split('/')[1]?.toUpperCase()||'FilePetal')+t(' application guide',' आवेदन गाइड'):(Object.hasOwn(titles,slug)?titles[slug]:titles[''])[hi?1:0]
- return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" xml:lang="${hi?'hi':'en'}" aria-labelledby="title"><title id="title">${esc(title)}</title>${defs}<g transform="scale(2)" font-family="Arial, 'Noto Sans Devanagari', sans-serif">${backdrop}${draw(slug,t)}</g></svg>`
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" xml:lang="${hi?'hi':'en'}" aria-labelledby="title"><title id="title">${esc(title)}</title>${defs}<g transform="scale(2)" font-family="Arial, 'Noto Sans Devanagari', sans-serif">${backdrop}${draw(slug,t,kb)}${slug&&slug!=='all-tools'?cornerMark:''}</g></svg>`
 }

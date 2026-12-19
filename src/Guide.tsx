@@ -58,6 +58,10 @@ const tips:Tips={
   'Putting a cover letter before a résumé?', 'रिज़्यूमे से पहले कवर लेटर जोड़ना है?',
   'Select both PDFs and move the letter to the top of the list. Merge, then open the preview and check page order. If a page is sideways, rotate it in Organize PDF.',
   'दोनों PDF चुनें और कवर लेटर को सूची में सबसे ऊपर रखें। PDF जोड़कर पूर्वावलोकन में पन्नों का क्रम जाँचें। आड़ा पन्ना हो तो उसे पन्ने सँवारने वाले टूल में घुमाएँ।','organize-pdf'],
+ 'resize-image-in-cm':[
+  'How do I get the right print size?', 'प्रिंट का सही माप कैसे पाएँ?',
+  'Enter the width and height in centimetres. At 300 DPI, a 3.5 × 4.5 cm photo rounds to 413 × 531 pixels. Use padding to keep the edges or crop to fill the frame. The JPG stores the selected DPI. In the print dialog choose Actual size and turn off Fit to page.',
+  'चौड़ाई और ऊँचाई सेंटीमीटर में लिखें। 300 DPI पर 3.5 × 4.5 सेमी की फ़ोटो 413 × 531 पिक्सेल बनती है। किनारे बचाने के लिए खाली जगह जोड़ें या फ़्रेम भरने के लिए काटें। JPG में चुना हुआ DPI सहेजा जाता है। प्रिंट करते समय वास्तविक आकार चुनें और पन्ने में फ़िट करने का विकल्प बंद रखें।','resize-image'],
  'resize-image':[
   'How do I resize without stretching?', 'इमेज को खींचे बिना आकार कैसे बदलें?',
   'Choose Fit to keep the entire image within a box. For an exact square, enter equal sides and choose padding to keep the edges or crop to fill the square.',

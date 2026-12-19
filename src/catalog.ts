@@ -42,6 +42,7 @@ const entries = [
  ["pdf-to-excel","pdf","PDF to Excel","PDF से Excel","Extract columns and rows into an XLSX workbook.","पंक्तियाँ और कॉलम XLSX शीट में निकालें।","green","Table2"],
  ["excel-to-pdf","pdf","Excel to PDF","Excel से PDF","Fit worksheets to printed pages and repeat headers.","शीट को पन्नों में फ़िट करें और हेडर दोहराएँ।","green","Table2"],
  ['merge-pdf','pdf','Merge PDF','PDF जोड़ें','Combine multiple PDFs into one file.','कई PDF को एक फ़ाइल में जोड़ें।','violet','merge'],
+ ['resize-image-in-cm','image','Resize image in cm','सेंटीमीटर में फ़ोटो का आकार बदलें','Set print size and DPI for a JPG.','JPG के प्रिंट का माप और DPI चुनें।','green','resize'],
  ['resize-image','image','Resize image','इमेज का आकार बदलें','Set exact dimensions in pixels.','पिक्सेल में सही चौड़ाई और ऊँचाई चुनें।','green','resize'],
  ['split-pdf','pdf','Split PDF','PDF बाँटें','Extract pages or split a PDF into parts.','चुने हुए पन्ने निकालें या PDF को भागों में बाँटें।','orange','split'],
  ['pdf-to-images','pdf','PDF to images','PDF से इमेज','Save pages as JPG or PNG images.','पन्नों को JPG या PNG में सेव करें।','cyan','pages'],

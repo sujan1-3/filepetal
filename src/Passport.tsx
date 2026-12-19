@@ -2,7 +2,8 @@ import {useEffect,useRef,useState,type PointerEvent} from 'react'
 import {FlaskConical,FileCheck2,BookUser,ExternalLink,ScanLine,Settings2,ShieldCheck,Move,Printer,CheckCircle2,Camera,Info} from 'lucide-react'
 import {type Local,type Language,kindCheck,accept,size,type Output,pathFor} from './catalog'
 import {countries,type Rule,artName,countryTitle,paper,spec,bounds} from './countries'
-import {defaults,frame,openImage,encode,message,fail,targetJPEG} from './engine'
+import {SizeResult} from './SizeResult'
+import {SizeTargetError,defaults,frame,openImage,encode,message,fail,targetJPEG} from './engine'
 import {Alert,Drop,Exports} from './ui'
 import {Select} from './Workspace'
 import type {Paper} from './print'
@@ -15,6 +16,7 @@ export function Passport({initial,place,lang,t,onReset,route}:{initial:File[],pl
  const [index,choose]=useState(0),r=country.list[index]||country.list[0]
  const [file,setFile]=useState<File|undefined>(initial[0]),[image,setImage]=useState<ImageBitmap>(),[mime,type]=useState('')
  const [pos,move]=useState({zoom:100,x:50,y:50}),[show,toggle]=useState(true)
+ const [miss,setMiss]=useState<number>()
  const [out,done]=useState<Output[]>([]),[error,report]=useState(''),[busy,wait]=useState(false)
  const [sheet,pickSheet]=useState<Paper>('4 × 6 in'),[copies,number]=useState(0),[ticks,marks]=useState(true),[width,setWidth]=useState(0)
  const [lines,setLines]=useState<number[]>([])
@@ -29,7 +31,7 @@ export function Passport({initial,place,lang,t,onReset,route}:{initial:File[],pl
  const [top,eyes,chin]=levels
  const ratio=image?(check?image.width/image.height:w/h):r.w&&r.h?r.w/r.h:.8
  const lab=t('Choose a country','देश चुनें'),base='passport-photo'
- function invalidate(){report('');done([])}
+ function invalidate(){setMiss(undefined);report('');done([])}
  function reset(){mark('');note('');invalidate();move({zoom:100,x:50,y:50});setWidth(0);setLines([]);toggle(true);number(0)}
  function clear(){setFile(undefined);setImage(undefined);onReset();reset()}
  function add(files:File[]){
@@ -115,7 +117,7 @@ export function Passport({initial,place,lang,t,onReset,route}:{initial:File[],pl
    if(r.max&&blob.size>r.max*1000)blob=(await targetJPEG(c,r.max,false,t)).blob
    if(r.min&&blob.size<r.min*1000)blob=await encode(c,'jpeg',1)
    c.width=0
-   if(r.min&&blob.size<r.min*1000||r.max&&blob.size>r.max*1000)fail(t('The photo is outside the size range. Try a more detailed original or another allowed resolution.','फ़ोटो साइज़ सीमा से बाहर है। अधिक स्पष्ट मूल फ़ोटो या दूसरा मान्य आकार लें।'))
+   if(r.min&&blob.size<r.min*1000||r.max&&blob.size>r.max*1000)throw new SizeTargetError(t('The photo is outside the size range. Try a more detailed original or another allowed resolution.','फ़ोटो साइज़ सीमा से बाहर है। अधिक स्पष्ट मूल फ़ोटो या दूसरा मान्य आकार लें।'),blob.size,file)
    const warn=country.code==='US'&&!print&&w*h*3/blob.size>20?t('Estimated compression exceeds 20 to 1. Use a more detailed source before applying.','अनुमानित कंप्रेशन 20 गुना से अधिक है। आवेदन के लिए और स्पष्ट मूल फ़ोटो लें।'):''
    const a:Output[]=[{blob,name:name+'.jpg',info:w+' × '+h+' px',notice:warn}]
    if(print){
@@ -123,7 +125,10 @@ export function Passport({initial,place,lang,t,onReset,route}:{initial:File[],pl
      a.unshift(await mod.printSheet(blob,r.w,r.h,sheet,copies,name,ticks))
    }
    done(a)
-  }catch(e){report(message(e,t))}finally{wait(false)}
+  }catch(e){
+   if(e instanceof SizeTargetError)setMiss(e.bytes)
+   report(message(e,t))
+  }finally{wait(false)}
  }
  const verified=file&&image&&check?[
    [mime+' · '+image.width+' × '+image.height+' px',image.width>=r.w&&image.height>=r.h&&(!r.maxW||image.width<=r.maxW)&&(!r.maxH||image.height<=r.maxH)&&(!r.ratio||image.width*r.h===image.height*r.w)&&(country.code!=='GB'||image.width<image.height)],
@@ -171,6 +176,7 @@ export function Passport({initial,place,lang,t,onReset,route}:{initial:File[],pl
  </details>}
  </>}
  </>}
+ {miss!==undefined&&file&&r.max&&<SizeResult before={file.size} after={miss} limit={{min:r.min,max:r.max}} t={t} attempt/>}
  <Alert text={error}/>
  </div>
  <div className="panel stack pass-settings"><h2><Camera size={19}/> {r.name}</h2>
@@ -190,7 +196,7 @@ export function Passport({initial,place,lang,t,onReset,route}:{initial:File[],pl
  <button className="button primary full" disabled={!image||busy||!!marking} onClick={create}>{print?<Printer size={18}/>:<FileCheck2 size={18}/>}{busy?t('Preparing…','बन रहा है…'):print?t('Create print sheet','प्रिंट शीट बनाएँ'):t('Prepare JPG','JPG बनाएँ')}</button></>}
  <p className="note">{t('Check framing, background and current rules yourself. Only the issuing authority can accept a photo.','फ़्रेम, पृष्ठभूमि और ताज़ा नियम ख़ुद जाँचें। अंतिम निर्णय संबंधित विभाग का है।')}</p></div>
  </div></fieldset>
- {!!out.length&&<Exports results={out} t={t} onClear={clear}/>}
+ {!!out.length&&<Exports sources={file?[file]:[]} limits={!print&&r.max?[{min:r.min,max:r.max}]:undefined} results={out} t={t} onClear={clear}/>}
  {!file&&<section className="country-guide tool-guide">{!guide&&<img src={artName(place?'passport-photo/'+country.id:'passport-photo',lang)} alt={screen+' · '+details(list[0])} width="1200" height="630" className="guide-picture"/>}
  <div><h2>{screen}</h2>{list.map((rule,n)=><div className="rule-tip" key={n}><button className="text-btn" onClick={()=>{reset();choose(n);window.scrollTo(0,0)}}>{rule.name} · {details(rule)}</button>{(r!==rule||!guide)&&<p>{rule.tip}</p>}<Sources r={rule} t={t}/></div>)}</div></section>}
  <section className="country-links"><h2>{t('Photo sizes by country or region','देश या क्षेत्र के अनुसार फ़ोटो')}</h2><div>{all.map(c=><a key={c.id} aria-current={place===c.id?'page':undefined} href={pathFor(lang,base+'/'+c.id)} onClick={e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();selectPlace(c.id);window.scrollTo(0,0)}}}><span>{c.code}</span>{c.name}</a>)}</div></section>
