@@ -4,6 +4,10 @@ import {products} from './src/products.ts'
 const firstPublished='2026-12-19'
 const releases=[
  {date:'2026-12-19',slugs:[
+   'exams/jee','exams/upsc','exams/ssc','exams/ibps','exams/rrb','exams/neet','exams/pan','exams/gate',
+   'exams/cuet','exams/act','exams/hsk','exams/jlpt','exams/csat','exams/bcs','exams/mbbs'
+ ]},
+ {date:'2026-12-19',slugs:[
    ...products.map(([id])=>id),
    '', 'all-tools','exams-and-forms','pdf-tools','convert','image-tools','scan-tools','studio',
    'compress-pdf-to-200kb','compress-pdf-to-500kb','resize-image-to-20kb','resize-image-to-50kb','image-to-pdf-200kb',

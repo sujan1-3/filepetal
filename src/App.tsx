@@ -1,5 +1,5 @@
 import {BatchArea} from './BatchArea'
-import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent} from 'react'
+import {lazy,Suspense,startTransition,useEffect,useRef,useState,type MouseEvent} from 'react'
 import {infoPages,mainExams,mainTools,presets,publicSize} from './pages'
 import './reading.css'
 import {isProduct,sourceRoute,fileOnly} from './products'
@@ -77,8 +77,14 @@ export function App({initialPath}:{initialPath:string}){
   const url=pathFor(l,slug+(place?'/'+place:''));history.replaceState(null,'',url+preset);setPath(url);close()
  }
  useEffect(()=>{
-   try{const a=JSON.parse(localStorage.getItem('petal-stars')||'[]');if(Array.isArray(a))setFav(a)}catch{}
-   setPreset(location.hash)
+   // Let React finish hydrating the visible page before reading client-only preferences into it.
+   startTransition(()=>{
+    try{
+     const stored=JSON.parse(localStorage.getItem('petal-stars')||'[]')
+     if(Array.isArray(stored)&&stored.length)setFav(stored)
+    }catch{}
+    if(location.hash)setPreset(location.hash)
+   })
    const back=()=>{setPreset(location.hash);setPath(location.pathname);close();choose([]);search('');setTab('all');error('')}
    const outside=(e:Event)=>{if(!(e.target as HTMLElement)?.closest?.('.pop-root'))setPopup(p=>p==='language'||p==='tools'||p==='menu'?null:p)}
    const prevent=(e:Event)=>e.preventDefault()

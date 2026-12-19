@@ -1,37 +1,25 @@
 import {useState,useEffect,useRef} from 'react'
 import {ArrowRight,BookOpen,CalendarDays,CheckCircle2,Download,ExternalLink,FileCheck2,GraduationCap,Image,PenLine,Search,ShieldCheck} from 'lucide-react'
 import {pathFor,type Language,type Local} from './catalog'
-import {directory,searchExams,asDate,examHead,examTitle,type Exam,type Recipe} from './exams'
+import {directory,searchExams,asDate,examHead,examTitle,type Exam} from './exams'
 import {SizeResult,sizeVerdict} from './SizeResult'
-import {SizeTargetError,defaults,frame,openImage,encode,targetJPEG,saveAs,message} from './engine'
+import {SizeTargetError,defaults,frame,openImage,saveAs,message} from './engine'
 import {Drop,Alert} from './ui'
 import './exams.css'
 
-import {jpgWithDensity} from './jpgSize'
-import {kitIds,kitSlots,specFor,tripleSheet} from './examFiles'
-import {ExamKit,ResultLine} from './ExamKit'
-async function pack(canvas:HTMLCanvasElement,p:Recipe,t:Local){
- let b=(await targetJPEG(canvas,p.max,false,t)).blob
- if(b.size<p.min*1024){
-   // Sparse signatures can stay below the minimum, even at full quality.
-   for(const q of [1,.995,.99,.98,.97]){
-     const alt=await encode(canvas,'jpeg',q)
-     if(alt.size<=p.max*1000&&alt.size>b.size)b=alt
-   }
- }
- if(p.dpi)b=await jpgWithDensity(b,p.dpi)
- return b
-}
+import {kitIds,kitSlots,specFor,tripleSheet,fitJpeg,type KB} from './examFiles'
+import {ExamKit,ResultLine,UnitChoice} from './ExamKit'
 function Maker({exam,t}:{exam:Exam,t:Local}){
  const [sign,change]=useState(!exam.photo.recipe)
  const rule=sign?exam.sign:exam.photo,p=rule.recipe!
  const [source,choose]=useState<File>(),[input,setInput]=useState(''),[error,warn]=useState('')
  const [x,setX]=useState(50),[y,setY]=useState(50),[z,setZoom]=useState(100)
  const [original,setOriginal]=useState(false)
+ const [unit,chooseUnit]=useState<KB>(1000),[pad,padding]=useState(false)
  const [miss,setMiss]=useState<number>()
  const [result,set]=useState<Blob>(),[working,setBusy]=useState(false)
  const canvas=useRef<HTMLCanvasElement>(null)
- const clear=()=>{setMiss(undefined);choose(undefined);setInput('');set(undefined);warn('');setX(50);setY(50);setZoom(100);setOriginal(false);setBusy(false)}
+ const clear=()=>{setMiss(undefined);choose(undefined);setInput('');set(undefined);warn('');setX(50);setY(50);setZoom(100);setOriginal(false);padding(false);setBusy(false)}
  const place=(files:File[])=>{
    clear()
    if(files.length!==1||!files[0]?.size||files[0].size>30000000){warn(t('Choose one image up to 30 MB.','30 MB तक एक इमेज चुनें।'));return}
@@ -48,26 +36,28 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
    const bmp=await openImage(f,t)
    try{
     if(ignore)return
-    setInput(bmp.width+' × '+bmp.height+' px · '+Math.ceil(f.size/1000)+' KB')
+    setInput(bmp.width+' × '+bmp.height+' px · '+Number((f.size/unit).toFixed(2))+' KB')
     const c=triple?tripleSheet(bmp,450,t):frame(bmp,{...defaults('photo'),width:editable?p.width!:bmp.width,height:editable?p.height!:bmp.height,mode:sign?'pad':'fill',x,y,zoom:z},'photo',t)
     const out=canvas.current
     if(!out||ignore)return
     out.width=c.width;out.height=c.height;out.getContext('2d')!.drawImage(c,0,0)
-    const file=await pack(c,p,t)
+    const {blob:file,padded}=await fitJpeg(c,p,unit,pad,t)
     if(!ignore){
      const decoded=await createImageBitmap(file)
-     if(!ignore){
-      setActual(decoded.width+' × '+decoded.height+' px · JPG'+(p.dpi?' · '+p.dpi+' DPI':''))
+     try{
+      if(ignore)return
+      if(file.type!=='image/jpeg'||decoded.width!==c.width||decoded.height!==c.height)
+       throw new Error(t('The saved JPG dimensions could not be verified.','सेव हुई JPG के पिक्सेल की पुष्टि नहीं हो सकी।'))
+      setActual(decoded.width+' × '+decoded.height+' px · JPG'+(p.dpi?' · '+p.dpi+' DPI':'')+(padded?t(' · JPEG padding used',' · JPG पैडिंग लगी'):''))
       set(file)
-     }
-     decoded.close()
+     }finally{decoded.close()}
     }
    }finally{bmp.close()}
   }
   const timer=setTimeout(()=>render(source).catch(e=>{if(!ignore){if(e instanceof SizeTargetError)setMiss(e.bytes);warn(message(e,t))}}).finally(()=>{if(!ignore)setBusy(false)}),80)
   return()=>{ignore=true;clearTimeout(timer)}
- },[source,sign,editable,x,y,z,t('en','hi')])
- const limit={min:p.min,max:p.max,minUnit:1024 as const}
+ },[source,sign,editable,x,y,z,unit,pad,t('en','hi')])
+ const limit={min:p.min,max:p.max,unit}
  const ok=result&&sizeVerdict(result.size,limit,t).passed
  const title=sign?t('Signature','हस्ताक्षर'):t('Photo','फ़ोटो')
  const slider=(name:string,value:number,on:(n:number)=>void,zoom=false)=><label className="ex-slider">{name}<input type="range" min={zoom?100:0} max={zoom?250:100} value={value} onChange={e=>{set(undefined);on(Number(e.target.value))}}/></label>
@@ -75,21 +65,25 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
   <h2>{t('Prepare your JPG','अपनी JPG तैयार करें')}</h2>
   <div className="ex-switch">{[false,true].map(s=>(s?exam.sign:exam.photo).recipe&&<button key={String(s)} aria-pressed={s===sign} onClick={()=>{if(s!==sign){clear();change(s)}}}>{s?<PenLine size={16}/>:<Image size={16}/>}{s?t('Signature','हस्ताक्षर'):t('Photo','फ़ोटो')}</button>)}</div>
   <p className="ex-settings">{triple?'450 × 450 px':editable?p.width+' × '+p.height+' px':t('Keep original pixels','मूल पिक्सेल रखें')}{p.dpi?' · '+p.dpi+' DPI':''} · {p.min?p.min+'–':'≤'}{p.max} KB</p>
+  <UnitChoice t={t} unit={unit} change={u=>{set(undefined);setMiss(undefined);chooseUnit(u)}}/>
   {exam.id==='ibps'&&<label className="ex-option"><input type="checkbox" checked={original} onChange={e=>{set(undefined);setOriginal(e.target.checked);setZoom(100)}}/>{t('Keep original dimensions instead of preferred size','सुझाए गए आकार की जगह मूल पिक्सेल रखें')}</label>}
   {!source?<Drop t={t} accepts="image/jpeg,image/png,image/webp" onFiles={place} multiple={false} compact><span className="formats">{title} · JPG, PNG, WebP</span></Drop>:<>
    <div className="ex-meter"><canvas ref={canvas} aria-label={t('JPG framing preview','JPG का पूर्वावलोकन')}/></div>
    <div className="ex-readout"><small>{t('Original','मूल')} · {input}</small><button className="text-btn" onClick={clear}>{t('Clear','हटाएँ')}</button></div>
+   {p.min>0&&<label className="ex-option"><input type="checkbox" checked={pad} onChange={e=>{set(undefined);setMiss(undefined);padding(e.target.checked)}}/>{t('Allow blank JPEG comments to reach the minimum. Some portals remove them.','न्यूनतम साइज़ के लिए JPG में खाली कमेंट जोड़ें। कुछ पोर्टल इन्हें हटा देते हैं।')}</label>}
    {editable&&!sign&&<div className="ex-controls">{slider(t('Zoom','ज़ूम'),z,setZoom,true)}{slider(t('Horizontal','दाएँ-बाएँ'),x,setX)}{slider(t('Vertical','ऊपर-नीचे'),y,setY)}</div>}
    <div aria-live="polite">{working?t('Preparing JPG…','JPG बन रही है…'):result&&<>
     <ResultLine pass={!!ok} title={exam.name+' · '+title+' · '+(ok?t('File checks passed','फ़ाइल जाँच सफल'):t('Size check failed','साइज़ जाँच असफल'))}><p>{actual}</p></ResultLine>
     <SizeResult t={t} before={source.size} after={result.size} limit={limit}/>
-    {!ok&&<p className="ex-help">{t('Try a sharper original or a larger scan. FilePetal does not pad a file to meet the minimum.','ज़्यादा साफ़ या बड़ा स्कैन चुनें। न्यूनतम सीमा के लिए अतिरिक्त डेटा नहीं जोड़ा जाता।')}</p>}
    </>}</div>
-   {!working&&!result&&miss!==undefined&&<SizeResult t={t} before={source.size} after={miss} limit={limit} attempt/>}
+   {!working&&!result&&miss!==undefined&&<>
+    <ResultLine pass={false} title={exam.name+' · '+title+' · '+t('Size check failed','साइज़ जाँच असफल')}>{null}</ResultLine>
+    <SizeResult t={t} before={source.size} after={miss} limit={limit} attempt/>
+   </>}
    {ok&&!working&&<button className="button primary full ex-save" onClick={()=>saveAs(result!,p.filename||exam.id+(sign?'-signature':'-photo')+'.jpg')}><Download size={17}/>{t('Download JPG','JPG डाउनलोड करें')}</button>}
   </>}
   <Alert text={error}/>
-  <p className="ex-help">{t('Checks cover JPG format and size. A separate preview shows the saved dimensions. Review clarity and framing before you apply.','जाँच में JPG फ़ॉर्मैट और साइज़ शामिल हैं। सेव किए गए पिक्सेल देखें। आवेदन से पहले स्पष्टता और फ़्रेम जाँचें।')}</p>
+  <p className="ex-help">{t('Checks cover JPG format, file size and saved dimensions. Review clarity and framing before you apply.','जाँच में JPG फ़ॉर्मैट, साइज़ और पिक्सेल शामिल हैं। सेव किए गए पिक्सेल देखें। आवेदन से पहले स्पष्टता और फ़्रेम जाँचें।')}</p>
   <span className="fine"><ShieldCheck size={16}/>{t('Processed on your device','फ़ाइल आपके डिवाइस पर ही रहती है')}</span>
  </section>
 }

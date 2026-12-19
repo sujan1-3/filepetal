@@ -27,6 +27,27 @@ async function check(){
   await page.evaluate(()=>document.fonts.ready)
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),slug+' overflowed')
  }
+ // Hold the interactive module back while React reads saved preferences.
+ // The rendered heading must remain visible before and after hydration.
+ const slow=await browser.newPage({viewport:{width:390,height:844}})
+ await slow.addInitScript(()=>{
+  localStorage.setItem('petal-stars',JSON.stringify(['compress-image']))
+  window.sawTitle=false
+  window.lostTitle=false
+  new MutationObserver(()=>{
+   if(document.querySelector('main h1'))window.sawTitle=true
+   else if(window.sawTitle)window.lostTitle=true
+  }).observe(document,{subtree:true,childList:true})
+ })
+ await slow.route('**/assets/ProductPage-*.js',async route=>{
+  await new Promise(resolve=>setTimeout(resolve,1400))
+  await route.continue()
+ })
+ await slow.goto(origin+'/upsc-triple-signature/',{waitUntil:'networkidle'})
+ assert.ok(await slow.evaluate(()=>window.sawTitle&&!window.lostTitle),'The heading disappeared while loading')
+ await slow.locator('.batch-area summary').click()
+ await slow.locator('.batch-pick input').waitFor({state:'attached'})
+ await slow.close()
  const pick=async files=>at('.job-files input[type=file]').first().setInputFiles(files)
  const submit=async()=>{
   await at('.job-options button[type=submit]').click()
@@ -39,6 +60,25 @@ async function check(){
  }
  const zip=async()=>unzipSync(await download('.exports > button.full'))
  const file=(name,buffer,mimeType)=>({name,buffer,mimeType})
+ // A sparse scan should fail first. Padding is available only by explicit choice.
+ await go('exams/ibps')
+ await at('.ex-make .ex-switch button').last().click()
+ const line=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="280" height="120"><rect width="280" height="120" fill="white"/><path d="M15 83 Q155 3 106 60 T245 50" stroke="black" stroke-width="4" fill="none"/></svg>')
+ await at('.ex-make input[type=file]').setInputFiles(file('PRIVATE_SAMPLE.png',await sharp(line).png().toBuffer(),'image/png'))
+ await at('.ex-make [data-result=fail]').waitFor()
+ assert.equal(await at('.ex-save').count(),0)
+ await at('.ex-make .pack-unit select').selectOption('1024')
+ await at('.ex-make input[type=checkbox]').last().check()
+ await at('.ex-make [data-result=pass]').waitFor()
+ const signed=await download('.ex-save')
+ const meta=await sharp(signed).metadata()
+ assert.deepEqual([meta.width,meta.height,meta.format],[140,60,'jpeg'])
+ assert.ok(signed.length>=10240&&signed.length<=20480)
+ await at('.ex-make .pack-unit select').selectOption('1000')
+ await at('.ex-make [data-result=pass]').waitFor()
+ const decimal=await download('.ex-save')
+ assert.ok(decimal.length>=10000&&decimal.length<=20000&&decimal.length!==signed.length)
+ console.log('Rendered headings and both IBPS unit choices passed')
  const doc=await PDFDocument.create()
  for(let i=1;i<=2;i++)doc.addPage([400,600]).drawText('PRIVATE_SAMPLE '+i,{x:12,y:330})
  const pdf=file('PRIVATE_SAMPLE.pdf',Buffer.from(await doc.save()),'application/pdf')

@@ -96,6 +96,13 @@ for(const [index,url] of pages.entries()){
    assert.ok(all.has(path))
  }
  const product=products.find(([id])=>en==='/'+id+'/')
+ if(product||en==='/scan-to-pdf/'){
+  const modules=product?['FlowDesk','ProductPage']:['FlowDesk']
+  for(const name of modules){
+   assert.ok(html.includes('rel="modulepreload" crossorigin href="/assets/'+name+'-'),url.href+' initial script '+name)
+   assert.ok(html.includes('rel="stylesheet" crossorigin href="/assets/'+name+'-'),url.href+' initial style '+name)
+  }
+ }
  if(product&&product[0]!=='upsc-triple-signature'){
   assert.ok(body.includes('class="job-files')||body.includes('class="panel job-files'),url.href+' file picker')
   assert.match(body,/<input [^>]*type="file"/,url.href)

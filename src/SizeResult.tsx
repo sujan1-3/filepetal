@@ -1,10 +1,10 @@
 import {ArrowRight,CheckCircle2,XCircle} from 'lucide-react'
 import {size,type Local} from './catalog'
 
-// Size limits are inclusive. Some exam presets use a more conservative lower bound.
-export type SizeLimit={max:number,min?:number,minUnit?:1000|1024,unit?:1000|1024}
-export function sizeVerdict(bytes:number,{max,min=0,unit=1000,minUnit=unit}:SizeLimit,t:Local){
- const high=max*unit,low=min*minUnit
+// Both size limits are inclusive and use the selected byte count per KB.
+export type SizeLimit={max:number,min?:number,unit?:1000|1024}
+export function sizeVerdict(bytes:number,{max,min=0,unit=1000}:SizeLimit,t:Local){
+ const high=max*unit,low=min*unit
  const passed=bytes>=low&&bytes<=high
  const text=bytes>high?t('Over '+max+' KB',max+' KB से ज़्यादा'):
   bytes<low?t('Below the '+min+' KB minimum',min+' KB की न्यूनतम सीमा से कम'):

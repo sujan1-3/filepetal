@@ -16,11 +16,21 @@ try {
  const {pageData}=await server.ssrLoadModule('/src/seo.ts')
  const {directory}=await server.ssrLoadModule('/src/exams.ts')
  const {guideSlugs}=await server.ssrLoadModule('/src/lessons.ts')
- const {permanentSlugs,presetPages}=await server.ssrLoadModule('/src/pages.ts')
+ const {isProduct}=await server.ssrLoadModule('/src/products.ts')
+ const {permanentSlugs,presetPages,information}=await server.ssrLoadModule('/src/pages.ts')
  const {hubIds}=await server.ssrLoadModule('/src/collections.ts')
  const {countries,artName,spec,bounds}=await server.ssrLoadModule('/src/countries.ts')
  const template=await fs.readFile('dist/index.html','utf8')
  const assets=await fs.readdir('dist/assets')
+ // The first paint should match the interactive layout even on a cold connection.
+ // Only fetch chunks needed for this route. Processing engines stay on demand.
+ const initialResources=slug=>{
+  const names=isProduct(slug)?['ProductPage','FlowDesk']:slug==='scan-to-pdf'?['FlowDesk']:
+   information.some(([key])=>key===slug)?['Information']:[]
+  if(!names.length)return []
+  return assets.filter(file=>names.some(name=>file.startsWith(name+'-'))&&/\.(js|css)$/.test(file))
+   .map(file=>'<link rel="'+(file.endsWith('.css')?'stylesheet':'modulepreload')+'" crossorigin href="/assets/'+file+'"/>')
+ }
  const releaseDay=new Date(Date.now()+19800000).toISOString().slice(0,10)
  const urls=[]
  await writeIcons()
@@ -57,7 +67,7 @@ try {
    const body=await new Response(prelude).text()
    if(/<script>|<div hidden id="S:|<!--\$\?-->/.test(body))throw Error('Unresolved static content on '+path)
    const fonts=assets.filter(x=>x.endsWith('.woff2')&&(x.startsWith('dm-sans-latin-wght-normal-')||lang==='hi'&&x.startsWith('noto-sans-devanagari-devanagari-wght-normal-'))).map(x=>'<link rel="preload" href="/assets/'+x+'" as="font" type="font/woff2" crossorigin/>')
-   const tags=[...fonts,'<title>'+title+'</title>','<meta name="description" content="'+desc+'"/>','<meta property="og:title" content="'+title+'"/>','<meta property="og:description" content="'+desc+'"/>','<link rel="canonical" href="'+origin+path+'"/>',...['en','hi','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+pathFor(l,slug)+'"/>')].join('\n  ')
+   const tags=[...fonts,...initialResources(slug),'<title>'+title+'</title>','<meta name="description" content="'+desc+'"/>','<meta property="og:title" content="'+title+'"/>','<meta property="og:description" content="'+desc+'"/>','<link rel="canonical" href="'+origin+path+'"/>',...['en','hi','x-default'].map(l=>'<link rel="alternate" hreflang="'+l+'" href="'+origin+pathFor(l,slug)+'"/>')].join('\n  ')
    const extra=['<meta property="og:image" content="'+origin+jpg+'"/>','<meta property="og:image:secure_url" content="'+origin+jpg+'"/>','<meta property="og:image:type" content="image/png"/>','<meta name="twitter:image" content="'+origin+jpg+'"/>','<meta name="twitter:image:alt" content="'+title+'"/>','<meta property="og:image:width" content="1200"/>','<meta property="og:image:height" content="630"/>','<meta property="og:image:alt" content="'+title+'"/>','<meta property="og:url" content="'+origin+path+'"/>','<meta property="og:type" content="website"/>','<meta property="og:site_name" content="FilePetal"/>','<meta name="twitter:card" content="summary_large_image"/>','<meta name="robots" content="max-image-preview:large"/>','<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>'].join('\n  ')
    const html=template.replace('lang="en"','lang="'+lang+'" data-release-day="'+releaseDay+'"').replace('<title>FilePetal</title>',tags+'\n  '+extra).replace('<div id="root"></div>',()=>'<div id="root">'+body+'</div>')
    await fs.mkdir('dist'+path,{recursive:true})
