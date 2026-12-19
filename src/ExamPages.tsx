@@ -8,6 +8,8 @@ import {Drop,Alert} from './ui'
 import './exams.css'
 
 import {jpgWithDensity} from './jpgSize'
+import {kitIds,kitSlots,specFor,tripleSheet} from './examFiles'
+import {ExamKit,ResultLine} from './ExamKit'
 async function pack(canvas:HTMLCanvasElement,p:Recipe,t:Local){
  let b=(await targetJPEG(canvas,p.max,false,t)).blob
  if(b.size<p.min*1024){
@@ -35,7 +37,9 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
    if(files.length!==1||!files[0]?.size||files[0].size>30000000){warn(t('Choose one image up to 30 MB.','30 MB तक एक इमेज चुनें।'));return}
    choose(files[0])
  }
+ const triple=exam.id==='upsc'&&sign
  const editable=!!p.width&&!original
+ const [actual,setActual]=useState('')
  useEffect(()=>{
   if(!source)return
   let ignore=false
@@ -45,12 +49,19 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
    try{
     if(ignore)return
     setInput(bmp.width+' × '+bmp.height+' px · '+Math.ceil(f.size/1000)+' KB')
-    const c=frame(bmp,{...defaults('photo'),width:editable?p.width!:bmp.width,height:editable?p.height!:bmp.height,mode:sign?'pad':'fill',x,y,zoom:z},'photo',t)
+    const c=triple?tripleSheet(bmp,450,t):frame(bmp,{...defaults('photo'),width:editable?p.width!:bmp.width,height:editable?p.height!:bmp.height,mode:sign?'pad':'fill',x,y,zoom:z},'photo',t)
     const out=canvas.current
     if(!out||ignore)return
     out.width=c.width;out.height=c.height;out.getContext('2d')!.drawImage(c,0,0)
     const file=await pack(c,p,t)
-    if(!ignore)set(file)
+    if(!ignore){
+     const decoded=await createImageBitmap(file)
+     if(!ignore){
+      setActual(decoded.width+' × '+decoded.height+' px · JPG'+(p.dpi?' · '+p.dpi+' DPI':''))
+      set(file)
+     }
+     decoded.close()
+    }
    }finally{bmp.close()}
   }
   const timer=setTimeout(()=>render(source).catch(e=>{if(!ignore){if(e instanceof SizeTargetError)setMiss(e.bytes);warn(message(e,t))}}).finally(()=>{if(!ignore)setBusy(false)}),80)
@@ -63,13 +74,14 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
  return <section className="ex-make panel">
   <h2>{t('Prepare your JPG','अपनी JPG तैयार करें')}</h2>
   <div className="ex-switch">{[false,true].map(s=>(s?exam.sign:exam.photo).recipe&&<button key={String(s)} aria-pressed={s===sign} onClick={()=>{if(s!==sign){clear();change(s)}}}>{s?<PenLine size={16}/>:<Image size={16}/>}{s?t('Signature','हस्ताक्षर'):t('Photo','फ़ोटो')}</button>)}</div>
-  <p className="ex-settings">{editable?p.width+' × '+p.height+' px':t('Keep original pixels','मूल पिक्सेल रखें')}{p.dpi?' · '+p.dpi+' DPI':''} · {p.min?p.min+'–':'≤'}{p.max} KB</p>
+  <p className="ex-settings">{triple?'450 × 450 px':editable?p.width+' × '+p.height+' px':t('Keep original pixels','मूल पिक्सेल रखें')}{p.dpi?' · '+p.dpi+' DPI':''} · {p.min?p.min+'–':'≤'}{p.max} KB</p>
   {exam.id==='ibps'&&<label className="ex-option"><input type="checkbox" checked={original} onChange={e=>{set(undefined);setOriginal(e.target.checked);setZoom(100)}}/>{t('Keep original dimensions instead of preferred size','सुझाए गए आकार की जगह मूल पिक्सेल रखें')}</label>}
   {!source?<Drop t={t} accepts="image/jpeg,image/png,image/webp" onFiles={place} multiple={false} compact><span className="formats">{title} · JPG, PNG, WebP</span></Drop>:<>
    <div className="ex-meter"><canvas ref={canvas} aria-label={t('JPG framing preview','JPG का पूर्वावलोकन')}/></div>
    <div className="ex-readout"><small>{t('Original','मूल')} · {input}</small><button className="text-btn" onClick={clear}>{t('Clear','हटाएँ')}</button></div>
    {editable&&!sign&&<div className="ex-controls">{slider(t('Zoom','ज़ूम'),z,setZoom,true)}{slider(t('Horizontal','दाएँ-बाएँ'),x,setX)}{slider(t('Vertical','ऊपर-नीचे'),y,setY)}</div>}
    <div aria-live="polite">{working?t('Preparing JPG…','JPG बन रही है…'):result&&<>
+    <ResultLine pass={!!ok} title={exam.name+' · '+title+' · '+(ok?t('File checks passed','फ़ाइल जाँच सफल'):t('Size check failed','साइज़ जाँच असफल'))}><p>{actual}</p></ResultLine>
     <SizeResult t={t} before={source.size} after={result.size} limit={limit}/>
     {!ok&&<p className="ex-help">{t('Try a sharper original or a larger scan. FilePetal does not pad a file to meet the minimum.','ज़्यादा साफ़ या बड़ा स्कैन चुनें। न्यूनतम सीमा के लिए अतिरिक्त डेटा नहीं जोड़ा जाता।')}</p>}
    </>}</div>
@@ -77,7 +89,7 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
    {ok&&!working&&<button className="button primary full ex-save" onClick={()=>saveAs(result!,p.filename||exam.id+(sign?'-signature':'-photo')+'.jpg')}><Download size={17}/>{t('Download JPG','JPG डाउनलोड करें')}</button>}
   </>}
   <Alert text={error}/>
-  <p className="ex-help">{t('The preset checks file size only. Review framing and legibility against the notice. A portal may count KB differently.','सेटिंग फ़ाइल साइज़ जाँचती है। फ़्रेम और स्पष्टता को सूचना से मिलाएँ। पोर्टल KB अलग तरह से गिन सकता है।')}</p>
+  <p className="ex-help">{t('Checks cover JPG format and size. A separate preview shows the saved dimensions. Review clarity and framing before you apply.','जाँच में JPG फ़ॉर्मैट और साइज़ शामिल हैं। सेव किए गए पिक्सेल देखें। आवेदन से पहले स्पष्टता और फ़्रेम जाँचें।')}</p>
   <span className="fine"><ShieldCheck size={16}/>{t('Processed on your device','फ़ाइल आपके डिवाइस पर ही रहती है')}</span>
  </section>
 }
@@ -89,7 +101,8 @@ function Checklist({e,t,lang}:{e:Exam,t:Local,lang:Language}){
   {items.map((s,i)=><label key={i} className="ex-option"><input type="checkbox" checked={done.includes(i)} onChange={()=>set(done.includes(i)?done.filter(k=>k!==i):[...done,i])}/>{s}</label>)}
   <output>{done.length} / 3 · {t('Checked on this page','इस पेज पर जाँचे गए')}</output>
   {e.id==='toeic'&&<a className="button soft" href={pathFor(lang,'resize-image')+'#px=354x472'}>{t('Crop for 30 × 40 mm at 300 PPI','300 PPI पर 30 × 40 मिमी का क्रॉप')}</a>}
-  {['sat','topik','gaokao','enem','lsat'].includes(e.id)&&<a className="button soft" href={pathFor(lang,'upload-check')}>{t('Inspect an image locally','डिवाइस पर इमेज जाँचें')}</a>}
+  <a className="button soft" href={pathFor(lang,'upload-check')}>{t('Check a file against your own limits','अपनी सीमा के अनुसार फ़ाइल जाँचें')}</a>
+  <p className="note">{t('No automatic pass is available for live capture or in-person checks.','लाइव फ़ोटो या व्यक्तिगत जाँच का स्वचालित परिणाम नहीं है।')}</p>
   <a className="button primary" href={e.sources[0][1]} target="_blank" rel="noopener noreferrer">{t('Official instructions','आधिकारिक निर्देश')} <ExternalLink size={16}/></a>
  </section>
 }
@@ -131,17 +144,25 @@ export function Exams({exam,t,lang}:{exam?:Exam,t:Local,lang:Language}){
   <div className="tool-guide ex-detail-title"><div><span className="ex-eyebrow"><GraduationCap size={18}/>{e.region} · {e.edition}</span>
     <h1>{examHead(e,t)}</h1><div className="ex-checked"><CheckCircle2 size={16}/>{t('Official sources checked','आधिकारिक स्रोत जाँचे')} <time dateTime={e.checked}>{asDate(e.checked,t)}</time>{badge(e)}</div>
   </div></div>
+  {kitIds.includes(e.id)&&<nav className="pack-start">
+   {e.id==='upsc'&&<a className="button primary" href={pathFor(lang,'upsc-triple-signature')}>{t('Make triple signature','तीन हस्ताक्षर बनाएँ')}</a>}
+   <a className={'button '+(e.id==='upsc'?'soft':'primary')} href="#studio-pack">{t('Studio ZIP kit','स्टूडियो ZIP किट')}</a>
+  </nav>}
   <div className="ex-layout"><div>
     {e.dateNote&&<p className="ex-date"><CalendarDays size={19}/>{e.dateNote}</p>}
     <table className="ex-table"><caption>{t('Requirements for this edition','इस संस्करण के नियम')}</caption>
      <thead><tr><th scope="col">{t('Item','वस्तु')}</th><th scope="col">{t('Format and size','फ़ॉर्मैट और साइज़')}</th></tr></thead>
-     <tbody>{[e.photo,e.sign].map((a,i)=><tr key={i}><th scope="row">{i?<PenLine size={18}/>:<Image size={18}/>}{i?t('Signature','हस्ताक्षर'):t('Photo','फ़ोटो')}</th><td><strong>{a.spec}</strong><p>{a.note}</p></td></tr>)}</tbody>
+     <tbody>{[e.photo,e.sign].map((a,i)=><tr key={i}><th scope="row">{i?<PenLine size={18}/>:<Image size={18}/>}{i?t('Signature','हस्ताक्षर'):t('Photo','फ़ोटो')}</th><td><strong>{a.spec}</strong><p>{a.note}</p></td></tr>)}
+     {kitIds.includes(e.id)&&kitSlots(e,t).slice(2).map(s=><tr key={s.key}><th scope="row">{s.title}</th><td><strong>{specFor(s)}</strong>
+     {s.dpi&&<p>{t('Preferred dimensions. Use your own clear scan.','सुझाया माप। अपना साफ़ स्कैन लगाएँ।')}</p>}</td></tr>)}
+     </tbody>
     </table>
     <section className="ex-cite"><h2>{official}</h2><p>{t('FilePetal is independent. These rules apply to the listed edition and location. Check the latest notice before submitting.','FilePetal एक स्वतंत्र सेवा है। ये नियम बताए गए संस्करण और स्थान के हैं। जमा करने से पहले ताज़ा सूचना जाँचें।')}</p>
     <div>{e.sources.map(([label,url])=><a href={url} key={url} target="_blank" rel="noopener noreferrer">{label}<ExternalLink size={14}/></a>)}</div></section>
    </div>
    {tool(e)?<Maker exam={e} t={t}/>:<Checklist e={e} t={t} lang={lang}/>}
   </div>
+  {kitIds.includes(e.id)&&<ExamKit key={e.id} exam={e} t={t} lang={lang}/>}
   <nav className="guide-links">
    {e.sign.recipe&&<a href={pathFor(lang,'signature-resizer')}><PenLine size={15}/>{t('Custom signature size','हस्ताक्षर का साइज़ खुद चुनें')}</a>}
    {related.map(a=><a key={a.id} href={link(a.id)}>{a.name}<ArrowRight size={15}/></a>)}<a href={pathFor(lang,'exams')}>{t('All exams','सभी परीक्षाएँ')}</a>

@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent} from 'react'
 import {infoPages,mainExams,mainTools,presets,publicSize} from './pages'
 import './reading.css'
+import {isProduct} from './products'
 import {Related} from './Related'
 import {Proof} from './Proof'
 import {directoryGroups,directories} from './directoryGroups'
@@ -29,6 +30,7 @@ import {Forms} from './Forms'
 import {isOffice,officeInputs,officeFile,officeAccept,groups,hubs,matching,formId,shortcut} from './collections'
 
 type Tab='privacy'|'all'|'star'
+const ProductPage=lazy(()=>import('./ProductPage'))
 const Information=lazy(()=>import('./Information'))
 const ToolReading=lazy(()=>import('./ToolReading'))
 const ExamReading=lazy(()=>import('./ExamReading'))
@@ -228,7 +230,7 @@ export function App({initialPath}:{initialPath:string}){
  <div className="tool-guide"><img className="guide-picture" width="1200" height="630" src={artName(hub.id,lang)} alt=""/><div><h1>{hub.title}</h1><p>{hub.description}</p><p className="note">{hub.tip}</p></div></div>
  {hub.id===directories.exams&&<nav className="guide-links">{examsLink}{studioBtn}</nav>}
  {hub.id===directories.popular?grouped():cards(hub.tools.map(id=>byId.get(id)!))}
- <nav className="other-collections">{collectionNav}</nav></section>:tool&&formId(tool.id)?<Forms key={tool.id} t={t} tool={tool}/>:tool&&isOffice(tool.id)?<Office key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool&&extra(tool.id)?<Lab key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?.id==='passport-photo'?<Passport place={place} lang={lang} t={t} initial={files} onReset={()=>choose([])} route={href=>{if(href!==path)history.pushState(null,'',href);setPath(href);close()}}/>:tool&&['edit-pdf','sign-pdf','add-image-to-pdf','watermark-pdf','page-numbers'].includes(tool.id)?<PdfPro key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?<Workspace preset={preset} key={tool.id+preset} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:<Studio t={t} initial={files} onReset={()=>choose([])}/>}
+ <nav className="other-collections">{collectionNav}</nav></section>:tool&&isProduct(tool.id)?<Suspense fallback={<p role="status">{t('Opening tool…','टूल खुल रहा है…')}</p>}><ProductPage key={tool.id} tool={tool} id={tool.id} t={t} lang={lang} initial={files} onReset={()=>choose([])}/></Suspense>:tool&&formId(tool.id)?<Forms key={tool.id} t={t} tool={tool}/>:tool&&isOffice(tool.id)?<Office key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool&&extra(tool.id)?<Lab key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?.id==='passport-photo'?<Passport place={place} lang={lang} t={t} initial={files} onReset={()=>choose([])} route={href=>{if(href!==path)history.pushState(null,'',href);setPath(href);close()}}/>:tool&&['edit-pdf','sign-pdf','add-image-to-pdf','watermark-pdf','page-numbers'].includes(tool.id)?<PdfPro key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?<Workspace preset={preset} key={tool.id+preset} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:<Studio t={t} initial={files} onReset={()=>choose([])}/>}
  {!place&&(sizePage||mainTools.includes(slug))&&<Suspense fallback={null}><ToolReading slug={slug} lang={lang} t={t}/></Suspense>}
  {exam&&mainExams.includes(exam.id)&&<Suspense fallback={null}><ExamReading exam={exam} lang={lang} t={t}/></Suspense>}
  {(tool||studio)&&<Related slug={slug} id={tool?.id||'studio'} lang={lang} t={t}/>}

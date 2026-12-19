@@ -2,7 +2,7 @@ import type {ID,Local} from './catalog'
 
 // These are task categories. A PDF scanner, for example, can take an image as input.
 export const categories={
- exams:['passport-photo','signature-resizer','photo','signature','upload-check','forms/w-9','forms/ds-11','forms/1099-misc'],
+ exams:['upsc-triple-signature','passport-photo','signature-resizer','photo','signature','upload-check','forms/w-9','forms/ds-11','forms/1099-misc'],
  pdf:['compress-pdf','edit-pdf','merge-pdf','sign-pdf','split-pdf','organize-pdf','redact-pdf','compare-pdf','split-by-size','add-image-to-pdf','combine-pdfs','delete-pdf-pages','watermark-pdf','page-numbers','booklet-pdf'],
  convert:['images-to-pdf','pdf-to-word','word-to-pdf','pdf-to-pptx','pptx-to-pdf','pdf-to-excel','excel-to-pdf','pdf-to-images','pdf-to-jpg','pdf-to-png','jpg-to-pdf','png-to-pdf','convert-image','heic-to-jpg'],
  image:['compress-image','resize-image','resize-image-in-cm','increase-image-size-in-kb','crop-image','remove-metadata','contact-sheet'],

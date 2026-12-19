@@ -2,6 +2,7 @@
 // Keep build dates separate from the content dates advertised to crawlers.
 const firstPublished='2026-12-19'
 const releases=[
+ {date:'2026-12-19',slugs:['','all-tools','exams-and-forms','upsc-triple-signature','exams','exams/jee','exams/upsc','exams/neet','exams/ibps','studio']},
  {date:'2026-12-19',slugs:[
    '', 'all-tools','exams-and-forms','pdf-tools','convert','image-tools','scan-tools','studio',
    'compress-pdf-to-200kb','compress-pdf-to-500kb','resize-image-to-20kb','resize-image-to-50kb','image-to-pdf-200kb',

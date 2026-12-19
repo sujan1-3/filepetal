@@ -1,7 +1,8 @@
+import {type ProductId} from './products'
 import { catalog,pathFor,type Local,type ID } from './catalog'
 import {SizeHelp} from './SizeHelp'
 
-type Tips=Record<ID,[string,string,string,string,ID]>
+type Tips=Record<Exclude<ID,ProductId>,[string,string,string,string,ID]>
 const tips:Tips={
  'signature-resizer':[
   'How do I resize a signature to 140 × 60 pixels under 20 KB?', 'हस्ताक्षर को 140 × 60 पिक्सेल और 20 KB तक कैसे रखें?',
@@ -100,7 +101,7 @@ const tips:Tips={
   '350 × 450 चुनें और 50 KB की सीमा रखें। फ़ोटो को ऐसे सेट करें कि पूरा चेहरा दिखे। साइज़ के लिए गुणवत्ता बदलती है और पिक्सेल तय रहते हैं। अपने फ़ॉर्म की शर्तें ज़रूर जाँचें।','signature']
 }
 export function Guide({id,t}:{id:ID,t:Local}){
- const [en,hi,answer,answerHi,other]=tips[id]
+ const [en,hi,answer,answerHi,other]=tips[id as keyof Tips]
  const next=catalog(t).find(tool=>tool.id===other)!
  return <><section className="tool-guide">
   <img className="guide-picture" width="1200" height="630" loading="lazy" src={'/diagrams/'+t('en','hi')+'/'+id.replaceAll('/','-')+'.svg'} alt={catalog(t).find(x=>x.id===id)!.description}/>

@@ -10,6 +10,7 @@ const next:Record<Category,string[]>={
  scans:['scan-to-pdf','ocr-pdf','pdf-to-text','scan-cleanup','split-spreads','duplex-pdf']
 }
 const related:Record<string,string[]>={
+ 'upsc-triple-signature':['exams/upsc','signature-resizer','upload-check','studio','resize-image-in-cm'],
  'compress-pdf':['compress-pdf-to-200kb','compress-pdf-to-500kb','split-pdf','split-by-size','upload-check'],
  'compress-image':['resize-image-to-20kb','resize-image-to-50kb','photo','signature-resizer','resize-image-in-cm'],
  'signature-resizer':['resize-image-to-20kb','upload-check','signature','increase-image-size-in-kb','exams'],
@@ -47,7 +48,7 @@ export function Related({slug,id,lang,t}:{slug:string,id:ID|'studio',lang:Langua
  const names=new Map<string,string>([
   ...catalog(t).map(tool=>[tool.id,tool.title] as const),
   ...presets(t).map(p=>[p.slug,p.title] as const),
-  ['exams',t('Exam presets','परीक्षा सेटिंग')],['studio',t('Studio: exam pack','स्टूडियो: परीक्षा पैक')],
+  ['exams/upsc',t('UPSC requirements','UPSC के नियम')],['exams',t('Exam presets','परीक्षा सेटिंग')],['studio',t('Studio: exam pack','स्टूडियो: परीक्षा पैक')],
   ['increase-image-size-in-kb',t('Increase KB','फ़ोटो का KB बढ़ाएँ')],
   ['resize-image-in-cm',t('Resize in cm','सेमी में आकार बदलें')]
  ])

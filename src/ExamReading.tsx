@@ -23,13 +23,13 @@ const en:Record<string,LessonCopy>={
   "Should I duplicate a single signature digitally?",
   "Write each of the three signatures yourself on the sheet and scan them together. Copying one image into three positions would miss the physical preparation described in the guide.",
   "Which side needs to measure 350–500 pixels?",
-  "The cited guide does not identify the axis clearly. The preset keeps the source dimensions. Read any on-screen width and height fields separately and use the latest written clarification if necessary."
+  "The cited guide does not identify the axis clearly. The triple signature maker keeps both sides within the range. Read any on-screen width and height fields separately and use the latest written clarification if necessary."
  ],
  "jee":[
   "How to get ready for JEE Main Session 2",
   "Check the session and the dates against the NTA bulletin. Keep the uploaded portrait, signature and live camera step on your checklist as separate tasks. Make a folder for this application cycle.",
   "Start with the recent colour portrait on white. Check the face coverage and both ears before reducing the file. Keep enough light on the face for the separate camera capture.",
-  "Save the signature as its own JPG. Look at both thumbnails on the application page and read the field labels before you confirm. Check the final files again if you used a phone to transfer them.",
+  "Save the signature as its own JPG. Prepare the Class 10 certificate or marksheet as a legible 50–300 KB PDF. Look at both thumbnails on the application page and read the field labels before you confirm. Check the final files again if you used a phone to transfer them.",
   "A 155 KB photo and a 72 KB signature fall inside the listed ranges. Swapping the files would put the portrait over the signature ceiling. Label the copies distinctly and open both previews before submitting.",
   "Can the saved portrait complete the live step?",
   "The bulletin lists a separate camera step. Use the official application’s capture control. If access fails, check browser permission on that site and whether another app is using the camera.",
@@ -146,7 +146,7 @@ const hi:Record<string,LessonCopy>={
   "क्या एक हस्ताक्षर की तीन डिजिटल कॉपी बना लूँ?",
   "तीनों हस्ताक्षर खुद कागज़ पर लिखकर एक साथ स्कैन करें। एक तस्वीर को तीन जगह लगाने से गाइड में बताई कागज़ वाली प्रक्रिया पूरी नहीं होती।",
   "350 से 500 पिक्सेल किस तरफ़ होने चाहिए?",
-  "दिए गए निर्देश में दिशा स्पष्ट नहीं है। सेटिंग मूल माप रखती है। स्क्रीन पर चौड़ाई और ऊँचाई की शर्तें अलग पढ़ें और उपलब्ध नया स्पष्टीकरण देखें।"
+  "दिए गए निर्देश में दिशा स्पष्ट नहीं है। तीन हस्ताक्षरों का टूल दोनों किनारे सीमा में रखता है। स्क्रीन पर चौड़ाई और ऊँचाई की शर्तें अलग पढ़ें और उपलब्ध नया स्पष्टीकरण देखें।"
  ],
  "jee":[
   "JEE Main के दूसरे सत्र की तैयारी कैसे करें",

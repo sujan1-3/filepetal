@@ -1,9 +1,10 @@
+import {products} from './src/products.ts'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const sitemap=await readFile('dist/sitemap.xml','utf8')
 const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]))
 const all=new Set(pages.map(u=>u.pathname)),titles=new Set()
-const expected=262
+const expected=262+products.length*2
 assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'))
 const localized=[...sitemap.matchAll(/<url>(.*?)<\/url>/gs)].map(m=>m[1])
 assert.equal(localized.length,expected)
@@ -59,7 +60,7 @@ for(const [index,url] of pages.entries()){
        tools.add(link)
      }
    }
-   assert.equal(tools.size,50)
+   assert.equal(tools.size,50+products.length)
    assert.equal([...tools].filter(path=>path.startsWith(prefix+'forms/')).length,3)
    assert.ok(tools.has(prefix+'resize-image-in-cm/'))
    assert.ok(body.includes('class="quick-pills"')&&body.includes('class="shell trust-strip"'))
@@ -68,6 +69,9 @@ for(const [index,url] of pages.entries()){
      assert.ok(html.includes('href="'+(hindi?'/hi':'')+'/'+id+'/"'),id)
    }
    assert.doesNotMatch(body,/href="[^"]*#kb=/)
+ }
+ if(['/exams/jee/','/exams/upsc/','/exams/ibps/','/exams/neet/'].includes(en)){
+   assert.ok(body.includes('id="studio-pack"')&&body.includes('href="#studio-pack"'),en)
  }
  if(body.includes('class="tool-guide reading"')){
    expanded++
@@ -136,7 +140,7 @@ assert.equal(expanded,52)
 const reachable=new Set(['/'])
 for(const path of reachable)for(const target of graph.get(path))reachable.add(target)
 assert.deepEqual([...all].filter(path=>!reachable.has(path)),[])
-assert.equal(utilities,142)
+assert.equal(utilities,142+products.length*2)
 console.log('Both directories and '+utilities+' related-tool rows verified.')
 console.log(reachable.size+' pages reachable via plain links, '+descriptions.size+' distinct descriptions.')
 assert.equal(titles.size,expected)

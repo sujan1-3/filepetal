@@ -1,3 +1,4 @@
+import {products} from './products'
 export type Language = 'en' | 'hi'
 export type Local = (en:string,hi:string)=>string
 export const translate = (lang:Language):Local => (a,b)=>lang==='hi'?b:a
@@ -24,6 +25,7 @@ export const heicAccept='.heic,.heif,image/heic,image/heif'
 export const flexible=(id:string)=>['ocr-pdf','redact-pdf','upload-check'].includes(id)
 export const limit=(id:string)=>['compare-pdf','duplex-pdf'].includes(id)?2:['contact-sheet','remove-metadata','heic-to-jpg','upload-check'].includes(id)?30:1
 const entries = [
+ ...products,
  ['passport-photo','image','Passport & visa photo','पासपोर्ट और वीज़ा फ़ोटो','Choose a country, check a photo or make a print sheet.','देश चुनें, फ़ोटो जाँचें या प्रिंट शीट बनाएँ।','violet','passport'],
  ['edit-pdf','pdf','Edit PDF','PDF एडिट करें','Change text, add images, draw and highlight.','टेक्स्ट बदलें, चित्र जोड़ें, लिखें और हाइलाइट करें।','red','editor'],
  ['compress-pdf','pdf','Compress PDF','PDF छोटा करें','Reduce a PDF to 200 KB, 500 KB, 1 MB or a custom limit.','PDF को 200 KB, 500 KB, 1 MB या अपनी तय सीमा तक छोटा करें।','red','compress'],

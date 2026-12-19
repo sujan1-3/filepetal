@@ -1,6 +1,6 @@
 import {useState,useEffect} from 'react'
 import {Copy,Sparkles,Save,Trash2,Plus,CheckCircle2,FlaskConical,LoaderCircle,ShieldCheck,FileCheck2,ClipboardList,Info} from 'lucide-react'
-import {type Local,type Output,validType,kindCheck,size,accept,stem} from './catalog'
+import {type Local,pathFor,type Output,validType,kindCheck,size,accept,stem} from './catalog'
 import {Field,Select} from './Workspace'
 import {Drop,Exports,FileSymbol,Alert} from './ui'
 import {SizeResult} from './SizeResult'
@@ -100,7 +100,8 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
  const example=t('Photo: JPG 350 x 450, 20-50 KB\nSignature: JPG 50 KB\nCertificate: PDF 200 KB','फ़ोटो: JPG 350 x 450, 20-50 KB\nहस्ताक्षर: JPG 50 KB\nप्रमाणपत्र: PDF 200 KB')
  return <>
  <div className="page-head"><span className="studio-icon"><Sparkles size={27}/></span><div><h1>{t('Studio','स्टूडियो')} <span className="beta">{t('Free preview','मुफ़्त पूर्वावलोकन')}</span></h1><p>{t('Prepare a complete file pack and check every size limit at once.','सारा फ़ाइल पैक तैयार करें और हर फ़ाइल की सीमा एक साथ जाँचें।')}</p></div></div>
- <fieldset className="studio-work" disabled={!!busy}>
+ <nav className="pack-start" aria-label={t('Exam kits','परीक्षा किट')}>{['upsc','jee','neet','ibps'].map(key=><a key={key} className="button soft" href={pathFor(t('en','hi')==='hi'?'hi':'en','exams/'+key)+'#studio-pack'}>{key.toUpperCase()} · ZIP</a>)}</nav>
+ <fieldset className="studio-work"  disabled={!!busy}>
  <div className="panel studio-list">
  <div className="title-row"><h2>{t('File checklist','फ़ाइल सूची')} <em>{rows.length}</em></h2><button className="text-btn" onClick={clear}>{t('Reset pack','पैक रीसेट करें')}</button></div>
  <details className="rules"><summary><ClipboardList size={18}/>{t('Paste size requirements','साइज़ की शर्तें पेस्ट करें')}</summary>
