@@ -1,7 +1,8 @@
 import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent} from 'react'
-import {infoPages,mainExams,mainTools,presets} from './pages'
+import {infoPages,mainExams,mainTools,presets,publicSize} from './pages'
 import './reading.css'
-import {ScanLine,LayoutGrid,Search,ChevronDown,Languages,Star,ShieldCheck,FileText,Image,Check,Globe2,Sparkles,X,Menu,LockKeyhole,Layers,Files,SlidersHorizontal} from 'lucide-react'
+import {Proof} from './Proof'
+import {ScanLine,LayoutGrid,Search,ChevronDown,Languages,Star,ShieldCheck,FileText,Image,Check,Globe2,X,Menu,LockKeyhole,Layers,Files,SlidersHorizontal} from 'lucide-react'
 import {Lab} from './Lab'
 import {catalog,toolCount,accept,isHeic,heicAccept,limit,flexible,extra,translate,validType,pathFor,kindCheck,type Language,type Tool,type ID,type Input,type Local} from './catalog'
 import {Chain,Mark,Drop,Layer,Glyph,Info,Alert} from './ui'
@@ -137,7 +138,7 @@ export function App({initialPath}:{initialPath:string}){
  const collectionNav=<>{collections.map(h=><a className="navlink" key={h.id} href={b(h.id)} onClick={follow(b(h.id))}>{h.title}</a>)}</>
  const howLink=<button className="navlink" onClick={()=>setPopup('how')}>{how}</button>
  const privacyLink=<a className="navlink" href={b('privacy')}>{privacy}</a>
- const studioBtn=<a href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav"><Sparkles size={17} strokeWidth={2.1}/>{t('Studio','स्टूडियो')}</a>
+ const studioBtn=<a href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav">{t('Studio','स्टूडियो')}</a>
  const types=Array.from(new Set(pending.map(f=>validType(f))))
  const fit=tools.filter(a=>a.id!==slug&&!formId(a.id)&&!officeInputs[a.id]&&a.id!=='heic-to-jpg'&&pending.every(f=>matching(a.id,f))&&(types.length===1&&types[0]===a.kind||flexible(a.id)||a.id==='combine-pdfs')&&(extra(a.id)?pending.length<=limit(a.id):pending.length===1||!oneOnly(a.id)))
  return <Chain.Provider value={receive}>
@@ -157,14 +158,17 @@ export function App({initialPath}:{initialPath:string}){
  </div></header>
  {home?<main>
  <section className="hero">
- <div className="artwrap" aria-hidden="true"><img className="art left" src="/folder.svg" alt=""/><img className="art right" src="/paper.svg" alt=""/></div>
+ <div className="shell desk">
  <div className="intro">
  <h1>{t('Free PDF & ','मुफ़्त PDF और ')}<span>{t('image tools','इमेज टूल')}</span></h1>
- <p>{t('Edit, convert and compress files with '+toolCount+' tools and 3 forms.',toolCount+' टूल और 3 फ़ॉर्म से फ़ाइलें एडिट करें, बदलें और छोटी करें।')}</p>
+ <p>{t('Resize a signature, compress a PDF or prepare a form right in your browser. Choose from '+toolCount+' tools and 3 forms.','अपने ब्राउज़र में हस्ताक्षर का आकार बदलें, PDF छोटी करें या फ़ॉर्म भरें। '+toolCount+' टूल और 3 फ़ॉर्म में से चुनें।')}</p>
  <Drop home accepts={accept()+','+heicAccept+','+officeAccept} t={t} onFiles={receive}><span className="formats">PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, HEIC</span></Drop>
  <Alert text={err}/>
  <button className="trust" onClick={()=>setPopup('privacy')}><ShieldCheck size={16} strokeWidth={2.25}/>{assurance}</button>
- </div></section>
+ </div><Proof t={t} open={(file,kb)=>{
+   const page=publicSize('compress-image',kb)
+   navigate(page?b(page):b('compress-image')+'#kb='+kb,[file])
+ }}/></div></section>
  <section className="shell tools" id="tools" aria-label={all}>
  <div className="toolbar"><div className="tabs" role="group" aria-label={t('Filter tools','टूल छाँटें')}>{tabs.map(([id,name,Icon])=><button key={id} className="tab" aria-pressed={tab===id} onClick={()=>{setTab(id);search('')}}><Icon size={17} strokeWidth={2}/>{name}</button>)}</div>
  <label className="search"><Search size={19}/><input type="search" ref={input} maxLength={120} autoComplete="off" spellCheck={false} enterKeyHint="go" placeholder={t('Search tools, formats or sizes','टूल, फ़ॉर्मैट या साइज़ खोजें')} aria-label={searchTitle} aria-controls="results" value={query} onChange={e=>search(e.target.value)} onKeyDown={e=>{
@@ -183,7 +187,7 @@ export function App({initialPath}:{initialPath:string}){
  </article>})}</div>
  </div>
  {!matches.length&&!more.length&&<div className="empty">{tab==='star'?<Star/>:<Search/>}<h2>{tab==='star'&&!fav.length?t('No favorites yet','अभी कोई पसंदीदा टूल नहीं है'):t('No matching tools','कोई टूल नहीं मिला')}</h2><p>{tab==='star'&&!fav.length?t('Select the star on a tool to keep it here.','किसी टूल को यहाँ रखने के लिए उसके तारे पर क्लिक करें।'):t('Try a shorter search or browse all tools.','छोटे शब्द खोजें या सभी टूल देखें।')}</p><button className="button soft" onClick={()=>{setTab('all');search('')}}>{all}</button></div>}
- <div className="promo"><img width="1200" height="630" loading="lazy" className="mini-illustration" src={artName('studio',lang)} alt={t('Pack a photo, signature and PDF together','फ़ोटो, हस्ताक्षर और PDF का पैक')}/><div className="grow"><h2>{t('One application, many file limits?','एक आवेदन में कई अलग फ़ाइल सीमाएँ?')}</h2><p>{t('Set the rules in Studio and download your whole pack in one ZIP.','Studio में शर्तें तय करें और सारा काम एक ZIP में डाउनलोड करें।')}</p></div><a href={b('studio')} onClick={follow(b('studio'))} className="button primary"><Sparkles size={17}/>{t('Try Studio','स्टूडियो आज़माएँ')}</a></div>
+ <div className="promo"><img width="1200" height="630" loading="lazy" className="mini-illustration" src={artName('studio',lang)} alt={t('Pack a photo, signature and PDF together','फ़ोटो, हस्ताक्षर और PDF का पैक')}/><div className="grow"><h2>{t('One application, many file limits?','एक आवेदन में कई अलग फ़ाइल सीमाएँ?')}</h2><p>{t('Set the rules in Studio and download your whole pack in one ZIP.','Studio में शर्तें तय करें और सारा काम एक ZIP में डाउनलोड करें।')}</p></div><a href={b('studio')} onClick={follow(b('studio'))} className="button primary">{t('Try Studio','स्टूडियो आज़माएँ')}</a></div>
  </section>
  </main>:<main className="work-bg"><div className="work shell">
  <nav className="crumb" aria-label={t('Breadcrumb','पेज की स्थिति')}><a href={b('')} onClick={follow(b(''))}><LayoutGrid size={15}/>{all}</a><span>/</span>
@@ -219,7 +223,7 @@ export function App({initialPath}:{initialPath:string}){
  </nav>
  <div className="shell"><a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a><span className="fine"><LockKeyhole size={14}/>{t('Processed on your device','प्रोसेसिंग आपके डिवाइस पर')}</span><div>
  <ShareLink t={t} path={b(home?'':slug+(region?'/'+region.id:''))} name={shareTitle}/>
- {howLink}{privacyLink}<a className="navlink" href={alternate} hrefLang={lang==='hi'?'en':'hi'} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();changeLang(lang==='en'?'hi':'en')}}}><Languages size={16}/>{t('हिन्दी','English')}</a></div></div></footer>
+ {howLink}<a className="navlink" href={alternate} hrefLang={lang==='hi'?'en':'hi'} onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();changeLang(lang==='en'?'hi':'en')}}}><Languages size={16}/>{t('हिन्दी','English')}</a></div></div></footer>
  {popup==='finder'&&<Layer t={t} title={searchTitle} close={close}><Finder t={t} tools={tools} go={href=>navigate(href)}/></Layer>}
  {(popup==='privacy'||popup==='how')&&<Layer t={t} title={popup==='privacy'?privacy:how} close={close}><Info t={t} privacy={popup==='privacy'}/></Layer>}
  {popup==='pick'&&<Layer t={t} title={t('What would you like to do?','आप क्या करना चाहते हैं?')} close={close}>

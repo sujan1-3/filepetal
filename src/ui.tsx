@@ -1,4 +1,4 @@
-import {createContext,useContext,useEffect,useId,useRef,useState,type ReactNode} from 'react'
+import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react'
 import {FileType2,Presentation,Table2,ImagePlus,FileMinus2,ClipboardList,ReceiptText,FileText,Images,Image,ImageDown,Layers3,Blend,Shrink,Expand,Scissors,Crop,PenLine,Repeat,LayoutGrid,ScanFace,ShieldCheck,Upload,Download,FileArchive,X,LoaderCircle,CheckCircle2,TriangleAlert,FileImage,Files,ZoomIn,ZoomOut,ChevronLeft,ChevronRight,Eye,BookUser,FilePenLine,Stamp,ListOrdered,ScanText,EyeOff,CopyCheck,PackageOpen,ScanSearch,BookOpen,Shuffle,BookCopy,TextSelect,ListChecks,MapPinOff,Grid2X2,ScanLine,ImagePlay} from 'lucide-react'
 import {type Local,type Tool,type Output,accept,size} from './catalog'
 import {archive,saveAs,message} from './engine'
@@ -9,13 +9,7 @@ export const Chain=createContext<((a:File[])=>void)|null>(null)
 const symbols={FileType2,Presentation,Table2,ImagePlus,Files,FileMinus2,ClipboardList,BookUser,ReceiptText,ScanText,EyeOff,CopyCheck,PackageOpen,ScanSearch,BookOpen,Shuffle,BookCopy,TextSelect,ListChecks,MapPinOff,Grid2X2,ScanLine,ImagePlay,passport:BookUser,editor:FilePenLine,watermark:Stamp,numbers:ListOrdered,compress:Shrink,picture:Image,merge:Layers3,resize:Expand,split:Scissors,imagepdf:ImageDown,pages:Images,crop:Crop,organize:LayoutGrid,convert:Repeat,sign:PenLine,portrait:ScanFace}
 export function Glyph({tool}:{tool:Tool}){
  const Icon=symbols[tool.glyph]||Blend
- const key=useId().replace(/[^a-z0-9]/gi,'')
- return <span className={'glyph '+tool.color} aria-hidden="true"><svg viewBox="0 0 48 52" fill="none">
- <defs><linearGradient id={'gr'+key} x2=".78" y2="1"><stop stopColor="var(--a)"/><stop offset="1" stopColor="var(--b)"/></linearGradient></defs>
- <path d="M5 10C5 5.6 8.6 2 13 2H28L43 17V42C43 46.4 39.4 50 35 50H13C8.6 50 5 46.4 5 42Z" fill={'url(#gr'+key+')'}/>
- <path d="M28 2V11a6 6 0 0 0 6 6H43L28 2Z" fill="white" opacity=".54"/>
- <path d="M30 15L43 28V17H34Q31 17 30 15" fill="#3e1358" opacity=".08"/>
- </svg><Icon size={22} strokeWidth={2.3}/></span>
+ return <span className="glyph" aria-hidden="true"><Icon size={18} strokeWidth={1.5}/></span>
 }
 export function Drop({t,accepts=accept(),onFiles,multiple=true,home=false,children,compact=false,disabled=false}:{t:Local,accepts?:string,onFiles:(files:File[])=>void,multiple?:boolean,home?:boolean,children?:ReactNode,compact?:boolean,disabled?:boolean}){
  const ref=useRef<HTMLInputElement>(null)
