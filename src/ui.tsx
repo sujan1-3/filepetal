@@ -1,15 +1,16 @@
+import {BatchCollect} from './BatchArea'
 import {categoryFor} from './directoryGroups'
 import {SizeResult,type SizeLimit} from './SizeResult'
 import './results.css'
 import {Fragment,createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react'
-import {FileType2,Presentation,Table2,ImagePlus,FileMinus2,ClipboardList,ReceiptText,FileText,Images,Image,ImageDown,Layers3,Blend,Shrink,Expand,Scissors,Crop,PenLine,Repeat,LayoutGrid,ScanFace,ShieldCheck,Upload,Download,FileArchive,X,LoaderCircle,CheckCircle2,TriangleAlert,FileImage,Files,ZoomIn,ZoomOut,ChevronLeft,ChevronRight,Eye,BookUser,FilePenLine,Stamp,ListOrdered,ScanText,EyeOff,CopyCheck,PackageOpen,ScanSearch,BookOpen,Shuffle,BookCopy,TextSelect,ListChecks,MapPinOff,Grid2X2,ScanLine,ImagePlay} from 'lucide-react'
+import {LockKeyhole,UnlockKeyhole,Wrench,CalendarDays,IdCard,Eraser,Languages,Film,MessagesSquare,Workflow,FileType2,Presentation,Table2,ImagePlus,FileMinus2,ClipboardList,ReceiptText,FileText,Images,Image,ImageDown,Layers3,Blend,Shrink,Expand,Scissors,Crop,PenLine,Repeat,LayoutGrid,ScanFace,ShieldCheck,Upload,Download,FileArchive,X,LoaderCircle,CheckCircle2,TriangleAlert,FileImage,Files,ZoomIn,ZoomOut,ChevronLeft,ChevronRight,Eye,BookUser,FilePenLine,Stamp,ListOrdered,ScanText,EyeOff,CopyCheck,PackageOpen,ScanSearch,BookOpen,Shuffle,BookCopy,TextSelect,ListChecks,MapPinOff,Grid2X2,ScanLine,ImagePlay} from 'lucide-react'
 import {type Local,type Tool,type Output,accept,size} from './catalog'
 import {archive,saveAs,message} from './engine'
 import {officeFile} from './collections'
 
 export function Mark(){return <span className="brand"><img src="/petal.svg" width={36} height={36} alt=""/>FilePetal</span>}
 export const Chain=createContext<((a:File[])=>void)|null>(null)
-const symbols={FileType2,Presentation,Table2,ImagePlus,Files,FileMinus2,ClipboardList,BookUser,ReceiptText,ScanText,EyeOff,CopyCheck,PackageOpen,ScanSearch,BookOpen,Shuffle,BookCopy,TextSelect,ListChecks,MapPinOff,Grid2X2,ScanLine,ImagePlay,passport:BookUser,editor:FilePenLine,watermark:Stamp,numbers:ListOrdered,compress:Shrink,picture:Image,merge:Layers3,resize:Expand,split:Scissors,imagepdf:ImageDown,pages:Images,crop:Crop,organize:LayoutGrid,convert:Repeat,sign:PenLine,portrait:ScanFace}
+const symbols={ZoomIn,LockKeyhole,UnlockKeyhole,Wrench,CalendarDays,IdCard,Eraser,Languages,Film,MessagesSquare,Workflow,FileType2,Presentation,Table2,ImagePlus,Files,FileMinus2,ClipboardList,BookUser,ReceiptText,ScanText,EyeOff,CopyCheck,PackageOpen,ScanSearch,BookOpen,Shuffle,BookCopy,TextSelect,ListChecks,MapPinOff,Grid2X2,ScanLine,ImagePlay,passport:BookUser,editor:FilePenLine,watermark:Stamp,numbers:ListOrdered,compress:Shrink,picture:Image,merge:Layers3,resize:Expand,split:Scissors,imagepdf:ImageDown,pages:Images,crop:Crop,organize:LayoutGrid,convert:Repeat,sign:PenLine,portrait:ScanFace}
 export function Glyph({tool}:{tool:Tool}){
  const Icon=symbols[tool.glyph]||Blend
  return <span className="glyph" data-category={categoryFor(tool.id)} aria-hidden="true"><Icon size={18} strokeWidth={1.5}/></span>
@@ -87,7 +88,7 @@ function Review({file,t,close}:{file:Output,t:Local,close:()=>void}){
   </div>
  </Layer>
 }
-export function Exports({t,results,sources,limits,report,zipName,onClear}:{t:Local,results:Output[],sources:Blob[],limits?:SizeLimit[],report?:string,zipName?:string,onClear:()=>void}){
+export function Exports({t,results,sources,limits,disableNext=false,report,zipName,onClear}:{t:Local,results:Output[],sources:Blob[],limits?:SizeLimit[],disableNext?:boolean,report?:string,zipName?:string,onClear:()=>void}){
  const [busy,set]=useState(false),[err,error]=useState('')
  const [review,view]=useState<Output|null>(null)
  const next=useContext(Chain)
@@ -104,11 +105,12 @@ export function Exports({t,results,sources,limits,report,zipName,onClear}:{t:Loc
  <div className="results">{results.map((r,i)=><Fragment key={r.name}>
  {each&&<SizeResult t={t} before={results.length===sources.length?sources[i].size:inputBytes} after={r.blob.size} limit={limits[i]||limits[0]}/>}
  <div className="file-row"><FileSymbol file={r.blob}/><div className="grow"><b>{r.name}</b><small>{size(r.blob.size)}{r.info?' · '+r.info:''}</small>{r.notice&&<small>{r.notice}</small>}</div>
- {(r.blob.type.startsWith('image/')||r.blob.type==='application/pdf')&&<button className="round preview-file" onClick={()=>view(r)} title={t('Preview','देखें')} aria-label={t('Preview ','देखें ')+r.name}><Eye size={20}/></button>}
+ {!disableNext&&(r.blob.type.startsWith('image/')||r.blob.type==='application/pdf')&&<button className="round preview-file" onClick={()=>view(r)} title={t('Preview','देखें')} aria-label={t('Preview ','देखें ')+r.name}><Eye size={20}/></button>}
  <button className={'button '+(results.length>1?'soft':'primary')} onClick={()=>saveAs(r.blob,r.name)} aria-label={t('Download ','डाउनलोड ')+r.name}><Download size={17}/><span>{t('Download','डाउनलोड')}</span></button></div></Fragment>)}</div>
  {(results.length>1||report)&&<button className="button primary full" disabled={busy} onClick={async()=>{set(true);error('');try{await archive(results,zipName,report)}catch(e){error(message(e,t))}finally{set(false)}}}>{busy?<LoaderCircle className="spin"/>:<FileArchive size={19}/>}{report?t('Download ZIP with report','रिपोर्ट सहित ZIP डाउनलोड करें'):t('Download all as ZIP','सभी की ZIP डाउनलोड करें')}</button>}
+ <BatchCollect t={t} results={results} report={report}/>
  <Alert text={err}/>
- {next&&usable.length>0&&<div className="chain"><div><strong>{t('Keep working','आगे काम करें')}</strong><p className="note">{t('Pass the result directly to another tool on this device.','नतीजे को इसी डिवाइस पर दूसरे टूल में खोलें।')}</p></div>
+ {!disableNext&&next&&usable.length>0&&<div className="chain"><div><strong>{t('Keep working','आगे काम करें')}</strong><p className="note">{t('Pass the result directly to another tool on this device.','नतीजे को इसी डिवाइस पर दूसरे टूल में खोलें।')}</p></div>
  {usable.length>1&&<label className="field"><select aria-label={t('Choose a result','नतीजा चुनें')} value={selected} onChange={e=>select(e.target.value)}>{usable.map((f,i)=><option value={i} key={i}>{f.name}</option>)}{usable.length<=30&&<option value="all">{t('All results','सभी नतीजे')}</option>}</select></label>}
  <button className="button soft" disabled={!filesToUse.length} onClick={()=>next(filesToUse.map(r=>new File([r.blob],r.name,{type:r.blob.type})))}><Layers3 size={17}/>{filesToUse.length===1&&officeFile(filesToUse[0].name)?t('Convert back to PDF','फिर से PDF बनाएँ'):t('Choose next tool','अगला टूल चुनें')}</button></div>}
  {review&&<Review t={t} file={review} close={()=>view(null)}/>}

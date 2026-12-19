@@ -1,3 +1,4 @@
+import {languages} from './ocr'
 import {type Job,type Options,duplex,sides,corners} from './labCore'
 import {Field,Select} from './Workspace'
 import {Undo2} from 'lucide-react'
@@ -12,6 +13,7 @@ export function LabSettings({job,patch,flip}:{job:Job,patch:(a:Partial<Options>)
   <input type="range" min={min} max={max} value={o[key]} onChange={e=>patch({[key]:+e.target.value})}/></label>
  }
  const paper=<Select label={t('Paper size','कागज़ का आकार')} value={o.paper} opts={[['a4','A4'],['letter','US Letter']]} change={paper=>patch({paper})}/>
+ const unit=<Select label={t('Bytes per KB','प्रति KB बाइट')} value={String(o.unit)} change={v=>patch({unit:v==='1024'?1024:1000})} opts={[['1000','1,000'],['1024','1,024']]}/>
  const size=<Field label={t('Maximum per file (KB)','प्रति फ़ाइल सीमा (KB)')} value={o.kb} max={120000} change={kb=>patch({kb})}/>
  const formats=[['jpg','JPG'],['png','PNG'],['webp','WebP']]
  const hint=t('Optional','वैकल्पिक')
@@ -22,8 +24,9 @@ export function LabSettings({job,patch,flip}:{job:Job,patch:(a:Partial<Options>)
  {total>1&&check('repeat',t('Repeat all boxes on every page','सभी बॉक्स हर पन्ने पर लगाएँ'))}
  <p className="notice">{t('Inspect every page before sharing. The new copy contains only the visible pixels. Text, links and form fields become images.','साझा करने से पहले हर पन्ना देखें। कॉपी में केवल दिखने वाले पिक्सेल होंगे। टेक्स्ट, लिंक और फ़ॉर्म इमेज बन जाएँगे।')}</p></>
  case 'ocr-pdf':return <>
- <Select label={t('Text language','टेक्स्ट की भाषा')} value={o.language} change={language=>patch({language})} opts={[['eng','English'],['hin','हिन्दी'],['eng+hin','हिन्दी + English']]}/>
- {total>1&&range}<p className="note">{t('Up to 20 pages at once. The first run downloads the reader and language files. Check names and numbers in the PDF and TXT. For single-language pages choose just that language.','एक बार में 20 पन्ने तक। पहली बार रीडर और भाषा फ़ाइलें डाउनलोड होंगी। नाम और अंक PDF और TXT में जाँचें। एक ही भाषा हो तो सिर्फ़ वही चुनें।')}</p></>
+ <Select label={t('Text language','टेक्स्ट की भाषा')} value={o.language} change={language=>patch({language})} opts={languages}/>
+ <Select label={t('OCR output','OCR नतीजा')} value={o.recognition} change={recognition=>patch({recognition})} opts={[['both',t('Searchable PDF + Word','खोजने योग्य PDF + Word')],['pdf',t('Searchable PDF','खोजने योग्य PDF')],['docx','Word (DOCX)']]}/>
+ {total>1&&range}<p className="note">{t('The reader works one page at a time. There is no fixed OCR page count. Device memory can limit long scans. A text copy is included. Review names and numbers.','रीडर एक बार में एक पन्ना पढ़ता है। OCR में पन्नों की तय सीमा नहीं है। बड़ी फ़ाइलें डिवाइस की मेमोरी पर निर्भर हैं। टेक्स्ट कॉपी भी मिलती है। नाम और अंक जाँचें।')}</p></>
  case 'pdf-to-text':return <>{range}<p className="note">{t('Extracts embedded text. For scanned pages use OCR.','मूल टेक्स्ट निकालें। स्कैन के लिए OCR का उपयोग करें।')}</p></>
  case 'scan-cleanup':return <><b>{o.omit.length+t(' marked to remove',' हटाने के लिए चुने')} · {total-o.omit.length+t(' kept',' रखे')}</b>
  <p className="note">{t('Suggestions use ink coverage and matching previews. Inspect faint marks before selecting pages. Nothing is removed automatically.','सुझाव स्याही और मिलते पूर्वावलोकन पर आधारित हैं। हल्के निशान जाँचें। अपने आप कुछ नहीं हटेगा।')}</p>
@@ -34,7 +37,7 @@ export function LabSettings({job,patch,flip}:{job:Job,patch:(a:Partial<Options>)
  {slide('tolerance',t('Ignore small colour differences','रंग अंतर की सीमा'),0,180,' / 255')}
  {check('onlyDiff',t('Only changed pages in PDF','PDF में केवल बदले पन्ने'))}
  <p className="note">{t('Pages align at the top left. A shifted scan can flag many pixels. Check the originals for meaning.','पन्ने ऊपर बाएँ से मिलते हैं। खिसके स्कैन में कई अंतर आ सकते हैं। मूल फ़ाइलें जाँचें।')}</p></>
- case 'split-by-size':return <>{size}<p className="note">{t('1 MB = 1,000 KB. Each part keeps whole pages. If a single page is too big, compress a copy first.','1 MB = 1,000 KB। हर भाग में पूरे पन्ने होंगे। एक पन्ना बड़ा हो तो पहले कॉपी छोटी करें।')}</p></>
+ case 'split-by-size':return <>{size}{unit}<p className="note">{t('Each part keeps whole pages. If a single page is too big, compress a copy first.','हर भाग में पूरे पन्ने होंगे। एक पन्ना बड़ा हो तो पहले कॉपी छोटी करें।')}</p></>
  case 'split-spreads':return <>{range}
  {total>2&&check('covers',t('Keep first and last pages whole','पहला और अंतिम पन्ना पूरा रखें'))}
  <Select label={t('Split direction','विभाजन')} value={o.vertical?'x':'y'} change={v=>patch({vertical:v==='x'})} opts={[['x',t('Left and right','बायाँ और दायाँ')],['y',t('Top and bottom','ऊपर और नीचे')]]}/>
@@ -63,7 +66,8 @@ export function LabSettings({job,patch,flip}:{job:Job,patch:(a:Partial<Options>)
  {!!(o.cols*o.rows)&&<p className="note">{Math.ceil(files.length/(o.cols*o.rows))+t(' printable pages',' प्रिंट पन्ने')}</p>}</>
  case 'upload-check':return <>
  <Select label={t('Required format','ज़रूरी फ़ॉर्मैट')} value={o.format} change={format=>patch({format})} opts={[['any',t('Any supported file','कोई भी समर्थित फ़ाइल')],['pdf','PDF'],...formats]}/>
- <div className="fields">{([['kb',t('Max KB','अधिकतम KB')],['maxPages',t('Max PDF pages','अधिकतम पन्ने')],['width',t('Width (px)','चौड़ाई (px)')],['height',t('Height (px)','ऊँचाई (px)')]] as const).map(([k,label])=><label className="field" key={k}>{label}<input type="number" placeholder={hint} min="1" max="120000" value={o[k]||''} onChange={e=>patch({[k]:+e.target.value})}/></label>)}</div>
+ <div className="fields">{([['minKB',t('Min KB','न्यूनतम KB')],['kb',t('Max KB','अधिकतम KB')],['maxPages',t('Max PDF pages','अधिकतम पन्ने')],['width',t('Width (px)','चौड़ाई (px)')],['height',t('Height (px)','ऊँचाई (px)')]] as const).map(([k,label])=><label className="field" key={k}>{label}<input type="number" placeholder={hint} min="1" max="120000" value={o[k]||''} onChange={e=>patch({[k]:+e.target.value})}/></label>)}</div>
+ {unit}
  <p className="note">{t('Use exact pixel dimensions for photos. Leave limits empty to ignore them. The check cannot predict every portal rule.','फ़ोटो का सटीक पिक्सेल आकार दें। अनावश्यक सीमाएँ खाली रखें। पोर्टल के अन्य नियम भी हो सकते हैं।')}</p></>
  default:return <><Select label={t('Save as','फ़ॉर्मैट')} value={o.out} change={out=>patch({out})} opts={formats.map(([k,v])=>[k==='jpg'?'jpeg':k,v])}/>
  {o.out!=='png'&&slide('quality',t('Quality','गुणवत्ता'),30,100)}

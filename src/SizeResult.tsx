@@ -2,9 +2,9 @@ import {ArrowRight,CheckCircle2,XCircle} from 'lucide-react'
 import {size,type Local} from './catalog'
 
 // Size limits are inclusive. Some exam presets use a more conservative lower bound.
-export type SizeLimit={max:number,min?:number,minUnit?:1000|1024}
-export function sizeVerdict(bytes:number,{max,min=0,minUnit=1000}:SizeLimit,t:Local){
- const high=max*1000,low=min*minUnit
+export type SizeLimit={max:number,min?:number,minUnit?:1000|1024,unit?:1000|1024}
+export function sizeVerdict(bytes:number,{max,min=0,unit=1000,minUnit=unit}:SizeLimit,t:Local){
+ const high=max*unit,low=min*minUnit
  const passed=bytes>=low&&bytes<=high
  const text=bytes>high?t('Over '+max+' KB',max+' KB से ज़्यादा'):
   bytes<low?t('Below the '+min+' KB minimum',min+' KB की न्यूनतम सीमा से कम'):
@@ -20,7 +20,7 @@ export function SizeResult({before,after,limit,t,total=false,attempt=false,inspe
  const verdict=limit&&sizeVerdict(after,limit,t)
  const fmt=(n:number)=>n.toLocaleString('en-US')+t(' bytes',' बाइट')
  const metric=(label:string,bytes:number)=><div className="size-metric">
-  <span>{label}</span><strong>{size(bytes)}</strong><small>{fmt(bytes)}</small>
+  <span>{label}</span><strong>{limit?.unit===1024?Number((bytes/1024).toFixed(2))+' KB':size(bytes)}</strong><small>{fmt(bytes)}{limit?.unit===1024?' · 1,024 B/KB':''}</small>
  </div>
  return <div className="size-result" data-result={verdict?verdict.passed?'pass':'fail':'ready'} role="status">
   <div className="size-change">

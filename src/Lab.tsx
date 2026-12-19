@@ -5,8 +5,10 @@ import {Drop,Glyph,Alert} from './ui'
 import {Guide} from './Guide'
 import {message} from './engine'
 import './lab.css'
+const Scanner=lazy(()=>import('./FlowDesk').then(m=>({default:m.FlowDesk})))
 const Workbench=lazy(()=>import('./Workbench'))
 export function Lab({tool,initial,t,onReset}:{tool:Tool,initial:File[],t:Local,onReset:()=>void}){
+ const [manual,mode]=useState(false)
  const {kind,id}=tool,heic=id==='heic-to-jpg',max=limit(id)
  const [files,set]=useState<File[]>(initial),[error,warn]=useState(''),[busy,wait]=useState(false)
  const formats=heic?heicAccept:accept(flexible(id)?undefined:kind)
@@ -27,9 +29,12 @@ export function Lab({tool,initial,t,onReset}:{tool:Tool,initial:File[],t:Local,o
  const drop=<Drop t={t} accepts={formats} multiple={max>1} disabled={busy} onFiles={add} compact={!!files.length&&!invalid}><span className="formats">{heic?'HEIC, HEIF':flexible(id)?'PDF, JPG, PNG, WebP':kind==='pdf'?'PDF':'JPG, PNG, WebP'} · {max===2?t('2 files','2 फ़ाइलें')+' · ':''}120 MB</span></Drop>
  return <>
  <div className="page-head"><Glyph tool={tool}/><div><h1>{tool.title}</h1><p>{tool.description}</p></div></div>
+ {id==='scan-to-pdf'&&<div className="chips pack-start"><button type="button" className={!manual?'selected':''} onClick={()=>mode(false)}>{t('Multi-page scanner','कई पन्ने स्कैन करें')}</button><button type="button" className={manual?'selected':''} onClick={()=>mode(true)}>{t('Manual corners · one page','खुद किनारे चुनें · एक पन्ना')}</button></div>}
+ {id==='scan-to-pdf'&&!manual?<><Suspense fallback={loading}><Scanner t={t} id={id} tool={tool} initial={initial} onReset={onReset} lang={t('en','hi')==='en'?'en':'hi'}/></Suspense><Guide id={id} t={t}/></>:<>
  <Alert text={error||invalid}/>
  {!files.length||invalid?<><div className="panel intro-drop">{drop}
  <div className="title-row below"><span className="fine"><ShieldCheck size={17}/>{t('Processed locally. No uploads.','आपके डिवाइस पर ही। कोई अपलोड नहीं।')}</span>{!heic&&<button className="text-btn" disabled={busy} onClick={demo}><FlaskConical size={17}/>{t('Try a sample','नमूना आज़माएँ')}</button>}</div>
  </div><Guide id={id} t={t}/></>:<Suspense fallback={loading}><Workbench key={files.map(f=>f.name+f.lastModified+f.size).join('|')} {...{tool,t,files,reset}} replace={a=>{warn('');a.length?set(a):reset()}} drop={files.length<max?drop:null}/></Suspense>}
+ </>}
  </>
 }

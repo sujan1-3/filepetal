@@ -27,7 +27,15 @@ export default function Editor({file,t,clear,initialMode='edit'}:{file:File,t:Lo
    return()=>{live=false;if(c)c.width=0}
  },[data,page])
  useEffect(()=>{if(view&&base.current){base.current.getContext('2d')!.drawImage(view.canvas,0,0)}},[view])
- useEffect(()=>{if(view&&layer.current)paint(layer.current,view,draft)},[draft,view])
+ useEffect(()=>{
+  if(!view||!layer.current)return
+  let current=true
+  paint(layer.current,view,draft)
+  if(/[\u0900-\u097f]/.test(draft.text))document.fonts.load('600 28px "Noto Sans Devanagari Variable"',draft.text).then(()=>{
+   if(current&&layer.current)paint(layer.current,view,draft)
+  }).catch(()=>{})
+  return ()=>{current=false}
+ },[draft,view])
  useEffect(()=>()=>picture?.close(),[picture])
  function reset(mode:Mode='edit'){edit(start(mode));over(false);done([]);error('');find('')}
  function patch(a:Partial<Draft>){edit(old=>({...old,...a}));error('');done([])}
@@ -53,6 +61,10 @@ export default function Editor({file,t,clear,initialMode='edit'}:{file:File,t:Lo
    if(!ready||busy||!view||!layer.current)return
    error('');wait(true)
    try{
+     if(!natural&&/[\u0900-\u097f]/.test(draft.text)){
+      await document.fonts.load('600 28px "Noto Sans Devanagari Variable"',draft.text)
+      paint(layer.current,view,draft)
+     }
      const next=natural&&line?.run?await replaceText(data,[{page,before:line.run.text,after:text}]):await overlay(data,page,layer.current,view,draft)
      const h=[...history.slice(0,index+1),next]
      while(h.length>12||h.length>2&&h.reduce((a,b)=>a+b.length,0)>160000000)h.shift()

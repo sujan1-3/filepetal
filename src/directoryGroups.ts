@@ -2,11 +2,11 @@ import type {ID,Local} from './catalog'
 
 // These are task categories. A PDF scanner, for example, can take an image as input.
 export const categories={
- exams:['upsc-triple-signature','passport-photo','signature-resizer','photo','signature','upload-check','forms/w-9','forms/ds-11','forms/1099-misc'],
- pdf:['compress-pdf','edit-pdf','merge-pdf','sign-pdf','split-pdf','organize-pdf','redact-pdf','compare-pdf','split-by-size','add-image-to-pdf','combine-pdfs','delete-pdf-pages','watermark-pdf','page-numbers','booklet-pdf'],
- convert:['images-to-pdf','pdf-to-word','word-to-pdf','pdf-to-pptx','pptx-to-pdf','pdf-to-excel','excel-to-pdf','pdf-to-images','pdf-to-jpg','pdf-to-png','jpg-to-pdf','png-to-pdf','convert-image','heic-to-jpg'],
- image:['compress-image','resize-image','resize-image-in-cm','increase-image-size-in-kb','crop-image','remove-metadata','contact-sheet'],
- scans:['ocr-pdf','scan-to-pdf','scan-cleanup','split-spreads','duplex-pdf','pdf-to-text']
+ exams:['passport-photo-print-sheet','id-card-print','photo-signature-joiner','photo-name-date','upsc-triple-signature','passport-photo','signature-resizer','photo','signature','upload-check','forms/w-9','forms/ds-11','forms/1099-misc'],
+ pdf:['fill-pdf','unlock-pdf','protect-pdf','mask-aadhaar','remove-aadhaar-pdf-password','crop-pdf','repair-pdf','compress-pdf','edit-pdf','merge-pdf','sign-pdf','split-pdf','organize-pdf','redact-pdf','compare-pdf','split-by-size','add-image-to-pdf','combine-pdfs','delete-pdf-pages','watermark-pdf','page-numbers','booklet-pdf'],
+ convert:['webp-to-jpg','avif-to-jpg','jxl-to-jpg','krutidev-to-unicode','compress-video-for-whatsapp','mov-to-mp4','mp4-to-gif','whatsapp-chat-to-pdf','images-to-pdf','pdf-to-word','word-to-pdf','pdf-to-pptx','pptx-to-pdf','pdf-to-excel','excel-to-pdf','pdf-to-images','pdf-to-jpg','pdf-to-png','jpg-to-pdf','png-to-pdf','convert-image','heic-to-jpg'],
+ image:['remove-background','ai-image-upscaler','compress-image','resize-image','resize-image-in-cm','increase-image-size-in-kb','crop-image','remove-metadata','contact-sheet'],
+ scans:['ocr-pdf','workflows','notes-to-pdf-for-whatsapp','batch-tools','scan-to-pdf','scan-cleanup','split-spreads','duplex-pdf','pdf-to-text']
 } satisfies Record<string,ID[]>
 export type Category=keyof typeof categories
 export const categoryIds=Object.keys(categories) as Category[]

@@ -1,3 +1,4 @@
+import {products} from './src/products.ts'
 import {readFileSync} from 'node:fs'
 // Self-contained FilePetal artwork for guides, image sitemaps and share cards.
 // Every scene uses a 600 × 315 drawing surface at 2× for the exported SVG.
@@ -55,6 +56,7 @@ const cornerMark=g(20,20,petal,.37)
 const caption=(x,text,size=26,color=ink)=>label(x,282,text,size,color)
 const pair=(a,b,left,right,extra='')=>g(150,138,a)+step()+g(450,138,b)+caption(150,left)+caption(450,right,26,'#5727c3')+extra
 const titles={
+ ...Object.fromEntries(products.map(([slug,,en,hi])=>[slug,[en,hi]])),
  'guides':['Guides for files and photos','फ़ाइल और फ़ोटो गाइड'],
  'guides/compress-photo-to-50kb':['A photo reduced to 50 KB','फ़ोटो को 50 KB में बदलें'],
  'guides/compress-pdf-to-2mb':['A PDF under 2 MB','2 MB के अंदर PDF'],
@@ -91,7 +93,35 @@ function draw(slug,t,kb){
    const code=slug.slice(6).toUpperCase()
    return pair(portrait(),basePage+copyLines(-56,4)+stroke('M-47 37Q12 -18 -3 28T19 31L38 21L55 26',purple,5)+ok(59,67),code,t('Checklist','जाँच सूची'))
  }
+ const padlock=(open=false)=>shadow(stroke(open?'M-20 1V-23A20 20 0 0 1 20 -23':'M-20 1V-23A20 20 0 0 1 20 -23V1',open?teal:purple,10)+rect(-36,-3,72,54,12,gloss(open?'jade':'iris'))+circle(0,18,7,'white')+stroke('M0 18V32','white',6))
+ const video=landscape(true)+circle(0,0,33,'white')+path('M-9 -17L18 0L-9 17Z',purple)
+ const card=shadow(rect(-98,-60,196,120,12,'white'))+g(-52,0,portrait(),.46)+g(34,6,copyLines(-36,4),.87)+rect(0,26,61,9,3,teal)
+ const cutout=portrait().replace('#dcf4ff','url(#transparency)')
  switch(slug){
+ case 'upsc-triple-signature':
+  return pair(g(0,0,basePage+[-53,0,53].map((y,i)=>g(0,y,scribble,.62,i*3-5)).join(''),.96,-7),basePage+[-49,0,49].map((y,i)=>g(0,y,scribble,.66,i-1)).join('')+ok(66,65),t('3 signatures','3 हस्ताक्षर'),'1 JPG')
+ case 'protect-pdf':return pair(pdf(),pdf()+g(61,52,padlock()),'PDF','AES-256')
+ case 'unlock-pdf':return pair(pdf()+g(57,43,padlock()),pdf()+g(57,43,padlock(true)),t('Password','पासवर्ड'),t('Open copy','खुली कॉपी'))
+ case 'remove-aadhaar-pdf-password':return pair(card+g(47,29,padlock(),.9),card+g(62,33,padlock(true),.9),'e-Aadhaar',t('Open PDF','खुली PDF'))
+ case 'mask-aadhaar':return pair(card,card+rect(-7,-5,52,16,2,ink)+rect(29,13,37,36,2,ink)+ok(-80,44),'0000 1234 5678','XXXX  XXXX  5678')
+ case 'fill-pdf':return pair(page(purple),page(teal)+g(4,46,scribble,.62)+ok(68,62),t('Blank form','खाली फ़ॉर्म'),t('Filled PDF','भरी PDF'))
+ case 'crop-pdf':return pair(g(0,0,pdf())+cropCorners(57,74,teal),g(0,0,pdf(),.84)+ok(55,63),t('Margins','किनारे'),t('Page crop','कटाव'))
+ case 'repair-pdf':return pair(pdf()+stroke('M22 -83L-12 -39L11 -26L-17 26','#ffeee1',10),pdf()+ok(65,68),t('Broken index','खराब इंडेक्स'),t('Rebuilt PDF','सुधरी PDF'))
+ case 'passport-photo-print-sheet':return pair(portrait(),basePage+Array.from({length:8},(_,i)=>g(-30+60*(i%2),-63+42*Math.floor(i/2),portrait(),.239,90)).join(''),'35 × 45 mm','8 · 4 × 6 in')
+ case 'id-card-print':return pair(g(-12,-22,card,.77,-7)+g(13,24,card,.78,6),basePage+Array.from({length:6},(_,i)=>g(-31+62*(i%2),-50+48*Math.floor(i/2),card,.27)).join(''),t('Front + back','आगे + पीछे'),'A4 · 100%')
+ case 'photo-signature-joiner':return pair(g(0,-26,portrait(),.69)+g(0,67,scribble,.7),basePage+g(0,-26,portrait(),.58)+g(0,58,scribble,.58),t('Two files','दो फ़ाइलें'),'1 JPG')
+ case 'photo-name-date':return pair(portrait(),portrait()+rect(-70,49,140,41,2,'white')+label(0,66,t('NAME','नाम'),15)+label(0,82,'DD/MM/YYYY',12),t('Portrait','फ़ोटो'),t('Name + date','नाम + तारीख़'))
+ case 'remove-background':return pair(portrait(),cutout+ok(65,68),t('Portrait','फ़ोटो'),'PNG')
+ case 'ai-image-upscaler':return pair(g(0,0,landscape(),.48),g(0,0,landscape(),1.11)+badge(63,66,'4×',66,45,'jade',26),'1×','2× / 4×')
+ case 'jxl-to-jpg':case 'webp-to-jpg':case 'avif-to-jpg':return pair(photos,landscape()+ok(63,61),slug.split('-')[0].toUpperCase(),'JPG')
+ case 'krutidev-to-unicode':return pair(sheet('Aa'),sheet('अ',teal)+ok(66,65),'Kruti Dev','Unicode')
+ case 'mp4-to-gif':return pair(video,g(-13,-12,video,.8,-8)+g(12,20,video,.82,7),'MP4','GIF')
+ case 'mov-to-mp4':return pair(video,video+ok(78,61),'MOV','MP4')
+ case 'compress-video-for-whatsapp':return pair(video,g(0,0,video,.75)+ok(66,51),t('Video','वीडियो'),'< 100 MB')
+ case 'notes-to-pdf-for-whatsapp':return pair(set,book,t('Notes','नोट्स'),t('One PDF','एक PDF'))
+ case 'whatsapp-chat-to-pdf':return pair(rect(-88,-57,149,52,19,teal)+rect(-56,16,152,52,19,purple)+label(-18,-23,'···',34,'white')+label(22,51,'···',34,'white'),pdf()+badge(47,52,'SHA-256',113,40,'iris',20),'TXT / ZIP',t('PDF + report','PDF + रिपोर्ट'))
+ case 'batch-tools':return pair(photos,book+badge(49,58,'ZIP',86,43,'jade',23),t('Many files','कई फ़ाइलें'),'1 ZIP')
+ case 'workflows':return pair(g(0,0,page(purple),1,-8),pdf()+g(59,44,padlock(),.84),'OCR + KB','PDF · AES-256')
  case 'privacy':case 'terms':case 'about':case 'contact':case 'blog':case 'faq':
   return pair(g(0,0,petal,2.2),book,'FilePetal',({
    privacy:t('Privacy','गोपनीयता'),terms:t('Terms','शर्तें'),about:t('About','परिचय'),contact:t('Contact','संपर्क'),blog:t('Blog','ब्लॉग'),faq:t('FAQ','सवाल-जवाब')

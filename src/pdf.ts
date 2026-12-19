@@ -6,11 +6,11 @@ const pp=(n:number,t:Local)=>n+' '+t(n===1?'page':'pages','पन्ने')
 async function load(f:File){
  return PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false})
 }
-export async function view(f:Blob){
+export async function view(f:Blob,password?:string){
  const [js,worker]=await Promise.all([import('pdfjs-dist'),import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
  js.GlobalWorkerOptions.workerSrc=worker.default
  const root=window.location.origin+'/reader/'
- return js.getDocument({data:new Uint8Array(await f.arrayBuffer()),cMapPacked:true,cMapUrl:root+'cmaps/',standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',iccUrl:root+'iccs/',stopAtErrors:true,enableXfa:false}).promise
+ return js.getDocument({data:new Uint8Array(await f.arrayBuffer()),password,cMapPacked:true,cMapUrl:root+'cmaps/',standardFontDataUrl:root+'standard_fonts/',wasmUrl:root+'wasm/',iccUrl:root+'iccs/',stopAtErrors:true,enableXfa:false}).promise
 }
 export async function render(d:PDFDocumentProxy,n:number,scale:number,t:Local,cap:number){
  const page=await d.getPage(n),size=page.getViewport({scale:1})
@@ -50,13 +50,13 @@ export function ranges(s:string,total:number,t:Local){
  }
  return [...set]
 }
-export async function reducePdf(f:File,kb:number,quality:number,t:Local,progress:Progress){
+export async function reducePdf(f:File,kb:number,quality:number,t:Local,progress:Progress,unit=1000){
  if(!Number.isFinite(kb)||kb<0||kb>120000||(!Number.isInteger(kb)))fail(t('Choose a valid KB limit.','सही KB सीमा चुनें।'))
  const d=await view(f)
  try{
   if(d.numPages>80)fail(t('Use up to 80 pages for compression. Try splitting this file first.','एक बार में 80 पन्ने तक छोटे करें। पहले PDF को बाँटें।'))
   let best:Output={name:stem(f.name)+'-original.pdf',blob:f,info:pp(d.numPages,t),notice:t('The original is already smaller.','मूल फ़ाइल पहले से छोटी है।')}
-  if(kb&&f.size<=kb*1000)return best
+  if(kb&&f.size<=kb*unit)return best
   const rounds=kb?4:1
   let ratio=1
   for(let pass=0;pass<rounds;pass++){
@@ -70,15 +70,15 @@ export async function reducePdf(f:File,kb:number,quality:number,t:Local,progress
    }
    const r=await output(out,stem(f.name)+'-compressed',t)
    if(r.blob.size<best.blob.size)best=r
-   if(!kb||best.blob.size<=kb*1000)return best
-   ratio=Math.max(.29,ratio*Math.min(.8,Math.sqrt(kb*1000/r.blob.size)*.94))
+   if(!kb||best.blob.size<=kb*unit)return best
+   ratio=Math.max(.29,ratio*Math.min(.8,Math.sqrt(kb*unit/r.blob.size)*.94))
   }
   throw new SizeTargetError(t('The PDF cannot fit this limit at a readable resolution. Raise the KB limit or split it.','इतनी छोटी PDF साफ़ नहीं दिखेगी। KB बढ़ाएँ या पन्ने बाँटें।'),best.blob.size,f)
  }finally{await d.loadingTask.destroy()}
 }
 async function photoPdf(files:File[],o:Config,t:Local,progress:Progress):Promise<Output>{
  if(!Number.isInteger(o.kb)||o.kb<0||o.kb>100000)fail(t('Choose a valid KB limit.','सही KB सीमा चुनें।'))
- const ceiling=o.kb*1000
+ const ceiling=o.kb*o.unit
  let scale=1,smallest=Infinity
  // Rebuild from the original photos each time. The PDF wrapper and every page
  // count toward one shared limit. Preserve the physical page size between passes.
@@ -134,7 +134,7 @@ export async function pdfOutput(id:ID,files:File[],o:Config,t:Local,progress:Pro
  }
  if(id==='images-to-pdf')return [await photoPdf(files,o,t,progress)]
  if(id==='compress-pdf'){
-   for(const f of files)results.push(await reducePdf(f,o.kb,o.quality,t,progress))
+   for(const f of files)results.push(await reducePdf(f,o.kb,o.quality,t,progress,o.unit))
    return results
  }
  if(id==='pdf-to-images'){

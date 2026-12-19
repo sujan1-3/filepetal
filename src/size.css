@@ -46,3 +46,10 @@ footer>.shell>div:has(.share-page){flex-wrap:wrap;gap:8px 16px}
  .intro-drop:has(.size-controls) .tool-drop{min-height:185px;padding-block:16px}
  .intro-drop:has(.size-controls) .drop-icon{display:none}
 }
+
+.size-controls .size-choices:has(.fields){display:flex;flex-wrap:wrap;align-items:flex-end}
+.size-controls .size-choices>.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;flex:1 1 300px;max-width:430px}
+.size-controls .pack-unit{max-width:155px}
+.size-controls .pack-controls{margin-top:10px;align-items:end}
+.size-controls .pack-controls select{min-height:42px;padding-block:6px}
+.controls .size-choices .fields .field{font-size:.84rem}

@@ -2,7 +2,7 @@
 // Empty JPEG comments change the file length without modifying the scan data.
 export async function extendJpeg(encoded:Blob,bytes:number){
  const gap=bytes-encoded.size
- if(!Number.isSafeInteger(bytes)||gap<0||bytes>10_000_000||encoded.type!=='image/jpeg')throw Error('Invalid JPG size')
+ if(!Number.isSafeInteger(bytes)||gap<0||bytes>10_240_000||encoded.type!=='image/jpeg')throw Error('Invalid JPG size')
  if(!gap)return encoded
  const header=new Uint8Array(await encoded.slice(0,65542).arrayBuffer())
  if(header[0]!==0xff||header[1]!==0xd8||header[2]!==0xff)throw Error('Invalid JPG')

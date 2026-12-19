@@ -1,3 +1,4 @@
+import {BatchCollect} from './BatchArea'
 import {useEffect,useRef,useState} from 'react'
 import {CheckCircle2,Download,FileArchive,FileCheck2,ImagePlus,LoaderCircle,XCircle,Trash2} from 'lucide-react'
 import {type Local,type Output,type Language,pathFor,size,imageTypes} from './catalog'
@@ -100,6 +101,7 @@ export function ExamKit({exam,t,lang,triple=false,initial=[]}:{exam:Exam,t:Local
   </div>)}</div>
   {!!ready.length&&<>{missing.length>0&&<p className="note">{t('Partial kit. Missing ','अधूरी किट। बाकी ')+missing.map(s=>s.title).join(', ')}</p>}
    {!triple||items.length>1?<button className="button primary" onClick={zip} disabled={!!busy||ready.length!==items.length}><FileArchive/>{t('Download Studio ZIP','स्टूडियो ZIP डाउनलोड करें')} ({ready.length})</button>:null}
+   {ready.length===items.length&&<BatchCollect t={t} results={ready}/>}
    {ready.length!==items.length&&<p className="note">{t('Fix or remove failed files before downloading a ZIP.','ZIP बनाने से पहले असफल फ़ाइलें बदलें या हटाएँ।')}</p>}</>}
   {triple&&<a className="text-btn" href={pathFor(lang,'exams/upsc')}>{t('Check the UPSC instructions and photo size','UPSC के निर्देश और फ़ोटो का साइज़ देखें')}</a>}
  </section>

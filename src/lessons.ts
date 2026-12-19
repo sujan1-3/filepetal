@@ -27,13 +27,13 @@ export function lessons(t:Local){
  hint:t('The calculator gives pixel dimensions only. It cannot confirm that a photo meets a particular country’s rules.','गणना सिर्फ़ पिक्सेल बताती है। इससे किसी देश के नियमों की पुष्टि नहीं होती।'),
  links:['passport-photo','photo','upload-check']},
  {slug:guideSlugs[4],mode:'ocr',title:t('How to make a scanned PDF searchable','स्कैन की हुई PDF में टेक्स्ट कैसे खोजें'),short:t('Searchable scans with OCR','OCR से खोजने योग्य स्कैन'),
- description:t('Choose the right tool for scanned or selectable text and check an English or Hindi OCR result.','स्कैन या चयन योग्य टेक्स्ट के लिए सही टूल चुनें और अंग्रेज़ी या हिन्दी OCR का परिणाम जाँचें।'),
+ description:t('Read scans in seven languages and check the new searchable PDF or Word text against the page.','सात भाषाओं में स्कैन पढ़ें और खोजने योग्य PDF या Word टेक्स्ट का मूल पन्ने से मिलान करें।'),
  steps:[
  [t('Try selecting one word','एक शब्द चुनकर देखें'),t('Open the PDF and drag across a word. If it copies cleanly, use PDF to text. If the whole page behaves like a photo, use optical character recognition (OCR).','PDF खोलें और एक शब्द चुनें। टेक्स्ट साफ़ कॉपी हो तो PDF से टेक्स्ट निकालें। पूरा पन्ना फ़ोटो जैसा हो तो OCR का उपयोग करें।')],
- [t('Start with one clear page','एक साफ़ पन्ने से शुरू करें'),t('Rotate sideways scans first. Select English, Hindi or both to match the document. Test one page before processing a batch of up to 20 pages.','पहले टेढ़े पन्ने सीधे करें। दस्तावेज़ के अनुसार अंग्रेज़ी, हिन्दी या दोनों भाषाएँ चुनें। एक बार में 20 पन्ने तक पढ़ने से पहले एक पन्ना जाँचें।')],
+ [t('Start with one clear page','एक साफ़ पन्ने से शुरू करें'),t('Rotate sideways scans first. Choose English, Hindi, Marathi, Bengali, Tamil, Telugu or Gujarati. Try one page before a long run. There is no fixed page count, but the browser needs memory for each page.','पहले तिरछे पन्ने सीधे करें। अंग्रेज़ी, हिन्दी, मराठी, बंगाली, तमिल, तेलुगु या गुजराती चुनें। पहले एक पन्ना जाँचें। पन्नों की तय सीमा नहीं है, पर हर पन्ने के लिए ब्राउज़र में मेमोरी चाहिए।')],
  [t('Search and proofread','खोजें और मिलान करें'),t('Download the searchable PDF. Search for a distinctive word with Ctrl+F or ⌘F. Compare names, amounts and Hindi vowel marks with the scan before copying text.','खोजने योग्य PDF डाउनलोड करें। Ctrl+F या ⌘F से कोई खास शब्द खोजें। टेक्स्ट कॉपी करने से पहले नाम, रकम और हिन्दी की मात्राएँ मूल स्कैन से मिलाएँ।')]],
  hint:t('Compress a scan before OCR if necessary. Compressing the searchable copy afterwards can remove its text layer.','ज़रूरत हो तो OCR से पहले स्कैन छोटा करें। बाद में कंप्रेस करने से टेक्स्ट की परत हट सकती है।'),
- links:['ocr-pdf','pdf-to-text','organize-pdf']}
+ links:['ocr-pdf','pdf-to-text','organize-pdf','workflows']}
  ]
 }
 export type Lesson=ReturnType<typeof lessons>[number]

@@ -1,3 +1,13 @@
+import {ProductGuide} from './ProductGuide'
+import {BatchDesk} from './BatchDesk'
+import {SheetDesk} from './SheetDesk'
+import {ChatDesk} from './ChatDesk'
+import {VideoDesk} from './VideoDesk'
+import {KrutiDesk} from './KrutiDesk'
+import {ImageDesk} from './ImageDesk'
+import {PhotoDesk} from './PhotoDesk'
+import {FlowDesk} from './FlowDesk'
+import {PdfDesk} from './PdfDesk'
 import {type Language,type Local,type Tool,pathFor} from './catalog'
 import {type ProductId} from './products'
 import {Glyph} from './ui'
@@ -9,6 +19,16 @@ export default function ProductPage(props:ProductProps){
  const {tool,id,lang,t,initial}=props
  return <>
   <div className="page-head"><Glyph tool={tool}/><div><h1>{tool.title}</h1><p>{tool.description}</p></div></div>
+  {id==='batch-tools'&&<BatchDesk {...props}/>}
+  {['fill-pdf','mask-aadhaar'].includes(id)&&<SheetDesk {...props}/>}
+  {id==='whatsapp-chat-to-pdf'&&<ChatDesk {...props}/>}
+  {['mp4-to-gif','compress-video-for-whatsapp','mov-to-mp4'].includes(id)&&<VideoDesk {...props}/>}
+  {id==='krutidev-to-unicode'&&<KrutiDesk {...props}/>}
+  {['remove-background','ai-image-upscaler','webp-to-jpg','avif-to-jpg','jxl-to-jpg'].includes(id)&&<ImageDesk {...props}/>}
+  {['passport-photo-print-sheet','id-card-print','photo-signature-joiner','photo-name-date'].includes(id)&&<PhotoDesk {...props}/>}
+  {['workflows','notes-to-pdf-for-whatsapp'].includes(id)&&<FlowDesk {...props}/>}
+  {['protect-pdf','unlock-pdf','remove-aadhaar-pdf-password','repair-pdf','crop-pdf'].includes(id)&&<PdfDesk {...props}/>}
+  {id!=='upsc-triple-signature'&&<ProductGuide id={id} title={tool.title} lang={lang} t={t}/>}
   {id==='upsc-triple-signature'&&<>
    <ExamKit exam={directory(t).find(e=>e.id==='upsc')!} t={t} lang={lang} initial={initial} triple/>
    <section className="tool-guide reading product-guide">

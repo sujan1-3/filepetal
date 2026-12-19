@@ -114,15 +114,15 @@ export default function Workbench({tool,t,files,reset,replace,drop}:{tool:Tool,t
  <h2><SlidersHorizontal size={19}/>{t('Settings','सेटिंग्स')}</h2>
  {!ready&&!err&&<div className="loading"><LoaderCircle className="spin"/>{t('Reading files…','फ़ाइलें पढ़ रहे हैं…')} {loading}</div>}
  {ready&&!missing&&<LabSettings {...{job,patch,flip}}/>}
- {id==='split-by-size'&&miss!==undefined&&<SizeResult t={t} before={files[0].size} after={miss} limit={{max:o.kb}} attempt/>}
+ {id==='split-by-size'&&miss!==undefined&&<SizeResult t={t} before={files[0].size} after={miss} limit={{max:o.kb,min:o.minKB,unit:o.unit}} attempt/>}
  <Alert text={err}/>
  <button className="button primary full lab-run" type="submit" disabled={id==='redact-pdf'&&!o.boxes.length||id==='scan-cleanup'&&!o.omit.length}>{busy?<><LoaderCircle className="spin" size={18}/>{loading||t('Working…','काम जारी है…')}</>:<>{t(en,hi)} <ArrowRight size={18}/></>}</button>
  </fieldset></form></div>
  {results.length>0&&<>
  {id==='upload-check'&&files.map((file,i)=><div key={i} className="size-inspection"><strong>{file.name}</strong>
-  <SizeResult t={t} before={file.size} after={file.size} limit={o.kb?{max:o.kb}:undefined} inspection/>
+  <SizeResult t={t} before={file.size} after={file.size} limit={o.kb?{max:o.kb,min:o.minKB,unit:o.unit}:undefined} inspection/>
  </div>)}
- <Exports sources={id==='upload-check'?[]:files} limits={id==='split-by-size'?[{max:o.kb}]:undefined} t={t} results={results} onClear={reset}/>{value&&<Reader text={value} t={t}/>}
+ <Exports sources={id==='upload-check'?[]:files} limits={id==='split-by-size'?[{max:o.kb,min:o.minKB,unit:o.unit}]:undefined} t={t} results={results} onClear={reset}/>{value&&<Reader text={value} t={t}/>}
  {id==='pdf-to-text'&&results[0].notice&&<a className="button soft" href={pathFor(t('en','hi')==='en'?'en':'hi','ocr-pdf')}>{t('Open OCR for scanned pages','स्कैन के लिए OCR खोलें')}</a>}</>}
  </div>
 }

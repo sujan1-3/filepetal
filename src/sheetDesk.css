@@ -1,0 +1,26 @@
+.sheet-work{margin-block:22px;display:grid;gap:14px;min-width:0}
+.sheet-work fieldset,.sheet-columns,.sheet-palette{margin:0;min-width:0;border:0;padding:0;display:grid;gap:16px;align-items:start}
+.sheet-row,.sheet-nav{display:flex;align-items:center;gap:12px;justify-content:space-between;min-width:0}
+.sheet-row strong{font-size:.96rem;overflow-wrap:anywhere}
+.sheet-row button{flex-shrink:0;display:flex;align-items:center;gap:6px}
+.sheet-nav select{flex:1;min-width:0;width:100%;text-overflow:ellipsis;border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;font:inherit;font-size:.94rem}
+.sheet-columns{grid-template-columns:minmax(0,1fr) minmax(235px,28%);grid-template-areas:"page palette";gap:24px}
+.sheet-palette{grid-area:palette;gap:14px}
+.sheet-palette .chips{display:flex;flex-wrap:wrap;gap:7px}
+.sheet-palette .field,.sheet-work .note,.sheet-work .warning{margin:0;min-width:0}
+.sheet-palette :is(textarea,input,select){max-width:100%;min-width:0}
+.sheet-palette textarea{border:1px solid var(--line);padding:10px;line-height:1.4;resize:vertical;border-radius:8px;font:inherit;width:100%}
+.sheet-palette .sheet-row .field{display:flex;flex-direction:row;gap:6px;align-items:center;max-width:150px}
+.sheet-stage{grid-area:page;max-height:82vh;min-width:0;overflow:auto;overscroll-behavior:contain;background:#f4f4f6;padding:12px;border:1px solid var(--line);border-radius:14px}
+.sheet-stage canvas{display:block;max-width:none;height:auto;background:white;box-shadow:0 1px 6px #20212820;user-select:none;-webkit-touch-callout:none}
+.sheet-review{padding:14px;background:#f1f6fa;border-radius:10px;flex-wrap:wrap}
+.sheet-save{justify-self:end;min-width:220px}
+@media(max-width:780px){
+ .sheet-work{padding:14px}
+ .sheet-columns{grid-template-columns:minmax(0,1fr);grid-template-areas:"palette" "page";gap:12px}
+ .sheet-stage{max-height:66vh;padding:6px}
+ .sheet-palette{gap:10px}
+ .sheet-save{width:100%;justify-self:stretch}
+ .sheet-row{flex-wrap:wrap}
+ .sheet-work fieldset{gap:12px}
+}

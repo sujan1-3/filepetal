@@ -3,7 +3,11 @@ import {catalog,type Local,type ID} from './catalog'
 export const officeInputs:Record<string,string>={'word-to-pdf':'docx','excel-to-pdf':'xlsx','pptx-to-pdf':'pptx'}
 export const isOffice=(id:string)=>['pdf-to-word','pdf-to-pptx','pdf-to-excel'].includes(id)||Object.hasOwn(officeInputs,id)
 export const officeAccept='.docx,.xlsx,.xls,.pptx'
-export const officeFile=(name:string)=>({'docx':'word-to-pdf','xlsx':'excel-to-pdf','xls':'excel-to-pdf','pptx':'pptx-to-pdf'} as Record<string,string>)[name.split('.').at(-1)?.toLowerCase()||'']
+const officeByExtension:Record<string,ID>={docx:'word-to-pdf',xlsx:'excel-to-pdf',xls:'excel-to-pdf',pptx:'pptx-to-pdf'}
+export function officeFile(name:string){
+ const ext=name.split('.').at(-1)?.toLowerCase()||''
+ return Object.hasOwn(officeByExtension,ext)?officeByExtension[ext]:undefined
+}
 export const formId=(id:string)=>id.startsWith('forms/')
 export const shortcut=(id:ID):ID=>({
  'resize-image-in-cm':'resize-image','delete-pdf-pages':'organize-pdf','jpg-to-pdf':'images-to-pdf','png-to-pdf':'images-to-pdf','pdf-to-jpg':'pdf-to-images','pdf-to-png':'pdf-to-images'

@@ -6,13 +6,13 @@ export type Config={
   mode:string,x:number,y:number,zoom:number,threshold:number,transparent:boolean,
   pages:string, order:Slot[],split:string, layout:string,scale:number,
   cmWidth:number,cmHeight:number,dpi:number,
-  minKB:number,trimInk:boolean,allowPadding:boolean
+  unit:1000|1024,minKB:number,trimInk:boolean,allowPadding:boolean
 }
 export const defaults=(id:ID):Config=>({
  width:id==='signature-resizer'?140:id==='photo'?350:1200,height:id==='signature-resizer'?60:id==='photo'?450:800,
  kb:id==='signature-resizer'?20:id==='photo'||id==='increase-image-size-in-kb'?50:id==='compress-image'?200:0,
  cmWidth:3.5,cmHeight:4.5,dpi:300,
- minKB:0,trimInk:true,allowPadding:false,
+ unit:1000,minKB:0,trimInk:true,allowPadding:false,
  format:id==='convert-image'?'webp':id==='pdf-to-images'?'png':'jpeg',quality:85,mode:id==='photo'?'fill':'fit',
  x:50,y:50,zoom:100,threshold:185,transparent:true,pages:'',order:[],split:'each',layout:'A4',scale:1.5
 })
@@ -93,24 +93,24 @@ export function frame(i:ImageBitmap, opt:Config,id:ID,t:Local){
  const out=box(Math.min(w,x2+1+margin)-x1,Math.min(h,y2+1+margin)-y1,t)
  pen(out).drawImage(c,-x1,-y1);c.width=0;return out
 }
-export async function targetJPEG(c:HTMLCanvasElement,kb:number,shrink:boolean,t:Local){
+export async function targetJPEG(c:HTMLCanvasElement,kb:number,shrink:boolean,t:Local,unit=1000){
  if(!Number.isFinite(kb)||kb<1||kb>100000)fail(t('Enter a size between 1 and 100,000 KB.','1 से 100,000 KB तक सीमा दें।'))
  let temp=c,smallest=Infinity
  for(let i=0;i<9;i++){
    let hi=.96,lo=.23
    const b=await encode(temp,'jpeg',hi)
-   if(b.size<=kb*1000)return {blob:b,w:temp.width,h:temp.height}
+   if(b.size<=kb*unit)return {blob:b,w:temp.width,h:temp.height}
    let best=await encode(temp,'jpeg',lo)
-   if(best.size<=kb*1000){
+   if(best.size<=kb*unit){
      for(let j=0;j<7;j++){
        const q=(hi+lo)/2,mid=await encode(temp,'jpeg',q)
-       if(mid.size<=kb*1000){best=mid;lo=q}else hi=q
+       if(mid.size<=kb*unit){best=mid;lo=q}else hi=q
      }
      return {blob:best,w:temp.width,h:temp.height}
    }
    smallest=Math.min(smallest,best.size)
    if(!shrink||temp.width<24||temp.height<24)break
-   const ratio=Math.max(.2,Math.min(.85,Math.sqrt(kb*1000/best.size)*.84))
+   const ratio=Math.max(.2,Math.min(.85,Math.sqrt(kb*unit/best.size)*.84))
    const next=box(Math.max(1,Math.floor(temp.width*ratio)),Math.max(1,Math.floor(temp.height*ratio)),t)
    pen(next).drawImage(c,0,0,next.width,next.height)
    if(temp!==c)temp.width=0
@@ -123,16 +123,16 @@ async function formJpeg(id:ID,f:File,c:HTMLCanvasElement,o:Config,t:Local):Promi
  const min=exact?o.kb:o.minKB
  if(!Number.isInteger(min)||min<0||!Number.isInteger(o.kb)||o.kb<1||o.kb>10000||min>o.kb)
    fail(t('Use whole KB from 1 to 10,000. Keep the minimum at or below the maximum.','1 से 10,000 KB तक पूर्ण अंक चुनें। न्यूनतम सीमा अधिकतम से ज़्यादा न हो।'))
- const ceiling=o.kb*1000
+ const ceiling=o.kb*o.unit
  if(exact&&f.size>=ceiling)fail(t('Your file is already this size or larger. Choose a higher target or use Compress image.','फ़ाइल पहले से इतनी या इससे बड़ी है। ज़्यादा साइज़ चुनें या इमेज छोटी करें।'))
  let blob=await encode(c,'jpeg',1)
- if(blob.size>ceiling)blob=(await targetJPEG(c,o.kb,false,t)).blob
- const gap=min*1000-blob.size
+ if(blob.size>ceiling)blob=(await targetJPEG(c,o.kb,false,t,o.unit)).blob
+ const gap=min*o.unit-blob.size
  if(gap>0){
    if(!exact&&!o.allowPadding)throw new SizeTargetError(t('At these dimensions the JPG is only ','इस आकार में JPG सिर्फ़ ')+blob.size+t(' bytes. Try a larger original, turn off trimming or allow JPEG padding if the form permits it.',' बाइट की है। बड़ी मूल फ़ाइल लें, किनारे काटना बंद करें या अनुमति होने पर JPEG पैडिंग चुनें।'),blob.size)
-   blob=await extendJpeg(blob,min*1000)
+   blob=await extendJpeg(blob,min*o.unit)
  }
- if(blob.size<min*1000||blob.size>ceiling)throw new SizeTargetError(t('The JPG did not meet the size limits.','JPG का साइज़ सीमा में नहीं है।'),blob.size)
+ if(blob.size<min*o.unit||blob.size>ceiling)throw new SizeTargetError(t('The JPG did not meet the size limits.','JPG का साइज़ सीमा में नहीं है।'),blob.size)
  const info=c.width+' × '+c.height+' px · '+blob.size.toLocaleString('en-US')+t(' bytes',' बाइट')
  const notice=gap>0?gap.toLocaleString('en-US')+t(' bytes of JPEG padding added. The extra bytes do not add detail.',' बाइट JPEG पैडिंग जोड़ी गई। इससे नई बारीकियाँ नहीं जुड़तीं।'):t('No extra padding needed.','अतिरिक्त पैडिंग की ज़रूरत नहीं पड़ी।')
  return {blob,name:stem(f.name)+(exact?'-'+o.kb+'KB':'-signature')+'.jpg',info,notice}
@@ -147,12 +147,17 @@ export async function imageOutput(id:ID,f:File,o:Config,t:Local):Promise<Output>
    let w=c.width,h=c.height,blob:Blob
    const fmt=id==='signature'?(o.transparent?'png':'jpeg'):id==='photo'||id==='compress-image'?'jpeg':o.format
    if(id==='compress-image'||id==='photo'){
-     if(id==='compress-image'&&f.type==='image/jpeg'&&f.size<=o.kb*1000&&o.kb<=100000&&o.kb>=1&&new DataView(await f.slice(0,2).arrayBuffer()).getUint16(0)===0xffd8){
+     if(id==='compress-image'&&f.type==='image/jpeg'&&f.size>=o.minKB*o.unit&&f.size<=o.kb*o.unit&&o.kb<=100000&&o.kb>=1&&new DataView(await f.slice(0,2).arrayBuffer()).getUint16(0)===0xffd8){
        c.width=0
        return {blob:f,name:stem(f.name)+'.jpg',info:w+' × '+h+' px',notice:t('Already within the limit. Original kept.','पहले से सीमा के अंदर है। मूल फ़ाइल रखी गई है।')}
      }
-     const r=await targetJPEG(c,o.kb,id==='compress-image',t)
+     const r=await targetJPEG(c,o.kb,id==='compress-image',t,o.unit)
      blob=r.blob;w=r.w;h=r.h
+     if(o.minKB&&blob.size<o.minKB*o.unit){
+      if(!o.allowPadding||o.minKB*o.unit>10240000)throw new SizeTargetError(t('Below the minimum. Try a larger original or allow padding up to 10,000 KB when accepted.','साइज़ कम है। बड़ी मूल फ़ाइल लें या अनुमति हो तो 10,000 KB तक पैडिंग चुनें।'),blob.size,f)
+      blob=await extendJpeg(blob,o.minKB*o.unit)
+      return {blob,name:stem(f.name)+'-sized.jpg',info:w+' × '+h+' px',notice:t('Blank JPEG comments added to reach the minimum.','न्यूनतम के लिए JPG में खाली टिप्पणियाँ जोड़ी गईं।')}
+     }
    }else blob=await encode(c,fmt,o.quality/100)
    c.width=0
    return {blob,name:stem(f.name)+'-'+id+'.'+(fmt==='jpeg'?'jpg':fmt),info:w+' × '+h+' px'}
@@ -171,9 +176,15 @@ export function safeNames(a:Output[]){
  })
 }
 export async function runTool(id:ID,files:File[],o:Config,t:Local,progress:Progress){
+ if(o.minKB&&(!o.kb||o.minKB>o.kb||o.minKB<0||!Number.isInteger(o.minKB)))fail(t('Set a maximum at least as large as the minimum.','अधिकतम सीमा न्यूनतम से कम नहीं हो सकती।'))
  if(id.endsWith('pdf')||id==='combine-pdfs'||id==='pdf-to-images'){
    const {pdfOutput}=await import('./pdf')
-   return safeNames(await pdfOutput(id,files,o,t,progress))
+   const outputs=await pdfOutput(id,files,o,t,progress)
+   for(const [i,item] of outputs.entries())if(o.minKB&&item.blob.size<o.minKB*o.unit){
+    if(id==='compress-pdf'&&files[i].size>=o.minKB*o.unit&&files[i].size<=o.kb*o.unit){item.blob=files[i];continue}
+    throw new SizeTargetError(t('PDF below the minimum. Use a clearer scan or include the required pages.','PDF न्यूनतम से छोटी है। बेहतर स्कैन या ज़रूरी पन्ने लें।'),item.blob.size,id==='compress-pdf'?files[i]:undefined)
+   }
+   return safeNames(outputs)
  }
  const result:Output[]=[]
  for(const f of files){

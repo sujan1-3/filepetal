@@ -2,6 +2,13 @@ import {products} from './src/products.ts'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const sitemap=await readFile('dist/sitemap.xml','utf8')
+const content=await readFile('dist/third-party.txt','utf8')
+assert.match(content,/MODNet/)
+assert.match(content,/FFmpeg/)
+for(const [,path] of content.matchAll(/https:\/\/filepetal\.online(\/licenses\/[^\s]+)/g))assert.ok((await readFile('dist'+path)).length>100,path)
+for(const path of ['pdf-offline.js','models/u2netp.onnx','models/modnet-int8.onnx','models/ort-wasm-simd-threaded.wasm','models/x2/model.json','models/x4/model.json','media/ffmpeg-core.wasm',...['eng','hin','mar','ben','tam','tel','guj'].map(l=>'ocr/'+l+'.traineddata')]){
+ assert.ok((await readFile('dist/'+path)).length>300,path)
+}
 const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]))
 const all=new Set(pages.map(u=>u.pathname)),titles=new Set()
 const expected=262+products.length*2
@@ -88,6 +95,14 @@ for(const [index,url] of pages.entries()){
    assert.ok(localized[index].includes('<xhtml:link rel="alternate" hreflang="'+l+'" href="'+url.origin+path+'"/>'),url.href)
    assert.ok(all.has(path))
  }
+ const product=products.find(([id])=>en==='/'+id+'/')
+ if(product&&product[0]!=='upsc-triple-signature'){
+  assert.ok(body.includes('class="job-files')||body.includes('class="panel job-files'),url.href+' file picker')
+  assert.match(body,/<input [^>]*type="file"/,url.href)
+  const guide=body.match(/<section class="tool-guide job-guide">(.*?)<\/section>/s)?.[1]||''
+  assert.equal((guide.match(/<li>/g)||[]).length,3,url.href+' steps')
+  assert.match(guide,/<h3>.+<\/h3>/,url.href+' FAQ')
+ }
  titles.add(html.match(/<title>([^<]+)<\/title>/)[1])
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])
  if(schema.mainEntity?.['@type']==='WebApplication'){
@@ -128,6 +143,7 @@ for(const [index,url] of pages.entries()){
  for(const [_,path] of html.matchAll(/<a [^>]*href="([^"]+)"/g)){
    if(new URL(path,url).origin===url.origin){
      const local=new URL(path,url).pathname
+     if(local==='/third-party.txt')continue
      if(/^\/blanks\/(w9|ds11|misc)\.pdf$/.test(local)){
        const blank=await readFile('dist'+local)
        assert.equal(blank.subarray(0,5).toString(),'%PDF-')

@@ -1,7 +1,8 @@
+import {BatchArea} from './BatchArea'
 import {lazy,Suspense,useEffect,useRef,useState,type MouseEvent} from 'react'
 import {infoPages,mainExams,mainTools,presets,publicSize} from './pages'
 import './reading.css'
-import {isProduct} from './products'
+import {isProduct,sourceRoute,fileOnly} from './products'
 import {Related} from './Related'
 import {Proof} from './Proof'
 import {directoryGroups,directories} from './directoryGroups'
@@ -105,14 +106,19 @@ export function App({initialPath}:{initialPath:string}){
   setFav(next);try{localStorage.setItem('petal-stars',JSON.stringify(next))}catch{warnStorage(t('Favorites are available for this visit only.','पसंदीदा टूल सिर्फ़ इस सत्र तक रहेंगे।'))}
  }
  function receive(a:File[]){
-  if(a.length===1&&officeFile(a[0].name))return navigate(b(officeFile(a[0].name)),a)
+  const direct=sourceRoute(a[0]?.name||'')
+  if(direct&&a.every(f=>sourceRoute(f.name)===direct))return navigate(b(direct),a)
+  const office=a.length&&officeFile(a[0].name)
+  if(a.length===1&&office)return navigate(b(office),a)
+  if(a.length>1&&officeFile(a[0].name)&&a.every(f=>officeFile(f.name)===officeFile(a[0].name)))return navigate(b('batch-tools'),a)
   if(a.some(f=>officeFile(f.name)))return error(t('Open one Office document at a time.','एक बार में एक Office दस्तावेज़ खोलें।'))
+  if(a.length>1&&a.every(f=>/\.(heic|heif|avif|jxl|webp|jpg|jpeg|png)$/i.test(f.name))&&a.some(f=>/\.(heic|heif|avif|jxl)$/i.test(f.name)))return navigate(b('batch-tools'),a)
   if(a.length&&a.every(isHeic))return navigate(b('heic-to-jpg'),a)
   const problem=kindCheck(a,t)
   error(problem)
   if(!problem){select(a);setPopup('pick')}
  }
- const choices=tools.filter(x=>!home||tab==='all'||(tab==='star'?fav.includes(x.id):['remove-metadata','redact-pdf','watermark-pdf','upload-check','scan-cleanup'].includes(x.id)))
+ const choices=tools.filter(x=>!home||tab==='all'||(tab==='star'?fav.includes(x.id):['remove-metadata','redact-pdf','mask-aadhaar','protect-pdf','watermark-pdf','upload-check','scan-cleanup'].includes(x.id)))
  const browse=tab==='all'&&!query.trim()
  const toggle=(id:Tab)=>{setTab(tab===id?'all':id);search('')}
  const matches=findTools(choices,home?query:'')
@@ -149,7 +155,7 @@ export function App({initialPath}:{initialPath:string}){
  const studioTitle=t('Studio: exam pack','स्टूडियो: परीक्षा पैक')
  const studioBtn=<a title={studioTitle} aria-label={studioTitle} href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav">{t('Studio','स्टूडियो')}<span>{t(': exam pack',': परीक्षा पैक')}</span></a>
  const types=Array.from(new Set(pending.map(f=>validType(f))))
- const fit=tools.filter(a=>a.id!==slug&&!formId(a.id)&&!officeInputs[a.id]&&a.id!=='heic-to-jpg'&&pending.every(f=>matching(a.id,f))&&(types.length===1&&types[0]===a.kind||flexible(a.id)||a.id==='combine-pdfs')&&(extra(a.id)?pending.length<=limit(a.id):pending.length===1||!oneOnly(a.id)))
+ const fit=tools.filter(a=>a.id!==slug&&!formId(a.id)&&(!(isProduct(a.id)&&fileOnly[a.id])||a.id==='webp-to-jpg'&&pending.every(f=>/\.webp$/i.test(f.name))||a.id==='krutidev-to-unicode'&&pending.every(f=>validType(f)==='pdf'))&&!officeInputs[a.id]&&a.id!=='heic-to-jpg'&&pending.every(f=>matching(a.id,f))&&(types.length===1&&types[0]===a.kind||flexible(a.id)||a.id==='combine-pdfs')&&(a.id==='scan-to-pdf'?true:extra(a.id)?pending.length<=limit(a.id):pending.length===1||!oneOnly(a.id)))
  const CardHeading=hub&&hub.id!==directories.popular?'h2':'h3'
  const cards=(hits:typeof matches)=> <div className="cards">{hits.map(hit=>{const tool=hit.tool,url=resultPath(hit,t);return <article className="card" key={tool.id}>
  <a href={url} onClick={follow(url)}><Glyph tool={tool}/><CardHeading>{resultName(hit,t)}</CardHeading><p>{tool.description}</p></a>
@@ -186,7 +192,7 @@ export function App({initialPath}:{initialPath:string}){
  <h1>{t('Free PDF & ','मुफ़्त PDF और ')}<span>{t('image tools','इमेज टूल')}</span></h1>
  <p><span className="intro-long">{t('Resize a signature, compress a PDF or prepare a form right in your browser. Choose from '+toolCount+' tools and 3 forms.','अपने ब्राउज़र में हस्ताक्षर का आकार बदलें, PDF छोटी करें या फ़ॉर्म भरें। '+toolCount+' टूल और 3 फ़ॉर्म में से चुनें।')}</span>
  <span className="intro-short">{t('Prepare photos, signatures and PDFs with '+toolCount+' tools and 3 forms.','फ़ोटो, हस्ताक्षर और PDF के लिए '+toolCount+' टूल और 3 फ़ॉर्म।')}</span></p>
- <Drop home accepts={accept()+','+heicAccept+','+officeAccept} t={t} onFiles={receive}><span className="formats">PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, HEIC</span></Drop>
+ <Drop home accepts={accept()+','+heicAccept+','+officeAccept+',.avif,.jxl,.mov,.mp4,.webm,.m4v,.txt,.zip'} t={t} onFiles={receive}><span className="formats">PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, HEIC</span></Drop>
  <Alert text={err}/>
  </div><Proof t={t} open={(file,kb)=>{
    const page=publicSize('compress-image',kb)
@@ -224,13 +230,14 @@ export function App({initialPath}:{initialPath:string}){
  {sizePage&&baseTool&&<><a href={b(baseTool.id)}>{baseTool.title}</a><span>/</span></>}
  {isExam?exam?.name||t('Exams','परीक्षाएँ'):isGuide?lesson?.short||library(t).title:hub?hub.title:place?<><a href={b('passport-photo')} onClick={follow(b('passport-photo'))}>{tool?.title}</a><span>/</span>{countries(t).find(c=>c.id===place)?.name}</>:studio?t('Studio','स्टूडियो'):tool?.title}
  <button className="fine assurance" onClick={()=>setPopup('privacy')}><ShieldCheck size={15}/>{assurance}</button></nav>
- <Alert text={err}/>{info?<Suspense fallback={null}><Information page={info} lang={lang} t={t}/></Suspense>:sizePage&&tool?
+ <Alert text={err}/><BatchArea key={path} tool={tool} lang={lang} t={t} choose={choose} enable={!!tool||studio}>{info?<Suspense fallback={null}><Information page={info} lang={lang} t={t}/></Suspense>:sizePage&&tool?
  <Workspace key={slug} preset={'#kb='+sizePage.kb} tool={tool} t={t} initial={files} onReset={()=>choose([])} dedicated/>:
  isExam?<Exams key={slug} exam={exam} lang={lang} t={t}/>:isGuide?<Guides key={slug} lesson={lesson} t={t}/>:hub?<section className="collection">
  <div className="tool-guide"><img className="guide-picture" width="1200" height="630" src={artName(hub.id,lang)} alt=""/><div><h1>{hub.title}</h1><p>{hub.description}</p><p className="note">{hub.tip}</p></div></div>
  {hub.id===directories.exams&&<nav className="guide-links">{examsLink}{studioBtn}</nav>}
  {hub.id===directories.popular?grouped():cards(hub.tools.map(id=>byId.get(id)!))}
  <nav className="other-collections">{collectionNav}</nav></section>:tool&&isProduct(tool.id)?<Suspense fallback={<p role="status">{t('Opening tool…','टूल खुल रहा है…')}</p>}><ProductPage key={tool.id} tool={tool} id={tool.id} t={t} lang={lang} initial={files} onReset={()=>choose([])}/></Suspense>:tool&&formId(tool.id)?<Forms key={tool.id} t={t} tool={tool}/>:tool&&isOffice(tool.id)?<Office key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool&&extra(tool.id)?<Lab key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?.id==='passport-photo'?<Passport place={place} lang={lang} t={t} initial={files} onReset={()=>choose([])} route={href=>{if(href!==path)history.pushState(null,'',href);setPath(href);close()}}/>:tool&&['edit-pdf','sign-pdf','add-image-to-pdf','watermark-pdf','page-numbers'].includes(tool.id)?<PdfPro key={tool.id} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:tool?<Workspace preset={preset} key={tool.id+preset} tool={tool} t={t} initial={files} onReset={()=>choose([])}/>:<Studio t={t} initial={files} onReset={()=>choose([])}/>}
+ </BatchArea>
  {!place&&(sizePage||mainTools.includes(slug))&&<Suspense fallback={null}><ToolReading slug={slug} lang={lang} t={t}/></Suspense>}
  {exam&&mainExams.includes(exam.id)&&<Suspense fallback={null}><ExamReading exam={exam} lang={lang} t={t}/></Suspense>}
  {(tool||studio)&&<Related slug={slug} id={tool?.id||'studio'} lang={lang} t={t}/>}

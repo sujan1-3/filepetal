@@ -1,3 +1,4 @@
+import {buildOffline} from './offline-pack.mjs'
 import fs from 'node:fs/promises'
 import sharp from 'sharp'
 import {writeIcons} from './site-icons.mjs'
@@ -71,22 +72,34 @@ try {
  const missing=await fs.readFile('not-found.html','utf8')
  await fs.writeFile('dist/404.html',missing.replace('<!-- site-styles -->',template.match(/<link [^>]*rel="stylesheet"[^>]*>/g)?.join('\n')||''))
  for (const dir of ['cmaps','standard_fonts','wasm','iccs']) await fs.cp('node_modules/pdfjs-dist/'+dir,'dist/reader/'+dir,{recursive:true})
+ // All optional processing runtimes are served from FilePetal, only when their tool runs.
+ await fs.mkdir('dist/models',{recursive:true})
+ for(const fmt of ['mjs','wasm']){
+  const file='ort-wasm-simd-threaded.'+fmt
+  await fs.copyFile('node_modules/onnxruntime-web/dist/'+file,'dist/models/'+file)
+ }
+ for(const scale of ['x2','x4'])await fs.cp('node_modules/@upscalerjs/esrgan-slim/models/'+scale,'dist/models/'+scale,{recursive:true})
+ for(const filename of await fs.readdir('node_modules/@tensorflow/tfjs-backend-wasm/dist')){
+  if(filename.endsWith('.wasm'))await fs.copyFile('node_modules/@tensorflow/tfjs-backend-wasm/dist/'+filename,'dist/models/'+filename)
+ }
+ await fs.cp('node_modules/@ffmpeg/core/dist/esm','dist/media',{recursive:true})
  await fs.mkdir('dist/ocr',{recursive:true})
  await fs.copyFile('node_modules/tesseract.js/dist/worker.min.js','dist/ocr/worker.min.js')
  for(const variant of ['','-simd','-relaxedsimd']){
    const file='tesseract-core'+variant+'-lstm.wasm.js'
    await fs.copyFile('node_modules/tesseract.js-core/'+file,'dist/ocr/'+file)
  }
- for(const lang of ['eng','hin']){
+ for(const lang of ['eng','hin','mar','ben','tam','tel','guj']){
    const data=await fs.readFile('node_modules/@tesseract.js-data/'+lang+'/4.0.0_best_int/'+lang+'.traineddata.gz')
    await fs.writeFile('dist/ocr/'+lang+'.traineddata',gunzipSync(data))
  }
  await fs.mkdir('dist/licenses',{recursive:true})
- for(const pkg of ['docx','docx-to-pdf-wasm','pptx-browser','pptxgenjs','@e965/xlsx','jszip','nanoid','@fontsource-variable/dm-sans','@fontsource-variable/noto-sans-devanagari','pdfjs-dist','pdf-lib','fflate','react','react-dom','scheduler','lucide-react','@pdf-lib/standard-fonts','@pdf-lib/upng','pako','tslib','exifr','tesseract.js','tesseract.js-core','heic-to','wasm-feature-detect','@tesseract.js-data/eng','@tesseract.js-data/hin']){
+ for(const pkg of ['@neslinesli93/qpdf-wasm','@kovapdf/krutidev-unicode','@jsquash/avif','@jsquash/jxl','jsqr','@upscalerjs/esrgan-slim','@tensorflow/tfjs','@tensorflow/tfjs-backend-wasm','@tensorflow/tfjs-core','@tensorflow/tfjs-layers','onnxruntime-common','onnxruntime-web','@ffmpeg/core','@ffmpeg/ffmpeg','docx','docx-to-pdf-wasm','pptx-browser','pptxgenjs','@e965/xlsx','jszip','nanoid','@fontsource-variable/dm-sans','@fontsource-variable/noto-sans-devanagari','pdfjs-dist','pdf-lib','fflate','react','react-dom','scheduler','lucide-react','@pdf-lib/standard-fonts','@pdf-lib/upng','pako','tslib','exifr','tesseract.js','tesseract.js-core','heic-to','wasm-feature-detect','@tesseract.js-data/eng','@tesseract.js-data/hin','@tesseract.js-data/mar','@tesseract.js-data/ben','@tesseract.js-data/tam','@tesseract.js-data/tel','@tesseract.js-data/guj']){
   const p='node_modules/'+pkg
   const license=(await fs.readdir(p)).find(f=>/^licen[sc]e(\.md|\.txt)?$/i.test(f))
   if(license)await fs.copyFile(p+'/'+license,'dist/licenses/'+pkg.replaceAll('/','_')+'.txt')
  }
- await fs.writeFile('dist/licenses/sources.txt','FilePetal uses heic-to 1.6.7 under LGPL-3.0 (https://github.com/hoppergee/heic-to, https://registry.npmjs.org/heic-to/-/heic-to-1.6.7.tgz), built on libheif (https://github.com/strukturag/libheif). The HEIC module is loaded separately for conversion. Tesseract.js and the English and Hindi OCR data come from https://github.com/naptha/tesseract.js and https://github.com/tesseract-ocr/tessdata_fast (Apache 2.0).')
+ await fs.writeFile('dist/licenses/sources.txt','FilePetal uses heic-to 1.6.7 under LGPL-3.0 (https://github.com/hoppergee/heic-to, https://registry.npmjs.org/heic-to/-/heic-to-1.6.7.tgz), built on libheif (https://github.com/strukturag/libheif). The HEIC module is loaded separately for conversion. Tesseract.js and all seven OCR language data sets come from https://github.com/naptha/tesseract.js and https://github.com/tesseract-ocr/tessdata_fast (Apache 2.0).')
+ await buildOffline(assets)
  console.log('Prepared '+urls.length+' static pages with local fonts, PDF support files and license notices.')
 } finally {await server.close()}

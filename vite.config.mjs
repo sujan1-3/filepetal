@@ -1,6 +1,7 @@
 import {defineConfig} from 'vite'
 export default defineConfig({
- optimizeDeps:{exclude:['pptx-browser']},
+ worker:{format:'es'},
+ optimizeDeps:{exclude:['pptx-browser','@jsquash/avif','@jsquash/jxl','@ffmpeg/ffmpeg']},
  plugins:[{
   name:'filepetal-local-fonts',enforce:'pre',
   transform(code,id){

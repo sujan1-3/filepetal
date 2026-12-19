@@ -37,7 +37,7 @@ const en:Record<string,LessonCopy>={
   "The cited section gives the file type and KB range. Avoid borrowing a banking exam frame. Keep the full handwritten mark and follow any additional on-screen instruction for your session."
  ],
  "ibps":[
-  "How to prepare both files for IBPS PO",
+  "Prepare your IBPS PO photo, signature, thumb and declaration",
   "Open the photo tab first. Choose a recent portrait and align it inside the preferred frame. Leave the whole face visible. Check the new JPG before switching to the signature tab.",
   "Write in black ink on white paper. Keep stray marks out of the scan so that the writing uses the available space. The signature frame is much wider than it is tall.",
   "Keep the two downloads together and review each separately. The live camera step still happens on the application site. Check the annex for any other files that your application requires.",
@@ -160,7 +160,7 @@ const hi:Record<string,LessonCopy>={
   "दिए भाग में फ़ॉर्मैट और KB की सीमा है। किसी बैंक परीक्षा का फ़्रेम अपने आप लागू न मानें। पूरी लिखावट बचाएँ और अपने सत्र की स्क्रीन के अतिरिक्त निर्देश देखें।"
  ],
  "ibps":[
-  "IBPS PO के दोनों चित्र कैसे बनाएँ",
+  "IBPS PO की चारों फ़ाइलें कैसे बनाएँ",
   "पहले फ़ोटो वाला टैब खोलें। हाल का पोर्ट्रेट चुनकर सुझाए फ़्रेम में रखें। पूरा चेहरा दिखना चाहिए। हस्ताक्षर के टैब पर जाने से पहले नई JPG जाँच लें।",
   "सफ़ेद कागज़ पर काली स्याही से लिखें। स्कैन में बाहरी निशान न आने दें ताकि उपलब्ध जगह लिखावट को मिले। हस्ताक्षर के फ़्रेम की चौड़ाई ऊँचाई से बहुत ज़्यादा है।",
   "दोनों डाउनलोड साथ रखें और अलग-अलग जाँचें। लाइव कैमरे का चरण आवेदन साइट पर होगा। बाकी ज़रूरी फ़ाइलों के लिए अनुलग्नक देखें।",

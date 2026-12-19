@@ -8,7 +8,7 @@ import {SizeTargetError,imageOutput,defaults,fail,message,sample,safeNames} from
 
 type Rule={kind:'photo'|'jpg'|'pdf',label:string,w:number,h:number,kb:number,min:number}
 type Row=Rule&{file?:File}
-type Template={name:string,rules:Rule[]}
+type Template={name:string,rules:Rule[],unit?:1000|1024}
 const key='filepetal-recipes-v1'
 const blank=(kind:Row['kind'],n=1):Rule=>({kind,label:kind==='photo'?'photo':kind==='pdf'?'document-'+n:'image-'+n,w:kind==='photo'?350:0,h:kind==='photo'?450:0,kb:kind==='photo'?50:kind==='pdf'?200:100,min:0})
 const basic=():Row[]=>[blank('photo'),{...blank('jpg'),label:'signature',kb:50},{...blank('pdf'),label:'document'}]
@@ -28,6 +28,7 @@ function rules(input:string,t:Local):Row[]{
  })
 }
 export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>void}){
+ const [unit,bytes]=useState<1000|1024>(1000),[pad,padding]=useState(false)
  const [miss,setMiss]=useState<{row:Row,bytes:number}>()
  const [rows,setRows]=useState<Row[]>(()=>initial.length?fromFiles(initial):basic())
  const [name,setName]=useState(''),[templates,save]=useState<Template[]>([])
@@ -49,7 +50,7 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
    if(templates.some(m=>m.name===name.trim())){error(t('Choose a different template name.','दूसरा नाम चुनें।'));return}
    if(!validRows())return
    const clean=rows.map(({kind,label,kb,min,w,h})=>({kind,label,kb,min,w,h}))
-   if(store([...templates,{name:name.trim(),rules:clean}])){say(t('Template saved on this device.','इसी डिवाइस पर टेम्पलेट सेव हुआ।'));setName('');error('')}
+   if(store([...templates,{name:name.trim(),rules:clean,unit}])){say(t('Template saved on this device.','इसी डिवाइस पर टेम्पलेट सेव हुआ।'));setName('');error('')}
  }
  function validRows(){
   const positive=(n:number)=>Number.isInteger(n)&&n>0&&n<=100000
@@ -63,7 +64,7 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
   if(problem||files.length!==1){error(problem||t('Add one file to each row.','हर पंक्ति में एक फ़ाइल दें।'));return}
   edit(i,{file:files[0]})
  }
- function clear(){onReset();change(basic());setName('');text('')}
+ function clear(){bytes(1000);padding(false);onReset();change(basic());setName('');text('')}
  const demo=async()=>{
   progress(t('Loading samples','नमूने लोड हो रहे हैं'))
   try{
@@ -84,13 +85,13 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
     item=r
     progress((i+1)+' / '+rows.length)
     const f=r.file!,id=r.kind==='photo'?'photo':'compress-image'
-    const output=r.kind==='pdf'?await (await import('./pdf')).reducePdf(f,r.kb,68,t,()=>{}):await imageOutput(id,f,{...defaults(id),width:r.w,height:r.h,kb:r.kb},t)
-    if(output.blob.size>r.kb*1000||output.blob.size<r.min*1000)throw new SizeTargetError(t('Outside the requested size range. Choose a different original or revise the range.','फ़ाइल तय सीमा से बाहर है। दूसरी फ़ाइल या सही सीमा चुनें।'),output.blob.size,f)
+    const output=r.kind==='pdf'?await (await import('./pdf')).reducePdf(f,r.kb,68,t,()=>{},unit):await imageOutput(id,f,{...defaults(id),width:r.w,height:r.h,kb:r.kb,minKB:r.min,allowPadding:pad,unit},t)
+    if(output.blob.size>r.kb*unit||output.blob.size<r.min*unit)throw new SizeTargetError(t('Outside the requested size range. Choose a different original or revise the range.','फ़ाइल तय सीमा से बाहर है। दूसरी फ़ाइल या सही सीमा चुनें।'),output.blob.size,f)
     all.push({...output,name:stem(r.label)+(r.kind==='pdf'?'.pdf':'.jpg')})
    }
    const items=safeNames(all)
    const entries=items.map((r,i)=>[r.name,r.blob.size+' B',rows[i].min+'–'+rows[i].kb+' KB',r.info,t('Size passed','साइज़ सही है')].join('  |  '))
-   setReport(['FilePetal Studio',new Date().toISOString(),t('1 KB = 1,000 bytes. Check appearance and portal rules manually.','1 KB = 1,000 बाइट। फ़ाइल और पोर्टल की शर्तें स्वयं जाँचें।'),'',...entries].join('\n'))
+   setReport(['FilePetal Studio',new Date().toISOString(),'1 KB = '+unit+' B · '+t('Check appearance and portal rules manually.','फ़ाइल और पोर्टल की शर्तें स्वयं जाँचें।'),'',...entries].join('\n'))
    setOut(items)
   }catch(e){
    if(e instanceof SizeTargetError&&item?.file)setMiss({row:item,bytes:e.bytes})
@@ -123,20 +124,22 @@ export function Studio({initial,t,onReset}:{initial:File[],t:Local,onReset:()=>v
  </div>
  <aside className="studio-side"><div className="panel stack">
  <img className="studio-diagram" width="1200" height="630" src={'/diagrams/'+t('en','hi')+'/studio.svg'} alt={t('Image and PDF checklist to ZIP','इमेज और PDF से ZIP')}/><h2>{t('Prepare your pack','पैक तैयार करें')}</h2>
- <p className="note">{t('Exact pixels use a center crop. Large PDFs are flattened into images and may lose selectable text, links and signatures. 1 KB = 1,000 bytes.','तय पिक्सेल वाली फ़ोटो बीच से कटेगी। बड़ी PDF इमेज बनेंगी। टेक्स्ट चयन, लिंक और हस्ताक्षर हट सकते हैं। 1 KB = 1,000 बाइट।')}</p>
+ <p className="note">{t('Exact pixels use a center crop. Large PDFs are flattened into images and may lose selectable text, links and signatures.','तय पिक्सेल वाली फ़ोटो बीच से कटेगी। बड़ी PDF इमेज बनेंगी। टेक्स्ट चयन, लिंक और हस्ताक्षर हट सकते हैं।')}</p>
+ <Select label={t('Bytes per KB','प्रति KB बाइट')} value={String(unit)} opts={[['1000','1,000'],['1024','1,024']]} change={v=>{bytes(v==='1024'?1024:1000);change(rows)}}/>
+ {rows.some(r=>r.kind!=='pdf'&&r.min>0)&&<label className="pack-check"><input type="checkbox" checked={pad} onChange={e=>{padding(e.target.checked);change(rows)}}/>{t('Allow JPG padding if the form accepts it','फ़ॉर्म में अनुमति हो तो JPG पैडिंग जोड़ें')}</label>}
  <span className="fine"><CheckCircle2 size={17}/>{rows.filter(r=>!!r.file).length} / {rows.length} {t('files selected','फ़ाइलें चुनी गईं')}</span>
- {miss?.row.file&&<SizeResult t={t} before={miss.row.file.size} after={miss.bytes} limit={{min:miss.row.min,max:miss.row.kb}} attempt/>}
+ {miss?.row.file&&<SizeResult t={t} before={miss.row.file.size} after={miss.bytes} limit={{min:miss.row.min,max:miss.row.kb,unit}} attempt/>}
  <Alert text={err}/>
  <button className="button primary full" disabled={!rows.length||!!busy} onClick={run}>{busy?<><LoaderCircle size={19} className="spin"/>{busy}</>:<><FileCheck2 size={18}/>{t('Prepare & check','बनाएँ और जाँचें')}</>}</button>
  <button className="text-btn" onClick={demo}><FlaskConical size={17}/>{t('Load sample pack','नमूना पैक खोलें')}</button>
  <span className="fine"><ShieldCheck size={16}/>{t('Files stay on your device','फ़ाइलें आपके डिवाइस पर रहेंगी')}</span></div>
  <div className="panel stack"><h2>{t('Reusable templates','अपने टेम्पलेट')}</h2>
  <p className="note">{t('Only settings and labels are saved here. Use generic names on shared devices.','सिर्फ़ सेटिंग और नाम इसी ब्राउज़र में सेव होते हैं। साझा डिवाइस पर निजी नाम न डालें।')}</p>
- {templates.map(m=><div className="saved" key={m.name}><button className="text-btn" onClick={()=>change(m.rules)}>{m.name}</button><button className="remove round" onClick={()=>store(templates.filter(v=>v!==m))} aria-label={t('Delete template ','टेम्पलेट हटाएँ ')+m.name}><Trash2 size={16}/></button></div>)}
+ {templates.map(m=><div className="saved" key={m.name}><button className="text-btn" onClick={()=>{bytes(m.unit===1024?1024:1000);padding(false);change(m.rules)}}>{m.name}</button><button className="remove round" onClick={()=>store(templates.filter(v=>v!==m))} aria-label={t('Delete template ','टेम्पलेट हटाएँ ')+m.name}><Trash2 size={16}/></button></div>)}
  <label className="field">{t('Template name','टेम्पलेट का नाम')}<input maxLength={48} value={name} onChange={e=>setName(e.target.value)} placeholder={t('College application','कॉलेज आवेदन')}/></label>
  <button className="button soft" onClick={remember}><Save size={17}/>{t('Save template','टेम्पलेट सेव करें')}</button>
  {info&&<p className="note" role="status">{info}</p>}</div></aside>
  </fieldset>
- {!!outputs.length&&<Exports sources={rows.map(r=>r.file!)} limits={rows.map(r=>({min:r.min,max:r.kb}))} results={outputs} t={t} onClear={clear} report={report} zipName="FilePetal-pack.zip"/>}
+ {!!outputs.length&&<Exports sources={rows.map(r=>r.file!)} limits={rows.map(r=>({min:r.min,max:r.kb,unit}))} results={outputs} t={t} onClear={clear} report={report} zipName="FilePetal-pack.zip"/>}
  </>
 }

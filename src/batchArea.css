@@ -1,0 +1,20 @@
+.batch-area{margin:0 0 13px;border-bottom:1px solid var(--line);padding-bottom:12px;scroll-margin-top:90px}
+.batch-area summary,.batch-collect,.batch-collect button,.batch-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.batch-area summary{list-style:none;color:var(--muted);font-size:.88rem;font-weight:600;cursor:pointer;width:fit-content}
+.batch-area summary::-webkit-details-marker{display:none}
+.batch-area summary::after{content:"+";font-size:1.1rem}
+.batch-area[open] summary::after{content:"−"}
+.batch-area[open] summary,.batch-area summary:hover{color:var(--ink)}
+.batch-body{display:grid;justify-items:start;gap:10px;margin-top:12px;padding:14px 16px;border-radius:12px;background:#f6f7fa}
+.batch-body :is(p,small,span){overflow-wrap:anywhere;min-width:0;margin:0}
+.batch-body>*,.batch-buttons{max-width:100%}
+.batch-body .button{white-space:normal;min-height:42px;height:auto}
+.batch-body ul{list-style:none;padding:0;margin:0;max-height:170px;overflow-y:auto;width:100%}
+.batch-body li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;border-bottom:1px solid var(--line)}
+.batch-pick{position:relative;overflow:hidden;cursor:pointer}
+.batch-pick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.batch-pick:focus-within{outline:2px solid currentColor;outline-offset:3px}
+.batch-body a{font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.batch-collect{margin-top:14px}
+.batch-collect .text-btn{font-size:.93rem;min-height:34px}
+.batch-collect small,.batch-body small{color:var(--muted)}

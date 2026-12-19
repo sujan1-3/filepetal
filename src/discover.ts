@@ -2,6 +2,29 @@ import {catalog,translate,type Tool,type ID} from './catalog'
 import {countries} from './countries'
 
 const aliases:Partial<Record<ID,string>>={
+ 'webp-to-jpg':'webp jpeg webp2jpg वेबपी',
+ 'avif-to-jpg':'avif jpeg avif2jpg एवीआईएफ',
+ 'jxl-to-jpg':'jxl jpeg xl jxl2jpg जेपीईजी एक्सएल',
+ 'mov-to-mp4':'iphone video mov file converter mp4',
+ 'mp4-to-gif':'make gif from video animated gif generator',
+ 'photo-name-date':'photo name date strip stamp photograph नाम और तारीख',
+ 'photo-signature-joiner':'combine photo with signature join merge name sign',
+ 'passport-photo-print-sheet':'passport photo print sheet 4x6 a4 300 dpi 8 photos 30 copies',
+ 'batch-tools':'bulk batch convert zip all files many at once multiple',
+ 'upsc-triple-signature':'upsc three signatures black ink triple stack sign तीन हस्ताक्षर',
+ 'remove-background':'remove bg cutout white light blue passport transparent background',
+ 'mask-aadhaar':'aadhar adhar aadhaar pan mask first 8 digits QR redact',
+ 'remove-aadhaar-pdf-password':'aadhar adhar e aadhaar unlocked offline known password',
+ 'protect-pdf':'password encryption aes lock security',
+ 'unlock-pdf':'remove password security decrypt bank statement',
+ 'workflows':'pipeline scan ocr compress protect tools together automate',
+ 'whatsapp-chat-to-pdf':'chat evidence pack section 63 bsa transcript txt zip',
+ 'notes-to-pdf-for-whatsapp':'CBSE board class notes pdf share whatsapp',
+ 'krutidev-to-unicode':'kruti dev mangal unicode hindi कृतिदेव converter',
+ 'fill-pdf':'fill forms scan date tick sign checkbox type anywhere flatten',
+ 'ai-image-upscaler':'enhance photo 2x 4x image enlarger super resolution',
+ 'id-card-print':'aadhaar voter ID PAN A4 print',
+ 'compress-video-for-whatsapp':'video size reducer 100 MB HD WhatsApp mp4',
  'merge-pdf':'merge pdfs join pdf join documents combine pdf pdf jodo जोड़ना milao ek sath',
  'combine-pdfs':'combine files pdf jpg png join pictures and pdf mixed',
  'split-pdf':'separate pdf pages extract page cut alag karo',
@@ -34,13 +57,14 @@ const normalize=(s:string)=>s.normalize('NFKC').toLowerCase()
  .replace(/(\d)\s*(kb|mb|केबी|एमबी)/g,'$1 $2')
  .replace(/[^\p{L}\p{M}\d]+/gu,' ').trim().split(/\s+/).map(w=>Object.hasOwn(swaps,w)?swaps[w]:w).join(' ')
 function targetTool(phrase:string){
- const formats:Record<string,string>={images:'image',photos:'image',photo:'image',picture:'image','फोटो':'image','इमेज':'image',image:'image',pdf:'pdf',jpg:'jpg',png:'png',webp:'webp',pptx:'pptx',word:'word',excel:'excel',text:'text',heic:'heic',heif:'heic'}
+ const formats:Record<string,string>={images:'image',photos:'image',photo:'image',picture:'image','फोटो':'image','इमेज':'image',image:'image',pdf:'pdf',jpg:'jpg',png:'png',webp:'webp',avif:'avif',jxl:'jxl',mov:'mov',mp4:'mp4',gif:'gif',pptx:'pptx',word:'word',excel:'excel',text:'text',heic:'heic',heif:'heic'}
  const parts=phrase.split(' ').filter(k=>Object.hasOwn(formats,k)).map(k=>formats[k])
  if(parts.length!==2||parts[0]===parts[1]||/\b(add|insert|put|merge|combine|compress|sign|edit|paste|logo|watermark)\b/.test(phrase))return ''
  const [a,b]=parts
  if(a==='image'&&b==='pdf')return 'images-to-pdf'
  if(b==='image'&&a==='pdf')return 'pdf-to-images'
  if(['image','jpg','png','webp'].includes(a)&&b==='text')return 'ocr-pdf'
+ if(a==='webp'&&b==='jpg')return 'webp-to-jpg'
  if(['jpg','png','webp'].includes(a)&&['jpg','png','webp'].includes(b))return 'convert-image'
  if(a==='heic'&&['jpg','png'].includes(b))return 'heic-to-jpg'
  return a+'-to-'+b
@@ -69,6 +93,23 @@ export function findTools(pool:Tool[],raw:string){
  const q=normalize(raw.slice(0,120))
  const plain=pool.map(tool=>({tool,slug:tool.id as string,limit:0,score:0}))
  if(!q)return plain
+ // Specific tasks win over generic size / country matches.
+ const aadhaar=/aadh?aar|aadhar|adhar|आधार/.test(q)
+ const intent=
+   aadhaar&&/mask|redact|cover|hide|blur|qr|छिप|मास्क/.test(q)?'mask-aadhaar':
+   aadhaar&&/pass|unlock|open|offline|पासवर्ड|अनलॉक/.test(q)?'remove-aadhaar-pdf-password':
+   /(?:passport|पासपोर्ट)/.test(q)&&/print|sheet|4x6|4 x 6|a4|प्रिंट|शीट/.test(q)?'passport-photo-print-sheet':
+   /upsc|यूपीएससी/.test(q)&&/triple|sign|stack|तीन|हस्ताक्षर/.test(q)?'upsc-triple-signature':
+   /whatsapp|whats app|व्हाट्सऐप/.test(q)&&/chat|evidence|transcript|चैट|63/.test(q)?'whatsapp-chat-to-pdf':
+   /whatsapp|whats app|व्हाट्सऐप/.test(q)&&/notes|pdf|नोट्स/.test(q)?'notes-to-pdf-for-whatsapp':
+   /video|वीडियो|mp4/.test(q)&&/gif/.test(q)?'mp4-to-gif':
+   /video|वीडियो|mp4/.test(q)&&/compress|reduce|size|whatsapp|छोटा|mb/.test(q)?'compress-video-for-whatsapp':
+   /(?:jpeg|jpg) xl/.test(q)&&/jpg|jpeg/.test(q)?'jxl-to-jpg':
+   /(?:remove|change|white|blue|transparent|हटा|बदल)/.test(q)&&/background|\bbg\b|बैकग्राउंड/.test(q)?'remove-background':
+   /kruti|कृति देव|कृतिदेव/.test(q)?'krutidev-to-unicode':
+   /(?:photo|image|फोटो)/.test(q)&&/(?:join|merge|combine|जोड़|जोड)/.test(q)&&/sign|हस्ताक्षर/.test(q)?'photo-signature-joiner':''
+ const exact=plain.find(item=>item.tool.id===intent)
+ if(exact)return [{...exact,score:510}]
  const country=places.find(c=>c.names.some(n=>(' '+q+' ').includes(' '+n+' ')&&(n!=='in'||q==='in'||/visa|passport/.test(q))))
  const size=q.match(/(?:^| )(\d{1,6}) (kb|mb)(?: |$)/)
  const limit=size?readLimit('kb='+Number(size[1])*(size[2]==='mb'?1000:1)):0

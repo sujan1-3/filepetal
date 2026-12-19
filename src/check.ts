@@ -1,4 +1,4 @@
-import {openImage} from './engine'
+import {openImage,fail} from './engine'
 import {step,txt,type Job} from './labCore'
 import {view} from './pdf'
 function identify(buf:ArrayBuffer){
@@ -8,6 +8,7 @@ function identify(buf:ArrayBuffer){
 }
 export async function check(j:Job){
  const {t,files,o}=j,lines:string[]=[]
+ if(o.minKB&&o.kb&&o.minKB>o.kb)fail(t('The minimum is above the maximum.','न्यूनतम सीमा अधिकतम से ज़्यादा है।'))
  let pass=0
  for(const [index,f] of files.entries()){
   step(j,index+1,files.length)
@@ -16,7 +17,9 @@ export async function check(j:Job){
   const facts=[actual.toUpperCase(),f.size.toLocaleString('en-US')+' '+t('bytes','बाइट')]
   if(ext!==actual)issues.push(t('file extension mismatch','एक्सटेंशन अलग है'))
   if(o.format!=='any'&&actual!==o.format)issues.push(t('expected ','आवश्यक ')+o.format.toUpperCase())
-  if(o.kb&&f.size>o.kb*1000)issues.push(t('over ','सीमा से अधिक ')+o.kb+' KB')
+  facts.push(Number((f.size/o.unit).toFixed(2))+' KB · '+o.unit+' B/KB')
+  if(o.minKB&&f.size<o.minKB*o.unit)issues.push(t('below ','सीमा से कम ')+o.minKB+' KB')
+  if(o.kb&&f.size>o.kb*o.unit)issues.push(t('over ','सीमा से अधिक ')+o.kb+' KB')
   try{
    if(actual==='pdf'){
     const d=await view(f)

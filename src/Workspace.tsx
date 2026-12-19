@@ -6,13 +6,12 @@ import {SizeTargetError,defaults,runTool,openImage,frame,message,sample,encode,t
 import {Drop,Glyph,Alert,Exports,FileSymbol} from './ui'
 import {oneOnly} from './App'
 import {Guide} from './Guide'
-import {readLimit} from './discover'
 import {matching,shortcut} from './collections'
 import {jpgWithDensity} from './jpgSize'
 import {SizeControls,sizePreset,sizeControl} from './SizeControls'
 
 export function Field({label,value,change,min=1,max=10000,hint}:{label:string,value:number,change:(v:number)=>void,min?:number,max?:number,hint?:string}){
- return <label className="field">{label}<input type="number" required value={value||''} min={min} max={max} inputMode="numeric" step="1" placeholder={hint} onChange={e=>change(Number(e.target.value))}/></label>
+ return <label className="field">{label}<input type="number" required value={value||(min===0?0:'')} min={min} max={max} inputMode="numeric" step="1" placeholder={hint} onChange={e=>change(Number(e.target.value))}/></label>
 }
 export function Select({label,value,opts,change}:{label:string,value:string,opts:string[][],change:(v:string)=>void}){
  return <label className="field">{label}<select value={value} onChange={e=>change(e.target.value)}>{opts.map(([id,s])=><option value={id} key={id}>{s}</option>)}</select></label>
@@ -39,7 +38,6 @@ function PrintSize({o,t,update}:{o:Config,t:Local,update:(c:Partial<Config>)=>vo
 function ConfigPanel({id,toolId,t,o,update,count}:{id:ID,toolId:ID,t:Local,o:Config,update:(c:Partial<Config>)=>void,count:number}){
  const cm=toolId==='resize-image-in-cm'
  const isPhoto=id==='photo',isCrop=id==='crop-image',isResize=id==='resize-image',isPDF=id==='compress-pdf'
- const maxKB=t('Maximum size (KB)','अधिकतम साइज़ (KB)')
  return <>
  {(isResize||isPhoto||isCrop)&&<>
    {isPhoto&&<div className="chips">{[[350,450],[600,600],[200,230]].map(([w,h])=><button type="button" key={w} className={o.width===w&&o.height===h?'selected':''} onClick={()=>update({width:w,height:h})}>{w} × {h}</button>)}</div>}
@@ -52,8 +50,6 @@ function ConfigPanel({id,toolId,t,o,update,count}:{id:ID,toolId:ID,t:Local,o:Con
    </>}
  </>}
  {isPhoto&&<>
-   <Field label={maxKB} value={o.kb} max={100000} change={kb=>update({kb})}/>
-   <div className="chips">{[20,50,100,200,500].map(n=><button key={n} className={o.kb===n?'selected':''} onClick={()=>update({kb:n})} type="button">{n} KB</button>)}</div>
    <p className="note">{t('Exact dimensions, JPG output. Check framing and legibility against your form.','तय पिक्सेल में JPG बनेगी। फ़ॉर्म के अनुसार फ़ोटो जाँचें।')}</p>
  </>}
  {sizeControl(id)&&<SizeControls toolId={toolId} o={o} t={t} update={update} pages={count}/>}
@@ -121,7 +117,7 @@ function Sorter({i,count,t,sort,del,removed,rotate}:{i:number,count:number,t:Loc
 const start=(id:ID)=>({...defaults(id),...(id==='compress-pdf'?{quality:62}:{})})
 export function Workspace({initial,tool,t,onReset,preset='',dedicated=false}:{preset?:string,initial:File[],tool:Tool,t:Local,onReset:()=>void,dedicated?:boolean}){
  const {kind}=tool,id=shortcut(tool.id),mixed=id==='combine-pdfs',deleting=tool.id==='delete-pdf-pages'
- const limits=sizeControl(id)?sizePreset(id,preset):id==='photo'&&readLimit(preset)?{kb:readLimit(preset)}:{}
+ const limits=sizeControl(id)?sizePreset(id,preset):{}
  const dims=id==='resize-image'&&/^#px=([1-9]\d{0,4})x([1-9]\d{0,4})$/.exec(preset)
  const px=dims&&Number(dims[1])<=10000&&Number(dims[2])<=10000&&Number(dims[1])*Number(dims[2])<=24000000?{width:Number(dims[1]),height:Number(dims[2]),mode:'fill' as const}:null
  const cm=tool.id==='resize-image-in-cm'
@@ -142,7 +138,7 @@ export function Workspace({initial,tool,t,onReset,preset='',dedicated=false}:{pr
  const [checking,check]=useState(false)
  const single=oneOnly(id)
  const [miss,setMiss]=useState<SizeTargetError>()
- const target=o.kb>0&&(sizeControl(id)||id==='photo')?{max:o.kb,min:id==='increase-image-size-in-kb'?o.kb:o.minKB}:undefined
+ const target=o.kb>0&&sizeControl(id)?{max:o.kb,unit:o.unit,min:id==='increase-image-size-in-kb'?o.kb:o.minKB}:undefined
  const update=(c:Partial<Config>)=>{config(prev=>({...prev,...c}));setMiss(undefined);done([]);error('')}
  const replace=(a:File[])=>{set(a);setMiss(undefined);done([]);error('');if(!a.length){mark('');config(init());onReset()}}
  function add(a:File[]){

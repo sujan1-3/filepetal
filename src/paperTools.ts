@@ -6,7 +6,7 @@ import {addCanvas,duplex,pagePairs,sides,paper,pdf,step,txt,type Job} from './la
 const load=async(f:File)=>PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false})
 const sequence=(from:number,n:number)=>Array.from({length:n},(_,i)=>from+i)
 async function split(j:Job,source:PDFDocument){
- const {o,t,files}=j,limit=o.kb*1000,parts:Output[]=[],total=source.getPageCount()
+ const {o,t,files}=j,limit=o.kb*o.unit,parts:Output[]=[],total=source.getPageCount()
  if(!Number.isInteger(o.kb)||o.kb<1||o.kb>120000)fail(t('Set the limit in KB.','KB में सीमा चुनें।'))
  // Exponential search stays inexpensive even when the cap fits only a page or two.
  for(let start=0;start<total;){

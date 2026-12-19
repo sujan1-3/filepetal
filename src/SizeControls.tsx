@@ -7,19 +7,25 @@ import {shortcut} from './collections'
 import {readLimit} from './discover'
 import type {Config} from './engine'
 import './size.css'
+import './packs.css'
 
 const special=(id:ID)=>id==='increase-image-size-in-kb'||id==='signature-resizer'
-export const sizeControl=(id:ID)=>special(id)||['compress-image','compress-pdf','images-to-pdf'].includes(shortcut(id))
+export const sizeControl=(id:ID)=>special(id)||['compress-image','compress-pdf','images-to-pdf','photo'].includes(shortcut(id))
 export function sizePreset(id:ID,hash:string):Partial<Config>{
+ const params=new URLSearchParams(hash.replace(/^#/,''))
+ const unit=params.get('unit')==='1024'?1024 as const:1000 as const
+ const minimum=Number(params.get('min')||0)
+ hash=hash.replace(/&unit=(?:1024|1000)$/,'')
+ if(id!=='signature-resizer')hash=hash.replace(/&min=\d+$/,'')
  if(id==='signature-resizer'){
    const parsed=hash.match(/^#kb=([1-9]\d{0,4})&px=([1-9]\d{0,4})x([1-9]\d{0,4})&min=(\d{1,5})$/)
    if(parsed){
      const [,kb,width,height,minKB]=parsed.map(Number)
-     if(kb<=10000&&minKB<=kb&&width<=10000&&height<=10000&&width*height<=24000000)return {kb,width,height,minKB}
+     if(kb<=10000&&minKB<=kb&&width<=10000&&height<=10000&&width*height<=24000000)return {kb,width,height,minKB,unit}
    }
  }
  const kb=readLimit(hash,sizeCap(id))
- return kb?{kb}:{}
+ return kb?{kb,unit,minKB:Number.isInteger(minimum)&&minimum>0&&minimum<=kb?minimum:0}:{}
 }
 const sizeCap=(id:ID)=>special(id)?10000:id==='compress-pdf'?120000:100000
 
@@ -49,12 +55,12 @@ export function SizeControls({toolId,o,t,update,pages}:Props){
  const id=shortcut(toolId),sign=id==='signature-resizer',exact=id==='increase-image-size-in-kb'
  const pdf=id==='compress-pdf'||id==='images-to-pdf'
  const max=sizeCap(id)
- const valid=Number.isInteger(o.kb)&&o.kb>=1&&o.kb<=max&&(!sign||(
+ const valid=Number.isInteger(o.kb)&&o.kb>=1&&o.kb<=max&&o.minKB<=o.kb&&(!sign||(
    Number.isInteger(o.minKB)&&o.minKB>=0&&o.minKB<=o.kb&&
    Number.isInteger(o.width)&&Number.isInteger(o.height)&&Math.min(o.width,o.height)>0&&Math.max(o.width,o.height)<=10000&&o.width*o.height<=24000000
  ))
- const hash='#kb='+o.kb+(sign?'&px='+o.width+'x'+o.height+'&min='+o.minKB:'')
- const detail=(sign?o.width+' × '+o.height+' px  ·  ':'')+(sign&&o.minKB?o.minKB+'–':exact?'':'≤ ')+o.kb+' KB'
+ const hash='#kb='+o.kb+(sign?'&px='+o.width+'x'+o.height+'&min='+o.minKB:o.minKB?'&min='+o.minKB:'')+(o.unit===1024?'&unit=1024':'')
+ const detail=(sign?o.width+' × '+o.height+' px  ·  ':'')+(o.minKB?o.minKB+'–':exact?'':'≤ ')+o.kb+' KB'
  const input=(field:'width'|'height'|'kb'|'minKB',label:string,limit:number,optional=false)=>{
    return <label className="field">{label}<input type="number" required={!optional} value={o[field]||''} inputMode="numeric"
      min={optional?0:1} max={limit} step={1} placeholder={optional?t('Optional','वैकल्पिक'):''}
@@ -75,14 +81,18 @@ export function SizeControls({toolId,o,t,update,pages}:Props){
    })}</div>
   </div>}
   <div className="size-choices">
-   <div className={sign?'fields':'size-number'}>
-    {sign&&input('minKB',t('Minimum (KB)','न्यूनतम (KB)'),Math.min(o.kb,max),true)}
+   <div className={!exact?'fields':'size-number'}>
+    {!exact&&input('minKB',t('Minimum (KB)','न्यूनतम (KB)'),Math.min(o.kb,max),true)}
     {input('kb',maxLabel,max,pdf)}
    </div>
    <div className="chips">{(pdf?[0,...limits]:limits).map(kb=><button key={kb} type="button" className={o.kb===kb?'selected':''}
-    aria-pressed={o.kb===kb} onClick={()=>update({kb})}>{kb===0?(id==='images-to-pdf'?t('No limit','बिना सीमा'):t('Auto','अपने आप')):kb>=1000?kb/1000+' MB':kb+' KB'}</button>)}</div>
+    aria-pressed={o.kb===kb} onClick={()=>update({kb})}>{kb===0?(id==='images-to-pdf'?t('No limit','बिना सीमा'):t('Auto','अपने आप')):kb>=1000&&o.unit===1000?kb/1000+' MB':kb+' KB'}</button>)}</div>
   </div>
-  {sign&&o.minKB>0&&o.minKB>o.kb&&<p role="alert" className="note">{t('The minimum is higher than the maximum.','न्यूनतम साइज़ अधिकतम से बड़ा है।')}</p>}
+  <div className="pack-controls">
+   <label className="field pack-unit">{t('Bytes per KB','प्रति KB बाइट')}<select value={o.unit} onChange={e=>update({unit:Number(e.target.value)===1024?1024:1000})}><option value="1000">1,000</option><option value="1024">1,024</option></select></label>
+   {(id==='compress-image'||id==='photo')&&o.minKB>0&&<label className="pack-check"><input type="checkbox" checked={o.allowPadding} onChange={e=>update({allowPadding:e.target.checked})}/>{t('Allow blank JPEG comments if necessary. Some portals strip them.','ज़रूरत हो तो JPG में खाली टिप्पणियाँ जोड़ें। कुछ पोर्टल इन्हें हटाते हैं।')}</label>}
+  </div>
+  {!exact&&o.minKB>0&&o.minKB>o.kb&&<p role="alert" className="note">{t('The minimum is higher than the maximum.','न्यूनतम साइज़ अधिकतम से बड़ा है।')}</p>}
   {valid&&pdf&&!!pages&&pages>1&&<output className="size-budget">
    {pages} {t('pages','पन्ने')} · {Number((o.kb/pages).toFixed(2))}{t(' KB per page on average, including PDF structure. Check small print after saving.',' KB प्रति पन्ना औसत, PDF संरचना सहित। सेव करके छोटे अक्षर जाँचें।')}
   </output>}

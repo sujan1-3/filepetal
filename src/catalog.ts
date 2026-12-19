@@ -4,7 +4,7 @@ export type Local = (en:string,hi:string)=>string
 export const translate = (lang:Language):Local => (a,b)=>lang==='hi'?b:a
 export type Input = 'image'|'pdf'
 export const extraSearch:Record<string,string>={
- "ocr-pdf": "image to text read scan OCR searchable copy digitize",
+ "ocr-pdf": "image to text read scan OCR searchable copy digitize tamil telugu bengali hindi marathi gujarati english docx",
  "redact-pdf": "privacy hide sensitive remove black out screenshot censor mask",
  "compare-pdf": "compare revision differences diffs overlay redline contracts",
  "split-by-size": "split kb mb maximum limit email 2mb 5mb",
@@ -22,7 +22,7 @@ export const extraSearch:Record<string,string>={
 export const extra=(id:string)=>Object.hasOwn(extraSearch,id)
 export const isHeic=(f:File)=>/\.(heic|heif)$/i.test(f.name)||/^image\/hei[cf]$/.test(f.type)
 export const heicAccept='.heic,.heif,image/heic,image/heif'
-export const flexible=(id:string)=>['ocr-pdf','redact-pdf','upload-check'].includes(id)
+export const flexible=(id:string)=>['ocr-pdf','redact-pdf','upload-check','mask-aadhaar','fill-pdf','notes-to-pdf-for-whatsapp','workflows','batch-tools'].includes(id)
 export const limit=(id:string)=>['compare-pdf','duplex-pdf'].includes(id)?2:['contact-sheet','remove-metadata','heic-to-jpg','upload-check'].includes(id)?30:1
 const entries = [
  ...products,
@@ -33,7 +33,7 @@ const entries = [
  ['signature-resizer','image','Signature resizer','हस्ताक्षर का साइज़ बदलें','Fit your signature to exact pixels and a KB limit without stretching it.','बिना खींचे अपने हस्ताक्षर को तय पिक्सेल और KB सीमा में रखें।','violet','sign'],
  ['images-to-pdf','image','Images to PDF','इमेज से PDF','Combine JPG, PNG or WebP photos in order and set one PDF size limit.','JPG, PNG या WebP फ़ोटो क्रम से जोड़ें और पूरी PDF की साइज़ सीमा चुनें।','pink','imagepdf'],
  ['increase-image-size-in-kb','image','Increase image size in KB','फ़ोटो का साइज़ KB में बढ़ाएँ','Make a larger JPG for a minimum file size while keeping the same pixel dimensions.','पिक्सेल बदले बिना न्यूनतम फ़ाइल साइज़ के लिए बड़ी JPG बनाएँ।','green','resize'],
- ["ocr-pdf","pdf","OCR PDF & images","PDF और इमेज OCR","Make scans searchable in English and Hindi.","स्कैन में अंग्रेज़ी और हिन्दी टेक्स्ट खोजें।","blue","ScanText"],
+ ["ocr-pdf","pdf","OCR PDF & images","PDF और इमेज OCR","Searchable PDF and Word in seven languages.","सात भाषाओं में खोजने योग्य PDF और Word बनाएँ।","blue","ScanText"],
  ["redact-pdf","pdf","Redact PDF & photos","PDF और फ़ोटो छिपाएँ","Permanently black out selected areas in a fresh copy.","नई कॉपी में चुने हुए हिस्से पूरी तरह काले करें।","red","EyeOff"],
  ["compare-pdf","pdf","Compare PDFs","PDF की तुलना","Spot changes with a colour overlay and report.","रंगों और रिपोर्ट से बदलाव पकड़ें।","green","CopyCheck"],
  ["split-by-size","pdf","Split PDF by size","साइज़ से PDF बाँटें","Keep each part under an upload limit.","हर भाग को अपलोड सीमा के अंदर रखें।","orange","PackageOpen"],

@@ -1,0 +1,62 @@
+FilePetal · processing engines, weights and licences
+
+These components run in the browser. The published code, dependency lockfile,
+build scripts and model are available at https://github.com/sujan1-3/filepetal
+Additional notices are served under https://filepetal.online/licenses/
+
+Video
+The optional, separate FFmpeg worker loads the unmodified single-threaded
+JavaScript and WebAssembly build from @ffmpeg/core 0.12.10 (GPL-2.0-or-later).
+This build includes FFmpeg 5.1.4, x264 and other libraries listed in its
+Dockerfile. The companion @ffmpeg/ffmpeg 0.12.15 loader is MIT licensed.
+The packages are distributed without warranty.
+GPL text https://filepetal.online/licenses/ffmpeg-gpl.txt
+MIT text https://filepetal.online/licenses/MIT-FFMPEG.txt
+Worker and build source https://github.com/ffmpegwasm/ffmpeg.wasm/tree/71aa99d37c02a7b4c435275ca9ef50e612f6efa1
+Source archive https://github.com/ffmpegwasm/ffmpeg.wasm/archive/71aa99d37c02a7b4c435275ca9ef50e612f6efa1.tar.gz
+Dependency sources and revision list https://github.com/ffmpegwasm/ffmpeg.wasm/blob/71aa99d37c02a7b4c435275ca9ef50e612f6efa1/Dockerfile
+FFmpeg https://ffmpeg.org/releases/ffmpeg-5.1.4.tar.xz
+x264 https://github.com/ffmpegwasm/x264/tree/4-cores
+Binary package https://registry.npmjs.org/@ffmpeg/core/-/core-0.12.10.tgz
+
+Portraits and upscaling
+MODNet by Zhang et al. https://github.com/ZHKKKe/MODNet
+Quantized ONNX model distributed by Xenova (Apache 2.0).
+https://huggingface.co/Xenova/modnet/tree/fa2fa546052fba4c08921230a26cc69a333fca12
+The local file models/modnet-int8.onnx is model_quantized.onnx with SHA-256
+92e49898c3e05a6d7a944fc67a8cb87c4aad754ffb6ebd949528c7d1105fee3a
+Licence https://filepetal.online/licenses/modnet.txt
+U²-Net by Qin et al. (Apache 2.0). Compact object model from the rembg release:
+https://github.com/xuebinqin/U-2-Net
+https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+SHA-256 309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8
+Licence https://filepetal.online/licenses/modnet.txt
+Microsoft ONNX Runtime Web 1.24.3 (MIT)
+https://github.com/microsoft/onnxruntime/tree/v1.24.3
+https://filepetal.online/licenses/ORT.txt
+https://filepetal.online/licenses/ORT-NOTICES.txt
+TensorFlow.js and its WASM backend 4.11.0 (Apache 2.0)
+https://github.com/tensorflow/tfjs/tree/tfjs-v4.11.0
+https://filepetal.online/licenses/tf.txt
+UpscalerJS ESRGAN Slim models x2 and x4 from @upscalerjs/esrgan-slim 1.0.0 (MIT)
+https://github.com/thekevinscott/upscaler
+https://filepetal.online/licenses/@upscalerjs_esrgan-slim.txt
+
+PDFs, text and images
+qpdf https://github.com/qpdf/qpdf (Apache 2.0)
+qpdf-wasm 0.3.1 https://github.com/neslinesli93/qpdf-wasm/tree/a9a7f0aafa4ce373517fcdb3999e6311e76490c0 (ISC)
+https://filepetal.online/licenses/@neslinesli93_qpdf-wasm.txt
+jsQR 1.4.0 (Apache 2.0) https://github.com/cozmo/jsQR
+https://filepetal.online/licenses/lib-jsq.txt
+Kruti Dev conversion by @kovapdf/krutidev-unicode 1.0.1 (MIT)
+https://github.com/KovaPDF/krutidev-unicode
+https://filepetal.online/licenses/@kovapdf_krutidev-unicode.txt
+jSquash AVIF 2.1.1 and JPEG XL 1.3.0 (Apache 2.0)
+https://github.com/jamsinclair/jSquash
+https://filepetal.online/licenses/@jsquash_avif.txt
+https://filepetal.online/licenses/@jsquash_jxl.txt
+Tesseract.js and English, Hindi, Marathi, Bengali, Tamil, Telugu and Gujarati
+trained language data (Apache 2.0)
+https://github.com/naptha/tesseract.js
+https://github.com/tesseract-ocr/tessdata_fast
+Additional source references https://filepetal.online/licenses/sources.txt

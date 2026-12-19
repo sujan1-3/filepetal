@@ -9,7 +9,7 @@ export type Candidate={thumb:string,ink:number,duplicate?:number}
 export type Doc=PDFDocumentProxy
 export const corners=():Point[]=>[{x:.05,y:.05},{x:.95,y:.05},{x:.95,y:.95},{x:.05,y:.95}]
 export const defaults=(id:ID,t:Local)=>({
- range:'',language:t('eng','eng+hin'),kb:2000,maxPages:0,width:0,height:0,format:'any',
+ range:'',recognition:'both',language:t('eng','eng+hin'),kb:2000,minKB:0,unit:1000 as 1000|1024,maxPages:0,width:0,height:0,format:'any',
  divider:50,vertical:true,reverse:id==='duplex-pdf',rotate:false,covers:false,
  paper:'a4',rtl:false,gutter:4,skipA:0,skipB:0,tolerance:32,onlyDiff:false,
  boxes:[] as Mask[],repeat:false,omit:[] as number[],points:corners(),tone:'clean',threshold:160,
@@ -54,7 +54,7 @@ export async function initDocs(j:Job){
   if(j.signal.aborted){await d.loadingTask.destroy();stop(j.signal)}
   j.docs.push(d)
   const limit=j.id==='scan-cleanup'?240:['redact-pdf','booklet-pdf','compare-pdf'].includes(j.id)?120:1000
-  if(d.numPages>limit)fail(j.t('Please split the file into sections of up to ','फ़ाइल को पहले अधिकतम ')+limit+j.t(' pages first.',' पन्नों के भागों में बाँटें।'))
+  if(j.id!=='ocr-pdf'&&d.numPages>limit)fail(j.t('Please split the file into sections of up to ','फ़ाइल को पहले अधिकतम ')+limit+j.t(' pages first.',' पन्नों के भागों में बाँटें।'))
  }
 }
 export function darkRatio(c:HTMLCanvasElement){
