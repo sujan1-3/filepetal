@@ -4,7 +4,7 @@ import {
 } from 'pdf-lib'
 
 /** Page is 1-based. Occurrence is 0-based per page and exact complete text run. */
-export type TextChange = { page: number; before: string; after: string; occurrence?: number; searchWidth?: number; room?: number }
+export type TextChange = { page: number; before: string; after: string; occurrence?: number; searchWidth?: number; searchOffset?: number; room?: number }
 type Position = { x: number; y: number; width: number; height: number }
 export type TextRun = {
   text: string; font: string; occurrence: number; editable: boolean; reason?: string
@@ -491,7 +491,7 @@ function searchCodes(font: Font) {
   }
   return font.searchCodes
 }
-function replacement(run: Run, after: string, searchWidth?: number, room=1) {
+function replacement(run: Run, after: string, searchWidth?: number, room=1, searchOffset=0) {
   const search = searchWidth !== undefined
   if (search) check(run.hidden && run.position && Number.isFinite(searchWidth) && searchWidth >= 0)
   else check(run.editable, run.reason)
@@ -520,15 +520,19 @@ function replacement(run: Run, after: string, searchWidth?: number, room=1) {
     ? searchWidth / run.position!.width * (run.advance - padding) / (widthNow - padding)
     : widthNow > run.advance*room ? run.advance*room / widthNow : 1
   check(fit > 0 && (search || fit >= 0.76), 'This edit is too wide. Use shorter text.')
+  // Moving a scan word into the clear space beside it must also move its
+  // search highlight. Undo the shift after the word for the following text.
+  const shift=search&&after?searchOffset*(run.advance-padding)/run.position!.width:0
+  check(Number.isFinite(shift))
   const move = (n: number) => Math.abs(n) < 0.00001 ? '' : '[' + decimal(n) + '] TJ'
   const show = hex ? '<' + hex.toUpperCase() + '> Tj' : ''
   const {scale} = run.state
   return [
-    run.prefix, move(run.first),
+    run.prefix, move(run.first-shift),
     fit !== 1 ? decimal(scale * fit) + ' Tz' : '',
     show,
     fit !== 1 ? decimal(scale) + ' Tz' : '',
-    move(run.last + widthNow * fit - run.advance),
+    move(run.last + shift + widthNow * fit - run.advance),
   ].filter(Boolean).join(' ')
 }
 
@@ -559,7 +563,7 @@ export async function replaceText(input: Uint8Array, changes: TextChange[]): Pro
   const doc = await PDFDocument.load(input, {updateMetadata: false})
   const pages = new Map<number, Run[]>()
   const edits = new Map<Source, Map<Run, string>>()
-  for (const {page, before, after, occurrence, searchWidth,room} of changes) {
+  for (const {page, before, after, occurrence, searchWidth,searchOffset,room} of changes) {
     let runs = pages.get(page)
     if (!runs) {
       runs = pageRuns(doc, page)
@@ -574,7 +578,7 @@ export async function replaceText(input: Uint8Array, changes: TextChange[]): Pro
       edits.set(run.source, ops)
     }
     check(!ops.has(run), 'One text run was changed twice.')
-    ops.set(run, replacement(run, after, searchWidth,room))
+    ops.set(run, replacement(run, after, searchWidth,room,searchOffset))
   }
   for (const [source, ops] of edits) {
     let cursor = 0

@@ -83,11 +83,11 @@ const en:Record<string,LessonCopy>={
  "edit-pdf":[
   "How to correct a line of text in a PDF",
   "Open a copy, choose Edit text and click the words you want to correct. You can also search the current page. If a phrase appears twice, check the highlighted location before typing.",
-  "Check the font label. Original font uses the letters stored in the PDF. On a searchable scan, select a word or choose Edit full line. Open Adjust font and position to fine-tune size, weight, colour and baseline. Check that the text fits before choosing Apply edit.",
+  "Check the font label. Original font uses the letters stored in the PDF. On a searchable scan, select a word or choose Edit full line. If the spelling is correct but a word looks out of place, try Match surrounding print. Check the close-up before choosing Apply edit.",
   "Apply the change and open the downloaded PDF in a second viewer. Search for the updated words and check nearby content. Keep your original until the document is approved.",
   "If a meeting time changes from 9 AM to 10 AM, check the extra digit against the next column. For a schedule repeated on several pages, inspect each occurrence. A local edit may leave a second copy unchanged.",
   "Why is an exact font match unavailable?",
-  "Some PDFs include only a subset of a font. If a letter is missing, you can choose a visual replacement. A scan stores the print as pixels. When FilePetal can read a hidden search layer, it estimates the font from nearby words and updates the search text where possible. For an image without selectable text, try OCR PDF first.",
+  "Some PDFs include only the letters used when they were created. On a scan, the printed text is a picture. For clearly separated Latin letters and digits, FilePetal looks for matching characters on the page and shows how many it found. It estimates the rest. Check the close-up, especially if the scan is blurred or the new word is longer. For images without selectable text, try OCR PDF first.",
   "Can I hide private information with a rectangle?",
   "A visible cover can leave underlying text available to search or copy. Use a dedicated redaction workflow and verify the saved result carefully. Never rely on a coloured shape or a visual replacement to remove private information."
  ],
@@ -250,11 +250,11 @@ const hi:Record<string,LessonCopy>={
  "edit-pdf":[
   "PDF की एक पंक्ति कैसे ठीक करें",
   "फ़ाइल की प्रति खोलें और टेक्स्ट बदलें चुनें। जिस शब्द में सुधार करना है उस पर टैप करें या पन्ने पर उसे खोजें। एक ही शब्द दो बार हो तो लिखने से पहले चिह्नित जगह जाँचें।",
-  "मूल फ़ॉन्ट का मतलब है कि PDF में मौजूद अक्षर इस्तेमाल होंगे। खोजने योग्य स्कैन पर एक शब्द चुनें या पूरी पंक्ति बदलें पर टैप करें। फ़ॉन्ट और जगह बदलें में आकार, मोटाई, रंग और ऊँचाई ठीक कर सकते हैं। लागू करने से पहले पंक्ति जाँचें।",
+  "मूल फ़ॉन्ट का मतलब है कि PDF में मौजूद अक्षर इस्तेमाल होंगे। खोजने योग्य स्कैन पर एक शब्द चुनें या पूरी पंक्ति बदलें पर टैप करें। शब्द सही है लेकिन उसका फ़ॉन्ट अलग दिख रहा है तो आसपास के अक्षरों से मिलाएँ चुनें। बदलाव लागू करने से पहले पूर्वावलोकन जाँचें।",
   "बदलाव लागू करके डाउनलोड दूसरी PDF ऐप में खोलें। नए शब्द खोजें और आसपास की सामग्री जाँचें। दस्तावेज़ सही होने तक मूल प्रति सुरक्षित रखें।",
   "बैठक का समय सुबह 9 से 10 बजे हो जाए तो अतिरिक्त अंक के बाद अगले कॉलम की जगह देखें। समय कई पन्नों पर दिया हो तो हर जगह जाँचें। एक पंक्ति बदलने से दूसरी जगह लिखा हुआ समय पुराना रह सकता है।",
   "बिल्कुल वही फ़ॉन्ट क्यों नहीं मिल रहा?",
-  "कुछ PDF में फ़ॉन्ट के सभी अक्षर नहीं होते। कोई अक्षर न मिले तो दृश्य बदलाव चुन सकते हैं। स्कैन में छपाई एक तस्वीर होती है। अगर पन्ने पर छिपा हुआ टेक्स्ट पढ़ा जा सके तो FilePetal आसपास के शब्दों से फ़ॉन्ट का अनुमान लगाता है और जहाँ संभव हो, खोजने वाला टेक्स्ट भी बदलता है। अगर कोई शब्द न चुन पाएँ तो पहले PDF पर OCR आज़माएँ।",
+  "कुछ PDF में केवल पहले इस्तेमाल हुए अक्षर होते हैं। स्कैन में छपाई एक तस्वीर होती है। अगर अंग्रेज़ी के अक्षर और अंक साफ़ और अलग दिखते हैं, तो FilePetal उसी पन्ने पर उनसे मिलते हुए अक्षर खोजता है और उनकी गिनती दिखाता है। बाकी अक्षरों का अनुमान लगाया जाता है। अगर स्कैन धुँधला है या नया शब्द लंबा है तो बड़े पूर्वावलोकन में मिलान जाँचें। कोई शब्द न चुन पाएँ तो पहले PDF पर OCR आज़माएँ।",
   "क्या आयत से निजी जानकारी छिपा सकते हैं?",
   "ऊपर से ढकने पर नीचे का टेक्स्ट फिर भी खोजा या कॉपी किया जा सकता है। जानकारी हटाने वाला अलग टूल इस्तेमाल करें और सेव की हुई फ़ाइल जाँचें। रंगीन आकृति पर भरोसा न करें।"
  ],

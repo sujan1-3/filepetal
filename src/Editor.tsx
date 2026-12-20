@@ -21,7 +21,7 @@ export default function Editor({file,t,clear,initialMode='edit'}:{file:File,t:Lo
  const [status,setStatus]=useState<'idle'|'rendering'|'ready'|'failed'>('idle')
  const {mode,line,text,path,picture}=draft
  const original=line?.scan?line.text:line?.run?.text??line?.text
- const changed=!!line&&text!==original
+ const changed=!!line&&(text!==original||!!draft.rematch)
  const natural=!!line?.run?.editable&&!visual
  const room=useMemo(()=>view&&line&&natural?rightRoom(view,line):1,[view,line,natural])
  const invalid=natural&&line?.run?replacementIssue(line.run,text,undefined,room):undefined
@@ -80,7 +80,13 @@ export default function Editor({file,t,clear,initialMode='edit'}:{file:File,t:Lo
  },[draft,view,visual,scan])
  useEffect(()=>()=>picture?.close(),[picture])
  function reset(mode:Mode='edit'){edit(start(mode));over(false);allowCover(false);done([]);error('');find('')}
- function patch(a:Partial<Draft>){edit(old=>({...old,...a}));error('');done([])}
+ function patch(a:Partial<Draft>){
+   edit(old=>{
+    const changeStyle=old.line?.scan&&old.line.run&&a.text===undefined&&old.line.text===old.text
+    return {...old,...a,rematch:a.rematch??(changeStyle||old.rematch)}
+   })
+   error('');done([])
+ }
  function choose(l:Line,fromList=false){
    if(!view)return
    const name=l.run?.font||l.family
@@ -160,11 +166,15 @@ export default function Editor({file,t,clear,initialMode='edit'}:{file:File,t:Lo
  <div className="line-list">{filtered.slice(0,250).map((l,i)=><button key={i} title={l.text} onClick={()=>choose(l,true)}>{l.text}</button>)}{!filtered.length&&<p>{t('No matching text','कोई टेक्स्ट नहीं मिला')}</p>}</div></>:<p className="notice">{t('No selectable horizontal text found. For a scan, use Add text or draw on the page.','चुनने लायक सीधा टेक्स्ट नहीं मिला। स्कैन पर नया टेक्स्ट जोड़ें या लिखें।')}</p>)}
  {line?.scan&&<>
  <div className="scan-help">
- <strong>{t('Scan · estimated font','स्कैन · अनुमानित फ़ॉन्ट')}</strong>
- <span>{draft.family} · {draft.size} pt</span>
- {line.row&&<button className="text-btn" onClick={()=>expand(line)}>{t('Edit full line','पूरी पंक्ति बदलें')}</button>}
+ <strong>{scan?.print?t('Letters from this scan','इस स्कैन के अक्षर'):draft.usePrint&&!changed?t('Match the printed text','छपे हुए टेक्स्ट से मिलाएँ'):t('Scan · estimated font','स्कैन · अनुमानित फ़ॉन्ट')}</strong>
+ <span role="status">{scan?.print
+  ?t(scan.print.matched+' of '+scan.print.total+' letters matched',scan.print.total+' में से '+scan.print.matched+' अक्षर मिले')
+  :draft.usePrint&&!changed?t('Type to preview the match.','मिलान देखने के लिए लिखें।'):draft.family+' · '+draft.size+' pt'}</span>
+ {scan?.print&&scan.print.matched<scan.print.total&&<small>{t('Other letters use ','बाकी अक्षरों का फ़ॉन्ट ')+draft.family}</small>}
+ {line.row&&(!draft.rematch||text!==original)&&<button className="text-btn" onClick={()=>expand(line)}>{t('Edit full line','पूरी पंक्ति बदलें')}</button>}
  </div>
  <canvas className="scan-detail" ref={detail} aria-label={t('Selected text preview','चुने हुए टेक्स्ट का पूर्वावलोकन')}/>
+ {line.run&&line.row&&!changed&&<button className="text-btn rematch-print" onClick={()=>view&&patch({...scanStyle(view,line,true),rematch:true})}>{t('Match surrounding print','आसपास के अक्षरों से मिलाएँ')}</button>}
  </>}
  {line&&!line.scan&&<>
  <span className="font-info">{line.run?.font.replace(/^[A-Z]{6}\+/,'')||t('Font unavailable','फ़ॉन्ट उपलब्ध नहीं')} · {Math.round(line.size*10)/10} pt</span>
@@ -185,12 +195,13 @@ export default function Editor({file,t,clear,initialMode='edit'}:{file:File,t:Lo
  {line?.scan&&<details className="scan-controls">
   <summary>{t('Adjust font and position','फ़ॉन्ट और जगह बदलें')}</summary>
   <div className="stack">
-   <Select label={t('Typeface','फ़ॉन्ट')} value={draft.family} opts={faces} change={family=>patch({family})}/>
+   <label className="checkline"><input type="checkbox" checked={!!draft.usePrint} onChange={e=>patch(e.target.checked&&view?scanStyle(view,line):{usePrint:false})}/>{t('Match letters from the scan','स्कैन के अक्षर मिलाएँ')}</label>
+   <Select label={t('Typeface','फ़ॉन्ट')} value={draft.family} opts={faces} change={family=>patch({family,usePrint:false})}/>
    <div className="scan-options">
-    <label className="checkline"><input type="checkbox" checked={draft.bold} onChange={e=>patch({bold:e.target.checked})}/>{t('Bold','मोटा')}</label>
-    <label className="checkline"><input type="checkbox" checked={draft.italic} onChange={e=>patch({italic:e.target.checked})}/>{t('Italic','तिरछा')}</label>
+    <label className="checkline"><input type="checkbox" checked={draft.bold} onChange={e=>patch({bold:e.target.checked,usePrint:false})}/>{t('Bold','मोटा')}</label>
+    <label className="checkline"><input type="checkbox" checked={draft.italic} onChange={e=>patch({italic:e.target.checked,usePrint:false})}/>{t('Italic','तिरछा')}</label>
    </div>
-   <label className="field">{t('Size','आकार')} · {draft.size} pt<input type="range" min="1" max={Math.max(24,Math.ceil(line.size*1.8))} step=".1" value={draft.size} onChange={e=>patch({size:Number(e.target.value)})}/></label>
+   <label className="field">{t('Size','आकार')} · {draft.size} pt<input type="range" min="1" max={Math.max(24,Math.ceil(line.size*1.8))} step=".1" value={draft.size} onChange={e=>patch({size:Number(e.target.value),usePrint:false})}/></label>
    <label className="field">{t('Baseline','ऊँचाई')} · {draft.shift} pt<input type="range" min="-6" max="6" step=".1" value={draft.shift} onChange={e=>patch({shift:Number(e.target.value)})}/></label>
    <div className="fields"><label className="field">{t('Colour','रंग')}<input type="color" value={draft.color} onChange={e=>patch({color:e.target.value})}/></label>
    <label className="field">{t('Paper','कागज़')}<input type="color" value={draft.bg} onChange={e=>patch({bg:e.target.value})}/></label></div>

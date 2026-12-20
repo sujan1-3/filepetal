@@ -41,6 +41,23 @@ test('underreported CMap counts and hidden OCR words use their actual positions'
   await assert.rejects(replaceText(input,[{...change,after:'漢'}]))
 })
 
+test('expanding a scan word moves its search box and keeps the next word anchored',async()=>{
+  const bytes=await fixture('q .5 0 0 .5 5 6 cm BT /F1 1 Tf 3 Tr 24 0 0 30 20 520 Tm (Blue ) Tj (sky ) Tj ET Q',scannerMap)
+  const before=await inspectText(bytes,1)
+  const edit={page:1,before:'Blue ',after:'Green',occurrence:0,searchWidth:28,searchOffset:-2}
+  const first=await replaceText(bytes,[edit])
+  const result=await inspectText(first,1)
+  assert.deepEqual(result.map(r=>r.text),['Green ','sky '])
+  assert.ok(Math.abs(result[0].position.x-13)<.001)
+  assert.ok(Math.abs(result[0].position.width-28)<.001)
+  assert.ok(Math.abs(result[1].position.x-before[1].position.x)<.001)
+  const second=await replaceText(first,[{...edit,before:'Green ',after:'Red',searchWidth:18,searchOffset:2}])
+  const again=await inspectText(second,1)
+  assert.ok(Math.abs(again[0].position.x-before[0].position.x)<.001)
+  assert.ok(Math.abs(again[1].position.x-before[1].position.x)<.001)
+  await assert.rejects(replaceText(bytes,[{...edit,searchOffset:NaN}]))
+})
+
 test('group words in reading order and replace only the changed span',async()=>{
   const runs=await inspectText(await fixture(hidden,scannerMap),1)
   const convert=(x,y)=>[x,400-y]

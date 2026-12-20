@@ -1,6 +1,7 @@
 import type {Draft, Line, Place, Rect} from './editCanvas'
 import {changedSpan,clip} from './editLayout'
 import {replacementIssue} from './textEdit'
+import {paintPrint,printedWord} from './scanLetters'
 
 export const faces = [
   ['Arial','Arial'],['Calibri','Calibri'],['Verdana','Verdana'],['Tahoma','Tahoma'],
@@ -12,6 +13,7 @@ type Sample = Face & {size:number;color:string;bg:string;baseline:number;ink:Rec
 const samples = new WeakMap<Line,Sample>()
 const candidates = new WeakMap<Line,Map<string,{score:number;sample:Sample}>>()
 const rowStyle = new WeakMap<Line,Sample>()
+const neighborStyles = new WeakMap<Line,Sample>()
 const constrain = (n:number,min:number,max:number) => Math.max(min,Math.min(max,n))
 const round = (n:number) => Math.round(n*10)/10
 const css = ({family,bold,italic}:Face,px:number) =>
@@ -129,13 +131,15 @@ function median(values:number[]){
 }
 // Short words alone are poor evidence for a typeface. Compare several
 // longer words on this baseline and keep a consistent fit while typing.
-function rowMatch(v:Place,line:Line){
+function rowMatch(v:Place,line:Line,exclude=false){
   const row=line.row||line
   if(!row.words)return sample(v,line)
-  const cached=rowStyle.get(row)
+  const cache=exclude?neighborStyles:rowStyle,key=exclude?line:row
+  const cached=cache.get(key)
   if(cached)return cached
-  const reference=representative(row.words)
-  const words=row.words.filter(w=>w.text.length>=4&&w.text.length<=64)
+  const nearby=exclude?row.words.filter(w=>w!==line):row.words
+  const reference=representative(nearby)
+  const words=nearby.filter(w=>w.text.length>=4&&w.text.length<=64)
     .sort((a,b)=>b.text.length-a.text.length).slice(0,7)
   const scores=new Map<string,{total:number;fits:Sample[]}>()
   for(const word of words){
@@ -153,14 +157,14 @@ function rowMatch(v:Place,line:Line){
     const mid=(key:'size'|'stretch'|'baseline')=>median(fits.map(f=>f[key]))
     result={...fits[0],size:mid('size'),stretch:mid('stretch'),baseline:mid('baseline')}
   }
-  rowStyle.set(row,result)
+  cache.set(key,result)
   return result
 }
 
-export function scanStyle(v:Place,line:Line){
-  const {size,family,bold,italic,color,bg}=rowMatch(v,line)
+export function scanStyle(v:Place,line:Line,exclude=false){
+  const {size,family,bold,italic,color,bg}=rowMatch(v,line,exclude)
   const height=line.limits?.h||line.h
-  return {size:Math.min(size,Math.max(1,round(height))),family,bold,italic,color,bg}
+  return {size:Math.min(size,Math.max(1,round(height))),family,bold,italic,color,bg,usePrint:true}
 }
 
 export function scanPlan(v:Place,d:Draft){
@@ -168,47 +172,67 @@ export function scanPlan(v:Place,d:Draft){
   const {target,text}=changedSpan(d.line,d.text)
   const words=target.words||[target],first=words[0],last=words.at(-1)!
   const left=sample(v,first),right=sample(v,last)
-  const basis=rowMatch(v,d.line)
+  const basis=rowMatch(v,d.line,d.rematch)
   const limits=target.limits||target
-  const inkLeft=left.ink.x,available=right.ink.x+right.ink.w-inkLeft
+  const sx=v.canvas.width/v.w,sy=v.canvas.height/v.h
+  const edge=right.ink.x+right.ink.w
+  const originalWidth=edge-left.ink.x
+  // Never shrink glyphs merely to fit an old OCR box. Use the clear part of
+  // the adjacent gaps first, keeping a one-pixel edge inside the word limits.
+  // With repeated edits, halving the remaining gap on each save would
+  // eventually join two words. Reserve a space against the printed edges.
+  const row=first.row?.words
+  const prev=row?.[row.indexOf(first)-1],next=row?.[row.indexOf(last)+1]
+  const before=prev&&sample(v,prev).ink,after=next&&sample(v,next).ink
+  const gap=Math.max(2/sx,basis.size*.26)
+  const start=Math.min(left.ink.x,Math.max((Math.ceil(limits.x*sx)+1)/sx,before?before.x+before.w+gap:0))
+  const end=Math.max(edge,Math.min((Math.floor((limits.x+limits.w)*sx)-1)/sx,after?after.x-gap:v.w))
+  const available=Math.max(1/sx,end-start)
   const g=v.canvas.getContext('2d')!
   g.save()
   g.font=css(d,100)
   const m=g.measureText(text)
   g.restore()
-  const ascent=m.actualBoundingBoxAscent*d.size/100,descent=m.actualBoundingBoxDescent*d.size/100
-  const width=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*d.size/100
-  const stretch=d.family===basis.family?basis.stretch:1
+  const matched=printedWord(v,target,d,css(d,100),text,measure,available*sx)
+  const print=matched&&matched.ascent+matched.descent<=limits.h*sy?matched:undefined
+  const ascent=print?print.ascent/sy:m.actualBoundingBoxAscent*d.size/100
+  const descent=print?print.descent/sy:m.actualBoundingBoxDescent*d.size/100
+  const width=print?print.width/sx:(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*d.size/100
+  const stretch=print?1:d.family===basis.family?basis.stretch:1
   const fit=width>0?Math.min(stretch,available/width):1
-  const local=sample(v,representative(words))
-  const preferred=Math.abs(local.baseline-basis.baseline)<1.5&&target.text.length>=4?local.baseline:basis.baseline
+  const local=d.rematch?basis:sample(v,representative(words))
+  const preferred=print?print.baseline/sy:Math.abs(local.baseline-basis.baseline)<1.5&&target.text.length>=4?local.baseline:basis.baseline
   const baseline=constrain(preferred,limits.y+ascent,limits.y+limits.h-descent)+d.shift
   const top=baseline-ascent,bottom=baseline+descent
   const areas=words.map(word=>sample(v,word).clear)
   const y=Math.max(limits.y,Math.min(top-.8,...areas.map(a=>a.y)))
   const base=Math.min(limits.y+limits.h,Math.max(bottom+.8,...areas.map(a=>a.y+a.h)))
-  const clear={x:left.clear.x,y,w:right.clear.x+right.clear.w-left.clear.x,h:base-y}
   const actual=Math.max(0,width*fit)
+  const inkLeft=constrain(left.ink.x-Math.max(0,actual-originalWidth)/2,start,end-actual)
+  const x=Math.min(left.clear.x,inkLeft-1/sx)
+  const clear={x,y,w:Math.max(right.clear.x+right.clear.w,inkLeft+actual+1/sx)-x,h:base-y}
   const changes=words.map((w,i)=>{
     const run=w.run!
-    return {before:run.text,after:i?'':text,occurrence:run.occurrence,searchWidth:i?0:actual/v.unit}
+    return {before:run.text,after:i?'':text,occurrence:run.occurrence,searchWidth:i?0:actual/v.unit,
+      searchOffset:i?0:(inkLeft-w.x)/v.unit}
   })
   const issue=words.some((w,i)=>replacementIssue(w.run!,changes[i].after,changes[i].searchWidth))
-  const sx=v.canvas.width/v.w,sy=v.canvas.height/v.h
   const area=clip({x:clear.x*sx,y:clear.y*sy,w:clear.w*sx,h:clear.h*sy},v.canvas.width,v.canvas.height)
-  return {text,area,inkLeft,baseline,fit,leading:m.actualBoundingBoxLeft*d.size/100,changes,issue,
-    tight:fit<.72,tooTall:!!text&&(top<limits.y-.01||bottom>limits.y+limits.h+.01)}
+  return {text,area,inkLeft,baseline,fit,leading:m.actualBoundingBoxLeft*d.size/100,changes,issue,print,
+    tight:fit<.87*stretch,tooTall:!!text&&(top<limits.y-.01||bottom>limits.y+limits.h+.01)}
 }
 export type ScanPlan=NonNullable<ReturnType<typeof scanPlan>>
 
 export function paintScan(g:CanvasRenderingContext2D,d:Draft,plan:ScanPlan){
   const {area,inkLeft,baseline,fit,leading,text}=plan
+  const {a:sx,d:sy}=g.getTransform()
   g.save()
   g.resetTransform()
   g.fillStyle=d.bg
   g.fillRect(area.x,area.y,area.w,area.h)
+  if(plan.print)paintPrint(g,plan.print,inkLeft*sx,baseline*sy,plan.print.width*fit,d.color)
   g.restore()
-  if(!text)return
+  if(!text||plan.print)return
   g.fillStyle=d.color
   g.font=css(d,100)
   g.textBaseline='alphabetic'

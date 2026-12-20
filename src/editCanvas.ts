@@ -13,7 +13,7 @@ export type Line=Rect&{
 export type Point={x:number;y:number;newStroke?:boolean}
 export type Place={w:number;h:number;lines:Line[];total:number;canvas:HTMLCanvasElement;origin:number[];angle:number;unit:number}
 export type Mode='edit'|'type'|'highlight'|'ink'|'rect'|'image'
-export type Draft={mode:Mode;line?:Line;path:Point[];text:string;color:string;bg:string;size:number;family:string;bold:boolean;italic:boolean;shift:number;picture?:ImageBitmap}
+export type Draft={mode:Mode;line?:Line;path:Point[];text:string;color:string;bg:string;size:number;family:string;bold:boolean;italic:boolean;shift:number;usePrint?:boolean;rematch?:boolean;picture?:ImageBitmap}
 export async function readForEdit(bytes:Uint8Array,pageNum:number,t:Local):Promise<Place>{
  const d=await view(new Blob([new Uint8Array(bytes)],{type:'application/pdf'}))
  try{
