@@ -6,6 +6,15 @@
   <meta name="theme-color" content="#ffffff"/>
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'"/>
+  <!-- Only the opt-in page view frame activates this tag. -->
+  <template id="filepetal-analytics">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MF7JFN69"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+  </template>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"/>
   <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"/>
   <link rel="icon" href="/petal.svg" type="image/svg+xml" sizes="any"/>

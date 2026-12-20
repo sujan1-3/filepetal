@@ -1,5 +1,6 @@
 import {products} from './src/products.ts'
 import {readFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 const sitemap=await readFile('dist/sitemap.xml','utf8')
 const content=await readFile('dist/third-party.txt','utf8')
@@ -39,14 +40,24 @@ console.log(new Set(imgs).size+' sitemap images present.')
 const robots=await readFile('dist/robots.txt','utf8')
 assert.ok(robots.includes(pages[0].origin+'/sitemap.xml'))
 let expanded=0,utilities=0
+const metrics=await readFile('dist/page-view.html','utf8')
+assert.ok(metrics.includes('noindex')&&metrics.includes('src="/page-view.js"'))
+assert.ok((await readFile('dist/page-view.js','utf8')).includes('#filepetal-analytics'))
+const optIn=/<template id="filepetal-analytics">\s*<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js\?id=GTM-MF7JFN69"><\/script>\s*<script>([^<]+)<\/script>\s*<\/template>/g
 for(const [index,url] of pages.entries()){
  const html=await readFile('dist'+url.pathname+'index.html','utf8')
+ const tags=[...html.matchAll(optIn)]
+ assert.equal(tags.length,1,'Expected a single opt-in container on '+url.href)
+ const hash=createHash('sha256').update(tags[0][1].replaceAll('\r','')).digest('base64')
+ assert.ok(metrics.includes("'sha256-"+hash+"'"),'Tag initialization does not match the page view policy')
+ const appHtml=html.replace(optIn,'')
+ assert.ok(appHtml.includes("connect-src 'self' blob:;")&&appHtml.includes("script-src 'self' 'wasm-unsafe-eval';"))
  const hindi=url.pathname.startsWith('/hi/')
  const en=hindi?url.pathname.slice(3):url.pathname
  const body=html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1]
  assert.ok(body,url.href)
  assert.ok(html.includes('rel="manifest" href="/site.webmanifest"')&&html.includes('rel="icon" href="/favicon-96.png"'),url.href)
- assert.doesNotMatch(html,/<script>|<div hidden id="S:|<!--\$\?-->/)
+ assert.doesNotMatch(appHtml,/<script>|<div hidden id="S:|<!--\$\?-->/)
  assert.ok(html.includes('rel="icon" href="/favicon.ico"'),url.href)
  const image=html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
  assert.ok(image?.startsWith(url.origin+'/diagrams/')&&html.includes('name="twitter:image" content="'+image+'"'),url.href)
@@ -157,7 +168,7 @@ for(const [index,url] of pages.entries()){
      }else {assert.ok(all.has(local),path);graph.get(url.pathname).add(local)}
    }
  }
- assert.doesNotMatch(html,/<(?:script|img) [^>]*src="https?:\/\//)
+ assert.doesNotMatch(appHtml,/<(?:script|img) [^>]*src="https?:\/\//)
 }
 assert.equal(expanded,52)
 const reachable=new Set(['/'])

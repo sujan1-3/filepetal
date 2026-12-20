@@ -5,6 +5,7 @@ import './reading.css'
 import {isProduct,sourceRoute,fileOnly} from './products'
 import {Related} from './Related'
 import {useSnowfall} from './Snowfall'
+import {useAnalytics} from './Analytics'
 import {Proof} from './Proof'
 import {directoryGroups,directories} from './directoryGroups'
 import {LayoutGrid,Search,ChevronDown,Star,ShieldCheck,Check,Globe2,X,Menu,LockKeyhole,UserRoundCheck,Stamp,Infinity as Unlimited,ArrowRight,Eraser,Files,SlidersHorizontal,Languages} from 'lucide-react'
@@ -97,6 +98,7 @@ export function App({initialPath}:{initialPath:string}){
  useEffect(()=>{
   refreshHead(lang,slug+(place?'/'+place:''))
  },[path])
+ const analytics=useAnalytics(t,path,b('privacy'))
  useEffect(()=>{
   const keys=(e:KeyboardEvent)=>{
     if(e.key==='Escape'&&!e.isComposing&&(popup==='finder'||popup==='pick')){e.preventDefault();close();return}
@@ -193,6 +195,7 @@ export function App({initialPath}:{initialPath:string}){
  {popup==='menu'&&<div className="pop mobmenu"><a className="navlink" href={b('')} onClick={follow(b(''))}>{all}</a>{collectionNav}{examsLink}{guidesLink}{howLink}{privacyLink}</div>}</div>
  </div>
  </div></header>
+ {analytics.banner}
  {snow.layer}
  {home?<main>
  <section className="hero">
@@ -254,7 +257,9 @@ export function App({initialPath}:{initialPath:string}){
  <footer>
  <nav className="shell resource-nav" aria-label={t('About and help','जानकारी और मदद')}>
   {[[t('About','परिचय'),'about'],[t('Contact','संपर्क'),'contact'],[t('Blog','ब्लॉग'),'blog'],[t('FAQ','सवाल-जवाब'),'faq'],[privacy,'privacy'],[t('Terms','शर्तें'),'terms']].map(([label,id])=><a key={id} href={b(id)}>{label}</a>)}
+  {analytics.button}
  </nav>
+ {analytics.controls}
  <nav className="shell site-map" aria-label={t('Explore FilePetal','FilePetal देखें')}>
  <section><h2>{t('PDF tools','PDF टूल')}</h2>{['edit-pdf','merge-pdf','compress-pdf','ocr-pdf'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>
  <section><h2>{t('Photos','फ़ोटो')}</h2>{['passport-photo','resize-image','resize-image-in-cm','compress-image','remove-metadata'].map(id=><a key={id} href={b(id)} onClick={follow(b(id))}>{tools.find(a=>a.id===id)?.title}</a>)}</section>

@@ -1,0 +1,12 @@
+.visit-choice{background:#f6f5fa;color:var(--ink);border-bottom:1px solid #e6e3ee}
+.visit-choice>.shell,.visit-choice>.shell>div{display:flex;align-items:center;justify-content:center;gap:10px}
+.visit-choice>.shell{padding:10px 0;gap:20px}
+.visit-choice p{font-size:.9rem;color:#494653;line-height:1.45}
+.visit-choice a,.visit-settings:hover{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.visit-choice button{border:1px solid #ccc7dd;color:#3d3070;font-size:.91rem;font-weight:600;padding:7px 16px;border-radius:10px;min-height:38px;background:white;white-space:nowrap}
+.visit-choice button:hover{border-color:var(--brand);background:#f1edff}
+@media(max-width:760px){
+  .visit-choice>.shell{gap:9px;flex-direction:column;text-align:center;width:calc(100% - 32px);padding:10px 0}
+  .visit-choice button{min-height:42px;min-width:96px}
+}
+@media print{.visit-choice,.visit-settings{display:none}}
