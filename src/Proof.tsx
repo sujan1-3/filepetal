@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {ArrowRight,ArrowDownRight,Image as Photo} from 'lucide-react'
 import {size,type Local} from './catalog'
-import {sample,defaults,imageOutput} from './engine'
+import {sample,samplePhoto,defaults,imageOutput} from './engine'
 
 // Use the same sample and encoder as the full tool. Never read the user's files here.
 export function Proof({t,open}:{t:Local,open:(file:File,kb:number)=>void}){
@@ -32,7 +32,7 @@ export function Proof({t,open}:{t:Local,open:(file:File,kb:number)=>void}){
    {ready?<>{t('Try a sample','नमूना आज़माएँ')} <span>{size(source.size)}</span><ArrowRight aria-hidden="true"/><b>{size(preview.bytes)}</b></>:t('Try a sample','नमूना आज़माएँ')}
   </button>
   <div className="print">
-   <img width="2250" height="1500" alt={t('Moonrise over a tree at sunset','सूर्यास्त में पेड़ और चाँद')} src={preview?.url||'/sunset-sample.avif'}/>
+   <img width="1500" height="1000" alt={t('Moonrise over a tree at sunset','सूर्यास्त में पेड़ और चाँद')} src={preview?.url||samplePhoto}/>
    <span><Photo aria-hidden="true"/>sunset.jpg</span>
   </div>
   <div className="proof-data">

@@ -206,17 +206,15 @@ export async function archive(results:Output[],name='FilePetal.zip',report?:stri
  const bytes=await new Promise<Uint8Array>((ok,no)=>zip(data,{level:0},(err,d)=>err?no(err):ok(d)))
  saveAs(new Blob([new Uint8Array(bytes)],{type:'application/zip'}),name)
 }
+// The JPEG is a 1500 px copy of sunset-sample.avif. It works without an AVIF decoder
+// and gives the demo the same starting file size in every browser.
+export const samplePhoto='/sunset-sample.jpg'
 export async function sample(pdf:boolean,sign=false){
  if(pdf)return (await import('./pdf')).examplePDF()
  if(!sign){
-  const response=await fetch('/sunset-sample.avif')
+  const response=await fetch(samplePhoto)
   if(!response.ok)throw Error('The sample image could not be loaded.')
-  const bitmap=await createImageBitmap(await response.blob())
-  try{
-   const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height
-   pen(canvas).drawImage(bitmap,0,0)
-   return [new File([await encode(canvas,'jpeg',.97)],'sunset.jpg',{type:'image/jpeg'})]
-  }finally{bitmap.close()}
+  return [new File([await response.blob()],'sunset.jpg',{type:'image/jpeg'})]
  }
  const c=document.createElement('canvas');c.width=960;c.height=1080;const g=pen(c)
  if(sign){
