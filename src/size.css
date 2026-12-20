@@ -52,4 +52,13 @@ footer>.shell>div:has(.share-page){flex-wrap:wrap;gap:8px 16px}
 .size-controls .pack-unit{max-width:155px}
 .size-controls .pack-controls{margin-top:10px;align-items:end}
 .size-controls .pack-controls select{min-height:42px;padding-block:6px}
+@media(min-width:74em){
+ .intro-drop .size-controls{grid-template-columns:minmax(0,1fr) 9.5rem;align-items:end;column-gap:20px}
+ .intro-drop .size-controls :is(.size-title,.size-frames,.pack-check,.size-budget,.note){grid-column:1/-1}
+ .intro-drop .size-controls .pack-controls{display:contents}
+ .intro-drop .size-controls .pack-unit select{min-height:48px}
+}
 .controls .size-choices .fields .field{font-size:.84rem}
+.controls .size-choices .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.controls .size-choices .chips:has(>button:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+.controls .size-choices .chips button{padding-inline:4px}

@@ -1,5 +1,7 @@
 import {defineConfig} from 'vite'
 export default defineConfig({
+ // Serve even small font subsets as files, as required by the same-origin font policy.
+ build:{assetsInlineLimit:file=>file.endsWith('.woff2')?false:undefined},
  worker:{format:'es'},
  optimizeDeps:{exclude:['pptx-browser','@jsquash/avif','@jsquash/jxl','@ffmpeg/ffmpeg']},
  plugins:[{

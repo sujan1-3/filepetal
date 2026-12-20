@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {ArrowRight} from 'lucide-react'
+import {ArrowRight,ArrowDownRight,Image as Photo} from 'lucide-react'
 import {size,type Local} from './catalog'
 import {sample,defaults,imageOutput} from './engine'
 
@@ -24,17 +24,25 @@ export function Proof({t,open}:{t:Local,open:(file:File,kb:number)=>void}){
    }).catch(()=>{if(active)fail(true)})
    return ()=>{active=false;if(url)URL.revokeObjectURL(url)}
  },[source,kb,lang])
+ const ready=source&&preview?.kb===kb&&!failed
+ const saved=ready?Math.round(100*(1-preview.bytes/source.size)):0
  return <aside className="proof" aria-label={t('Live compression example','कंप्रेशन का उदाहरण')}>
   <button type="button" className="phone-sample" disabled={!source} onClick={()=>source&&open(source,kb)}>
-   {source&&preview?.kb===kb?<>{t('Try it: ','आज़माएँ: ')}{size(source.size)}<ArrowRight aria-hidden="true"/><b>{size(preview.bytes)}</b></>:t('Try a sample','नमूना आज़माएँ')}
+   <Photo aria-hidden="true"/>
+   {ready?<>{t('Try a sample','नमूना आज़माएँ')} <span>{size(source.size)}</span><ArrowRight aria-hidden="true"/><b>{size(preview.bytes)}</b></>:t('Try a sample','नमूना आज़माएँ')}
   </button>
-  <div className="print">{preview&&<img width="2250" height="1500" alt={t('Moonrise over a bare tree','पेड़ के पास आसमान में चाँद')} src={preview.url}/>}</div>
+  <div className="print">
+   <img width="2250" height="1500" alt={t('Moonrise over a tree at sunset','सूर्यास्त में पेड़ और चाँद')} src={preview?.url||'/sunset-sample.avif'}/>
+   <span><Photo aria-hidden="true"/>sunset.jpg</span>
+  </div>
   <div className="proof-data">
-   <span>{t('Sample image','नमूना फ़ोटो')}</span>
-   <strong>sunset.jpg</strong>
-   <div className="proof-options" role="group" aria-label={t('Maximum size','अधिकतम साइज़')}>{[10,20,50].map(n=><button key={n} aria-pressed={kb===n} onClick={()=>limit(n)}>{n} KB</button>)}</div>
-   <output aria-live="polite">{failed?t('Preview unavailable','झलक उपलब्ध नहीं'):source&&preview?.kb===kb?<>{size(source.size)} <ArrowRight aria-hidden="true"/> <b>{size(preview.bytes)}</b></>:t('Preparing sample…','नमूना बन रहा है…')}</output>
-   <button className="proof-open" disabled={!source} onClick={()=>source&&open(source,kb)}>{t('Try this sample','नमूना आज़माएँ')} <ArrowRight/></button>
+   <div className="proof-title">
+    <strong>{t('Compress image','इमेज छोटी करें')}</strong>
+    {saved>0&&<span><ArrowDownRight aria-hidden="true"/>{saved}%</span>}
+   </div>
+   <output aria-live="polite" aria-atomic="true">{failed?t('Preview unavailable','झलक उपलब्ध नहीं'):ready?<>{size(source.size)} <ArrowRight aria-hidden="true"/> <b>{size(preview.bytes)}</b></>:t('Preparing sample…','नमूना बन रहा है…')}</output>
+   <div className="proof-options" role="group" aria-label={t('Maximum size','अधिकतम साइज़')}>{[10,20,50].map(n=><button type="button" key={n} aria-pressed={kb===n} onClick={()=>limit(n)}>{n} KB</button>)}</div>
+   <button type="button" className="proof-open" disabled={!source} onClick={()=>source&&open(source,kb)}>{t('Try this sample','नमूना आज़माएँ')} <ArrowRight aria-hidden="true"/></button>
   </div>
  </aside>
 }

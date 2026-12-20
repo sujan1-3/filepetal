@@ -21,7 +21,23 @@ export function Drop({t,accepts=accept(),onFiles,multiple=true,home=false,childr
  return <div className={'drop '+(over?'over ':'')+(compact?'compact ':'')+(home?'home-drop':'tool-drop')}
  onDragOver={e=>{e.preventDefault();if(!disabled)set(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))set(false)}} onDrop={e=>{e.preventDefault();set(false);if(!disabled&&e.dataTransfer.files.length)onFiles(Array.from(e.dataTransfer.files))}} onClick={e=>{if(!disabled&&!(e.target as HTMLElement).closest('button,input,a'))ref.current?.click()}}>
  <input hidden type="file" ref={ref} accept={accepts} multiple={multiple} onChange={e=>{const f=Array.from(e.target.files||[]);e.target.value='';if(f.length)onFiles(f)}}/>
- {!compact&&!home&&<span className="drop-icon"><Files size={32}/></span>}
+ {!compact&&!home&&<span className="drop-icon" aria-hidden="true">
+  <svg viewBox="0 0 104 82" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+   <g transform="rotate(-13 40 41)">
+    <rect x="13" y="14" width="49" height="59" rx="7" fill="#e3defe" stroke="#b3a2f3"/>
+    <path d="M22 29h24M22 36h17M22 43h20" stroke="#a597de"/>
+   </g>
+   <g transform="rotate(7 57 38)">
+    <path d="M33 11a7 7 0 0 1 7-7h26l17 17v43a7 7 0 0 1-7 7H40a7 7 0 0 1-7-7Z" fill="white" stroke="#9175ef"/>
+    <path d="M66 5v10a6 6 0 0 0 6 6h10" stroke="#9175ef" fill="#eee9ff"/>
+    <rect x="43" y="29" width="29" height="23" rx="4" fill="#f3f0ff" stroke="#8667e0"/>
+    <path d="m44 46 7-6 6 5 7-7 7 6" stroke="#8667e0"/>
+    <circle cx="53" cy="35" r="2.5" fill="#8667e0"/>
+   </g>
+   <circle cx="80" cy="63" r="15" fill="currentColor" stroke="white" strokeWidth="3"/>
+   <path d="M80 69V57m-5 5 5-5 5 5" stroke="white" strokeWidth="2.4"/>
+  </svg>
+ </span>}
  <div className="drop-row"><button className={compact?'button soft':'button primary choose'} disabled={disabled} onClick={()=>ref.current?.click()}><Upload size={compact?17:20} strokeWidth={2.15}/>{compact?t('Add files','फ़ाइलें जोड़ें'):multiple?t('Choose files','फ़ाइलें चुनें'):t('Choose a file','फ़ाइल चुनें')}</button>
  <span className="drag">{multiple?t('or drop them here','या यहाँ छोड़ें'):t('or drop it here','या यहाँ छोड़ें')}</span></div>
  {children}
@@ -37,7 +53,7 @@ export function Layer({title,close,t,children}:{title:string,close:()=>void,t:Lo
 export function Info({privacy,t}:{privacy:boolean,t:Local}){
  const sections=privacy?[
  [t('Files stay on your device','फ़ाइलें आपके डिवाइस पर रहती हैं'),t('Your browser reads and processes the files you select. No file content or filenames are sent to FilePetal. The host serves the app, fonts, OCR data and processing libraries and receives ordinary page requests.','चुनी हुई फ़ाइलों को आपका ब्राउज़र ही पढ़ता और बदलता है। FilePetal को फ़ाइलें या उनके नाम नहीं भेजे जाते। ऐप, फ़ॉन्ट, OCR डेटा और लाइब्रेरी लोड करने के लिए सामान्य वेब अनुरोध होते हैं।')],
- [t('You control what stays','आप तय करें कि क्या सहेजना है'),t('Only favorite tool IDs and Studio templates you choose to save are kept in this browser. Leave personal details out of template names. Clear the workspace after each job on a shared computer. Downloaded files remain on your device.','इस ब्राउज़र में सिर्फ़ पसंदीदा टूल की आईडी और आपके सेव किए हुए Studio टेम्पलेट रहते हैं। टेम्पलेट में निजी जानकारी न रखें। साझा कंप्यूटर पर काम के बाद फ़ाइलें हटाएँ। डाउनलोड की गई फ़ाइलें डिवाइस पर रहेंगी।')],
+ [t('You control what stays','आप तय करें कि क्या सहेजना है'),t('This browser can remember favorites, Studio templates, snowfall and your analytics choice. You can change your choice in Analytics settings at the bottom of the page. On a shared device, remove your downloads separately.','यह ब्राउज़र पसंदीदा टूल, स्टूडियो टेम्पलेट, बर्फ़बारी और एनालिटिक्स की पसंद याद रख सकता है। पेज के नीचे एनालिटिक्स सेटिंग में अपनी पसंद बदलें। साझा डिवाइस पर डाउनलोड की गई फ़ाइलें अलग से हटाएँ।')],
  [t('Check the final copy','अंतिम कॉपी जाँचें'),t('Changing a PDF can invalidate signatures. Some tools keep the original metadata. Check readability, dimensions and the receiving site’s rules before submitting.','PDF में बदलाव से डिजिटल हस्ताक्षर अमान्य हो सकते हैं। कुछ टूल मूल मेटाडेटा रख सकते हैं। जमा करने से पहले स्पष्टता, आकार और वेबसाइट के नियम जाँचें।')]
  ]:[
  [t('Choose a file or a tool','फ़ाइल या टूल चुनें'),t('Drop a PDF, HEIC, JPG, PNG or WebP on the home page to see compatible tools. You can also pick a tool first and try the sample.','मुखपृष्ठ पर PDF, HEIC, JPG, PNG या WebP डालें। उसके अनुसार टूल दिखेंगे। आप पहले टूल चुनकर नमूना भी आज़मा सकते हैं।')],

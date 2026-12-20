@@ -31,12 +31,12 @@ function formats(tool?:Tool){
  }
  return accept(flexible(id)?undefined:kind)
 }
-export function BatchArea({tool,t,lang,choose,enable,children}:{tool?:Tool,t:Local,lang:Language,choose:(f:File[])=>void,enable:boolean,children:ReactNode}){
+export function BatchArea({tool,t,lang,choose,enable,trail,children}:{trail:ReactNode,tool?:Tool,t:Local,lang:Language,choose:(f:File[])=>void,enable:boolean,children:ReactNode}){
  const [batch,add]=useState<Output[]>([]),[waiting,set]=useState<File[][]>([])
  const [generation,update]=useState(0),[busy,hold]=useState(false),[error,say]=useState('')
  const ref=useRef<HTMLDetailsElement>(null)
  const [open,setOpen]=useState(false)
- if(!enable||tool?.id==='batch-tools')return <>{children}</>
+ if(!enable||tool?.id==='batch-tools')return <>{trail}{children}</>
  const id=tool?.id||'studio'
  const pair=['compare-pdf','duplex-pdf','photo-signature-joiner','id-card-print'].includes(id)
  const acceptsQueue=!formId(id)&&!['merge-pdf','combine-pdfs','studio'].includes(id)
@@ -59,6 +59,8 @@ export function BatchArea({tool,t,lang,choose,enable,children}:{tool?:Tool,t:Loc
   next(groups)
  }
  return <Context.Provider value={{add:append,left:waiting.length}}>
+  <div className="work-nav">
+  {trail}
   <details className="batch-area" ref={ref} onToggle={e=>setOpen(e.currentTarget.open)}>
    <summary><Files size={16}/><span>{t('Batch mode','बैच मोड')}</span>
     {!!(batch.length+waiting.length)&&<b>{batch.length} {t('saved','तैयार')} · {waiting.length} {t('waiting','बाकी')}</b>}</summary>
@@ -87,6 +89,7 @@ export function BatchArea({tool,t,lang,choose,enable,children}:{tool?:Tool,t:Loc
     {error&&<p className="warning" role="alert">{error}</p>}
    </div>
   </details>
+  </div>
   <Fragment key={generation}>{children}</Fragment>
  </Context.Provider>
 }

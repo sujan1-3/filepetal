@@ -8,7 +8,7 @@ import {useSnowfall} from './Snowfall'
 import {useAnalytics} from './Analytics'
 import {Proof} from './Proof'
 import {directoryGroups,directories} from './directoryGroups'
-import {LayoutGrid,Search,ChevronDown,Star,ShieldCheck,Check,Globe2,X,Menu,LockKeyhole,UserRoundCheck,Stamp,Infinity as Unlimited,ArrowRight,Eraser,Files,SlidersHorizontal,Languages} from 'lucide-react'
+import {Layers3,LayoutGrid,Search,ChevronDown,Star,ShieldCheck,Check,Globe2,X,Menu,LockKeyhole,UserRoundCheck,Stamp,Infinity as Unlimited,ArrowRight,Eraser,Files,SlidersHorizontal,Languages} from 'lucide-react'
 import {Lab} from './Lab'
 import {catalog,toolCount,accept,isHeic,heicAccept,limit,flexible,extra,translate,validType,pathFor,kindCheck,type Language,type Tool,type ID,type Input,type Local} from './catalog'
 import {Chain,Mark,Drop,Layer,Glyph,Info,Alert} from './ui'
@@ -162,8 +162,8 @@ export function App({initialPath}:{initialPath:string}){
  const collectionNav=<>{collections.slice(0,3).map(h=><a className="navlink" key={h.id} href={b(h.id)} onClick={follow(b(h.id))}>{h.title}</a>)}</>
  const howLink=<button className="navlink" onClick={()=>setPopup('how')}>{how}</button>
  const privacyLink=<a className="navlink" href={b('privacy')}>{privacy}</a>
- const studioTitle=t('Studio: exam pack','स्टूडियो: परीक्षा पैक')
- const studioBtn=<a title={studioTitle} aria-label={studioTitle} href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav">{t('Studio','स्टूडियो')}<span>{t(': exam pack',': परीक्षा पैक')}</span></a>
+ const studioTitle=t('Studio exam pack','स्टूडियो परीक्षा पैक')
+ const studioBtn=<a title={studioTitle} aria-label={studioTitle} href={b('studio')} onClick={follow(b('studio'))} className="button studio-nav"><Layers3 aria-hidden="true"/>{t('Studio','स्टूडियो')}<span>{t(' exam pack',' परीक्षा पैक')}</span></a>
  const types=Array.from(new Set(pending.map(f=>validType(f))))
  const fit=tools.filter(a=>a.id!==slug&&!formId(a.id)&&(!(isProduct(a.id)&&fileOnly[a.id])||a.id==='webp-to-jpg'&&pending.every(f=>/\.webp$/i.test(f.name))||a.id==='krutidev-to-unicode'&&pending.every(f=>validType(f)==='pdf'))&&!officeInputs[a.id]&&a.id!=='heic-to-jpg'&&pending.every(f=>matching(a.id,f))&&(types.length===1&&types[0]===a.kind||flexible(a.id)||a.id==='combine-pdfs')&&(a.id==='scan-to-pdf'?true:extra(a.id)?pending.length<=limit(a.id):pending.length===1||!oneOnly(a.id)))
  const CardHeading=hub&&hub.id!==directories.popular?'h2':'h3'
@@ -181,6 +181,7 @@ export function App({initialPath}:{initialPath:string}){
     </section>
  })
  return <Chain.Provider value={receive}>
+ <a href="#main-content" className="skip-to-content">{t('Skip to content','मुख्य सामग्री पर जाएँ')}</a>
  <header className="top"><div className="shell header-inner">
  <a className="brand-link" href={b('')} onClick={follow(b(''))}><Mark/></a>
  <nav className="desktop"><div className="pop-root">
@@ -192,25 +193,25 @@ export function App({initialPath}:{initialPath:string}){
  {popup==='language'&&<div className="pop lang-menu">{(['en','hi'] as const).map(l=><button key={l} lang={l} onClick={()=>changeLang(l)}>{l==='hi'?'हिन्दी':'English'}{l===lang&&<Check size={17}/>}</button>)}</div>}</div>
  {studioBtn}
  <div className="mobile pop-root"><button className="round" onClick={()=>setPopup(popup==='menu'?null:'menu')} aria-expanded={popup==='menu'} aria-label={t('Menu','मेन्यू')}><Menu/></button>
- {popup==='menu'&&<div className="pop mobmenu"><a className="navlink" href={b('')} onClick={follow(b(''))}>{all}</a>{collectionNav}{examsLink}{guidesLink}{howLink}{privacyLink}</div>}</div>
+ {popup==='menu'&&<div className="pop mobmenu"><a className="navlink" href={b('')} onClick={follow(b(''))}>{all}</a>{collectionNav}{examsLink}{guidesLink}<a className="navlink menu-studio" href={b('studio')} onClick={follow(b('studio'))}>{studioTitle}</a>{howLink}{privacyLink}</div>}</div>
  </div>
  </div></header>
  {analytics.banner}
  {snow.layer}
- {home?<main>
+ {home?<main id="main-content" tabIndex={-1}>
  <section className="hero">
  <div className="shell desk">
  <div className="intro">
- <h1>{t('Free PDF & ','मुफ़्त PDF और ')}<span>{t('image tools','इमेज टूल')}</span></h1>
- <p><span className="intro-long">{t('Resize a signature, compress a PDF or prepare a form right in your browser. Choose from '+toolCount+' tools and 3 forms.','अपने ब्राउज़र में हस्ताक्षर का आकार बदलें, PDF छोटी करें या फ़ॉर्म भरें। '+toolCount+' टूल और 3 फ़ॉर्म में से चुनें।')}</span>
- <span className="intro-short">{t('Prepare photos, signatures and PDFs with '+toolCount+' tools and 3 forms.','फ़ोटो, हस्ताक्षर और PDF के लिए '+toolCount+' टूल और 3 फ़ॉर्म।')}</span></p>
+ <h1><span className="free-word">{t('Free','मुफ़्त')}<svg viewBox="0 0 128 12" fill="currentColor" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8C28 1 83 -3 125 5Q130 7 123 8C75 5 42 7 4 12Q-2 12 2 8Z"/></svg></span>{t(' PDF & image tools',' PDF और इमेज टूल')}</h1>
+ <p><span className="intro-long">{t('Compress a PDF, resize a photo or prepare an exam form. All '+toolCount+'\u00a0tools run right in your browser.','PDF छोटी करें, फ़ोटो का साइज़ बदलें या परीक्षा फ़ॉर्म तैयार करें। सभी '+toolCount+' टूल आपके ब्राउज़र में चलते हैं।')}</span>
+ <span className="intro-short">{t(toolCount+' tools to edit, convert and compress files right in your browser.','अपने ब्राउज़र में फ़ाइलें बदलने और छोटी करने के लिए '+toolCount+' टूल।')}</span></p>
  <Drop home accepts={accept()+','+heicAccept+','+officeAccept+',.avif,.jxl,.mov,.mp4,.webm,.m4v,.txt,.zip'} t={t} onFiles={receive}><span className="formats">PDF, Word, PowerPoint, Excel, JPG, PNG, WebP, HEIC</span></Drop>
  <Alert text={err}/>
+ <div className="shell trust-strip"><button type="button" onClick={()=>setPopup('privacy')}>{benefits.map(([Icon,label])=><span key={label}><Icon aria-hidden="true"/>{label}</span>)}</button></div>
  </div><Proof t={t} open={(file,kb)=>{
    const page=publicSize('compress-image',kb)
    navigate(page?b(page):b('compress-image')+'#kb='+kb,[file])
  }}/></div>
- <div className="shell trust-strip"><button type="button" onClick={()=>setPopup('privacy')}>{benefits.map(([Icon,label])=><span key={label}><Icon aria-hidden="true"/>{label}</span>)}</button></div>
  </section>
  <section className="shell tools" id="tools" aria-label={all}>
  <div className="toolbar">
@@ -233,7 +234,8 @@ export function App({initialPath}:{initialPath:string}){
  {!matches.length&&!more.length&&<div className="empty">{tab==='star'?<Star/>:<Search/>}<h2>{tab==='star'&&!fav.length?t('No favorites yet','अभी कोई पसंदीदा टूल नहीं है'):t('No matching tools','कोई टूल नहीं मिला')}</h2><p>{tab==='star'&&!fav.length?t('Select the star on a tool to keep it here.','किसी टूल को यहाँ रखने के लिए उसके तारे पर क्लिक करें।'):t('Try a shorter search or browse all tools.','छोटे शब्द खोजें या सभी टूल देखें।')}</p><button className="button soft" onClick={()=>{setTab('all');search('')}}>{all}</button></div>}
  <div className="promo"><img width="1200" height="630" loading="lazy" className="mini-illustration" src={artName('studio',lang)} alt={t('Pack a photo, signature and PDF together','फ़ोटो, हस्ताक्षर और PDF का पैक')}/><div className="grow"><h2>{t('One application, many file limits?','एक आवेदन में कई अलग फ़ाइल सीमाएँ?')}</h2><p>{t('Set the rules in Studio and download your whole pack in one ZIP.','Studio में शर्तें तय करें और सारा काम एक ZIP में डाउनलोड करें।')}</p></div><a href={b('studio')} onClick={follow(b('studio'))} className="button primary">{t('Try Studio','स्टूडियो आज़माएँ')}</a></div>
  </section>
- </main>:<main className="work-bg"><div className="work shell">
+ </main>:<main className="work-bg" id="main-content" tabIndex={-1}><div className="work shell">
+ <BatchArea key={path} tool={tool} lang={lang} t={t} choose={choose} enable={!!tool||studio} trail={
  <nav className="crumb" aria-label={t('Breadcrumb','पेज की स्थिति')}><a href={b('')} onClick={follow(b(''))}><LayoutGrid size={15}/>{all}</a><span>/</span>
  {parent&&<><a href={b(parent.id)} onClick={follow(b(parent.id))}>{parent.title}</a><span>/</span></>}
  {exam&&<>{examsLink}<span>/</span></>}
@@ -241,8 +243,8 @@ export function App({initialPath}:{initialPath:string}){
  {info&&<>{slug.startsWith('blog/')&&<><a href={b('blog')}>{t('Blog','ब्लॉग')}</a><span>/</span></>}{info.title}</>}
  {sizePage&&baseTool&&<><a href={b(baseTool.id)}>{baseTool.title}</a><span>/</span></>}
  {isExam?exam?.name||t('Exams','परीक्षाएँ'):isGuide?lesson?.short||library(t).title:hub?hub.title:place?<><a href={b('passport-photo')} onClick={follow(b('passport-photo'))}>{tool?.title}</a><span>/</span>{countries(t).find(c=>c.id===place)?.name}</>:studio?t('Studio','स्टूडियो'):tool?.title}
- <button className="fine assurance" onClick={()=>setPopup('privacy')}><ShieldCheck size={15}/>{assurance}</button></nav>
- <Alert text={err}/><BatchArea key={path} tool={tool} lang={lang} t={t} choose={choose} enable={!!tool||studio}>{info?<Suspense fallback={null}><Information page={info} lang={lang} t={t}/></Suspense>:sizePage&&tool?
+ <button className="fine assurance" onClick={()=>setPopup('privacy')}><ShieldCheck size={15}/>{assurance}</button></nav>}>
+ <Alert text={err}/>{info?<Suspense fallback={null}><Information page={info} lang={lang} t={t}/></Suspense>:sizePage&&tool?
  <Workspace key={slug} preset={'#kb='+sizePage.kb} tool={tool} t={t} initial={files} onReset={()=>choose([])} dedicated/>:
  isExam?<Exams key={slug} exam={exam} lang={lang} t={t}/>:isGuide?<Guides key={slug} lesson={lesson} t={t}/>:hub?<section className="collection">
  <div className="tool-guide"><img className="guide-picture" width="1200" height="630" src={artName(hub.id,lang)} alt=""/><div><h1>{hub.title}</h1><p>{hub.description}</p><p className="note">{hub.tip}</p></div></div>

@@ -61,7 +61,7 @@ export function animateSnow(canvas:HTMLCanvasElement,home:boolean){
   ctx.setTransform(scale,0,0,scale,0,0)
   for(const p of flakes){p.x*=w/width;p.y*=h/height}
   width=w;height=h
-  const areaPerFlake=home?(mobile?1020:1280):2900
+  const areaPerFlake=home?(mobile?1420:1800):4800
   const count=Math.min(mobile?310:1020,Math.ceil(w*h/areaPerFlake))
   if(count<flakes.length){
    // Thin all depths evenly when a window shrinks or a phone rotates.
@@ -98,7 +98,7 @@ export function animateSnow(canvas:HTMLCanvasElement,home:boolean){
    // much quieter field behind the text. Opaque work panels sit above it.
    const edge=Math.max(0,1-Math.min(p.x,width-p.x)/Math.max(70,(width-1000)/2))
    const d=p.diameter*(.95+.09*Math.cos(phase))
-   const alpha=daylight ? .24+.52*edge : 1
+   const alpha=daylight ? .08+.36*edge : 1
    ctx.globalAlpha=Math.min(1,p.opacity*alpha*(.9+.1*Math.sin(phase*1.7)))
    const sx=d*(.84+.14*Math.sin(phase*1.26))
    ctx.drawImage(sprites[p.plane][daylight?1:0],p.x-sx*.5,p.y-d*.5,sx,d)

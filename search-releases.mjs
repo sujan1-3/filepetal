@@ -3,6 +3,7 @@ import {products} from './src/products.ts'
 // Keep build dates separate from the content dates advertised to crawlers.
 const firstPublished='2026-12-19'
 const releases=[
+ {date:'2026-12-20',slugs:['']},
  {date:'2026-12-20',slugs:['edit-pdf','privacy']},
  {date:'2026-12-19',slugs:['edit-pdf']},
  {date:'2026-12-19',slugs:['upsc-triple-signature']},

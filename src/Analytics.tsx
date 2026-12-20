@@ -87,7 +87,7 @@ export function useAnalytics(t:Local,path:string,privacy:string){
   const open=choice==='ask'||managing
   const panel=open?<aside className="visit-choice" aria-label={label}>
     <div className="shell">
-      <p>{t('Allow Google Analytics cookies to count page visits?','क्या पेज विज़िट गिनने के लिए Google Analytics कुकी की अनुमति है?')}{' '}
+      <p>{t('Allow Google Analytics cookies to count visits?','विज़िट गिनने के लिए Google Analytics कुकी की अनुमति दें?')}{' '}
       <a href={privacy} target="_blank" rel="noopener noreferrer">{t('Privacy','गोपनीयता')}</a></p>
       <div>
         <button ref={decline} type="button" onClick={()=>change('decline')}>{t('Decline','मना करें')}</button>
