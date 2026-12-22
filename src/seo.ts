@@ -13,7 +13,7 @@ export function pageData(origin:string,lang:Language,slug:string){
  const tool=tools.find(a=>a.id===(country?'passport-photo':size?.id||slug))
  const hub=collections.find(c=>c.id===slug),parent=tool&&collections.find(c=>c.tools.includes(tool.id))
  const exams=slug.startsWith('exams')?directory(t):[],exam=exams.find(e=>'exams/'+e.id===slug)
- const entry=exam?{title:examHead(exam,t),description:exam.region+' · '+exam.edition+'. '+t('Photo','फ़ोटो')+' '+exam.photo.spec+'. '+t('Signature','हस्ताक्षर')+' '+exam.sign.spec+'.'}:slug==='exams'?{title:examTitle(t),description:t('Check SSC, UPSC, IBPS, RRB, NEET, JEE, PAN and international photo and signature rules with official sources and JPG presets.','SSC, UPSC, IBPS, RRB, NEET, JEE, PAN और अंतरराष्ट्रीय परीक्षा के नियम, आधिकारिक स्रोत और JPG सेटिंग।')}:null
+ const entry=exam?{title:examHead(exam,t),description:exam.region+' · '+exam.edition+'. '+t('Photo','फ़ोटो')+' '+exam.photo.spec+'. '+t('Signature','हस्ताक्षर')+' '+exam.sign.spec+'.'}:slug==='exams'?{title:t('Exam photo and signature size in KB – SSC, UPSC, IBPS','परीक्षा फ़ोटो और हस्ताक्षर का साइज़ KB में – SSC, UPSC'),description:t('Check SSC, UPSC, IBPS, RRB, NEET, JEE, PAN and international photo and signature rules with official sources and JPG presets.','SSC, UPSC, IBPS, RRB, NEET, JEE, PAN और अंतरराष्ट्रीय परीक्षा के नियम, आधिकारिक स्रोत और JPG सेटिंग।')}:null
  const lesson=lessons(t).find(x=>x.slug===slug),guide=entry||(slug==='guides'?library(t):lesson)
  const studio=slug==='studio',home=!slug
  const abs=(id:string)=>origin+pathFor(lang,id)
@@ -63,7 +63,7 @@ export function pageData(origin:string,lang:Language,slug:string){
    '@context':'https://schema.org','@type':slug==='faq'?'FAQPage':slug==='about'?'AboutPage':slug==='contact'?'ContactPage':slug==='blog'?'Blog':slug.startsWith('blog/')?'BlogPosting':home||items.length?'CollectionPage':'WebPage',inLanguage:lang,name:title,url,image,description,
    ...(slug.startsWith('blog/')?{headline:name,datePublished:'2026-12-19',author:{'@type':'Organization',name:'FilePetal',url:origin+'/about/'}}:{}),
    ...(exam?{dateModified:exam.checked,citation:exam.sources.map(a=>a[1])}:{}),
-   isPartOf:{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'FilePetal',inLanguage:['en','hi']},
+   isPartOf:{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'FilePetal',inLanguage:['en','hi'],publisher:{'@type':'Organization','@id':origin+'/#organization',name:'FilePetal',url:origin+'/',logo:origin+'/icon-512.png',sameAs:['https://github.com/sujan1-3/filepetal']}},
    ...(!home?{breadcrumb:{'@type':'BreadcrumbList',itemListElement:crumbs.map(([id,label],i)=>({'@type':'ListItem',position:i+1,name:label,item:abs(id)}))}}:{}),
    ...(slug==='faq'?{mainEntity:questions(t).map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:
    items.length?{mainEntity:{'@type':'ItemList',itemListElement:items.map(([id,label],i)=>({'@type':'ListItem',position:i+1,name:label,url:abs(id)}))}}:

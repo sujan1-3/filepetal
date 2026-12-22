@@ -79,6 +79,13 @@ try {
  }
  await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+urls.join('\n')+'\n</urlset>')
  await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
+ // Optional plain-text map for assistants. It repeats public facts and gives no instructions.
+ {
+  const t=translate('en'),page=(slug,name)=>'- ['+name+']('+origin+pathFor('en',slug)+')'
+  const lines=['# FilePetal','','> Free PDF, image and application-photo tools that run in the browser, in English and Hindi. Files are processed on the device. No account is needed.','','## Exam photo and signature sizes','',page('exams','All exam and application guides'),
+   ...directory(t).map(e=>page('exams/'+e.id,e.name+' ('+e.edition+')')+': Photo '+e.photo.spec+'. Signature '+e.sign.spec+'. Checked '+e.checked+'.'),'','## Tools','',...catalog(t).map(a=>page(a.id,a.title)+': '+a.description),'','## Set file sizes','',...presetPages.map(p=>page(p[0],p[3])),'','## About','',page('about','About FilePetal'),page('privacy','Privacy policy'),'- [Source code](https://github.com/sujan1-3/filepetal)','']
+  await fs.writeFile('dist/llms.txt',lines.join('\n'))
+ }
  const missing=await fs.readFile('not-found.html','utf8')
  await fs.writeFile('dist/404.html',missing.replace('<!-- site-styles -->',template.match(/<link [^>]*rel="stylesheet"[^>]*>/g)?.join('\n')||''))
  for (const dir of ['cmaps','standard_fonts','wasm','iccs']) await fs.cp('node_modules/pdfjs-dist/'+dir,'dist/reader/'+dir,{recursive:true})

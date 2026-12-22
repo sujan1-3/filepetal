@@ -125,6 +125,12 @@ export function Exams({exam,t,lang}:{exam?:Exam,t:Local,lang:Language}){
   </div>
   {!q&&!filter&&!!dates.length&&<section className="ex-window"><h2><CalendarDays size={19}/>{t('Next four weeks','अगले चार हफ़्ते')}</h2>
   <div>{dates.map(e=><a key={e.id} href={link(e.id)}><span>{asDate(e.opens!,t)}</span><strong>{e.name}</strong><small>{e.id==='upsc'?t('Tentative notice','संभावित सूचना'):t('Applications open','आवेदन शुरू')}</small><ArrowRight size={17}/></a>)}</div></section>}
+  {!q&&!filter&&<section className="ex-compare" aria-labelledby="exam-sizes"><h2 id="exam-sizes">{t('Photo and signature size in KB for Indian exams and PAN','भारतीय परीक्षाओं और PAN के लिए फ़ोटो और हस्ताक्षर का साइज़ KB में')}</h2>
+   <p>{t('Each limit comes from the official notice linked in its row and applies to the edition shown. These applications ask for a live photo instead of a photo file: ','हर सीमा उसी पंक्ति में दी गई आधिकारिक सूचना से है और सिर्फ़ बताए गए संस्करण पर लागू है। इन आवेदनों में फ़ोटो फ़ाइल की जगह लाइव फ़ोटो ली जाती है: ')+all.filter(e=>e.region===india&&e.photo.spec===t('Live capture','लाइव फ़ोटो')).map(e=>e.name).join(', ')+t('.','।')}</p>
+   <div className="ex-scroll" tabIndex={0} role="region" aria-labelledby="exam-sizes"><table className="ex-table">
+    <thead><tr>{[t('Exam','परीक्षा'),t('Photo','फ़ोटो'),t('Signature','हस्ताक्षर'),t('Source and date checked','स्रोत और जाँच की तारीख')].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
+    <tbody>{all.filter(e=>e.region===india).map(e=><tr key={e.id}><th scope="row"><a href={link(e.id)}>{e.name}</a><small>{e.edition}</small></th><td>{e.photo.spec}</td><td>{e.sign.spec}</td><td><a href={e.sources[0][1]} target="_blank" rel="noopener noreferrer">{e.sources[0][0]}</a><small><time dateTime={e.checked}>{asDate(e.checked,t)}</time></small></td></tr>)}</tbody>
+   </table></div></section>}
   <h2 className="ex-count" role="status">{q||filter?t('Matching guides','मिली हुई गाइड'):t('All guides','सभी गाइड')} <span>{hits.length}</span></h2>
   <div className="ex-directory-grid">{hits.map(e=><a className="ex-item" key={e.id} href={link(e.id)}>
     <div><small>{e.region}</small>{badge(e)}</div><h3>{e.name}<ArrowRight size={17}/></h3><p>{e.edition}</p>
