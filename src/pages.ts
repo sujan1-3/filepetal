@@ -21,9 +21,11 @@ export const information=[
  ['blog/kb-vs-pixels','Why a 50 KB photo can still be rejected','50 KB की फ़ोटो फिर भी क्यों अस्वीकार होती है','A worked example of file size, pixel dimensions and aspect ratio for application forms.','एक उदाहरण से फ़ाइल साइज़, पिक्सेल और अनुपात के बीच का अंतर समझें।'],
  ['blog/scan-or-original','Should you scan a PDF you already have?','पहले से मौजूद PDF को फिर स्कैन करें या नहीं?','When a screenshot loses searchable text, links and signature information, and how to choose a better copy.','स्क्रीनशॉट से टेक्स्ट, लिंक और हस्ताक्षर की जानकारी कब खोती है और बेहतर कॉपी कैसे चुनें।']
 ] as const
+// Each post keeps its own publication date. A new post must add one here.
+export const postDates:Record<string,string>={'blog/kb-vs-pixels':'2026-12-19','blog/scan-or-original':'2026-12-19'}
 export const permanentSlugs=[...information.map(x=>x[0]),...presetPages.map(x=>x[0])]
 export const infoPages=(t:Local)=>information.map(([slug,en,hi,a,b])=>({slug,title:t(en,hi),description:t(a,b)}))
 export const presets=(t:Local)=>presetPages.map(([slug,id,kb,en,hi,a,b])=>({slug,id,kb,title:t(en,hi),description:t(a,b)}))
 export const publicSize=(id:string,kb:number)=>presetPages.find(x=>x[1]===id&&x[2]===kb)?.[0]
 export const mainTools=['compress-pdf','compress-image','signature-resizer','images-to-pdf','increase-image-size-in-kb','resize-image','pdf-to-word','edit-pdf','passport-photo','merge-pdf']
-export const mainExams=['ssc','upsc','jee','ibps','rrb','neet','cuet','gate','sat','act','pan']
+export const mainExams=['ssc','ssc-chsl','ssc-gd','ssc-mts','ibps-clerk','sbi-clerk','upsc','jee','ibps','rrb','neet','cuet','gate','sat','act','pan']

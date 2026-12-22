@@ -27,7 +27,7 @@ fieldset{margin:0;padding:0;min-width:0;border:none}
 .controls h2,.ready{gap:8px}.controls h2 svg{color:var(--brand)}.controls h2{margin-bottom:3px}
 .field{flex-direction:column;align-items:stretch;gap:8px;min-width:0;font-size:.9rem;font-weight:500;text-align:left;color:#39354e}
 .fields,.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field input:not([type=range]),.field select,.rules textarea{background:#fff;font-size:1rem;border:1px solid #dfdeeb;padding:12px 12px;border-radius:11px;width:100%;min-width:0;min-height:44px;color:#201d33;font-weight:500;line-height:1.4}
+.field input:not([type=range]),.field select,.rules textarea{background:#fff;font-size:1rem;border:1px solid #85839c;padding:12px 12px;border-radius:11px;width:100%;min-width:0;min-height:44px;color:#201d33;font-weight:500;line-height:1.4}
 .field select{appearance:none;padding-right:32px;background:no-repeat right 12px center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23565270' stroke-linecap='round' stroke-width='2'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E")}
 .field input[type=range]{margin:0;accent-color:var(--brand);width:100%;cursor:pointer;min-height:22px}
 .field output{color:#6545ce;font-size:.9rem}

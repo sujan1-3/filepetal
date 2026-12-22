@@ -236,6 +236,7 @@ export function Workspace({initial,tool,t,onReset,preset='',dedicated=false}:{pr
  <span className="fine"><ShieldCheck size={16}/>{t('Processed on this device','इसी डिवाइस पर प्रोसेसिंग')}</span>
  </fieldset></form>
  </div>
+ {id==='signature-resizer'&&!o.minKB&&results.some(r=>r.blob.size<10*o.unit)&&<p className="notice" role="status"><Info size={17}/>{t('This file is under 10 KB. SSC, IBPS and SBI forms ask for 10–20 KB. Choose an exam limit above if you are applying there.','यह फ़ाइल 10 KB से छोटी है। SSC, IBPS और SBI के फ़ॉर्म में 10–20 KB चाहिए। वहाँ आवेदन कर रहे हैं तो ऊपर परीक्षा की सीमा चुनें।')}</p>}
  {!!results.length&&<Exports sources={files} limits={target?[target]:undefined} results={results} t={t} onClear={()=>replace([])}/>}
  </>}
  </>

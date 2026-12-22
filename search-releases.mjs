@@ -2,7 +2,9 @@ import {products} from './src/products.ts'
 // Record meaningful updates in both languages here, newest first.
 // Keep build dates separate from the content dates advertised to crawlers.
 const firstPublished='2026-12-19'
+const examIds=['jee','upsc','ssc','ssc-chsl','ssc-gd','ssc-mts','ibps','ibps-clerk','sbi-clerk','rrb','neet','pan','gate','cuet','sat','act','lsat','hsk','jlpt','toeic','csat','gaokao','topik','bcs','mbbs','utme','enem','yks','ielts','toefl','gre','gmat','pte','det','cambridge','celpip','mcat','usmle','ucat','ucat-anz','nbt']
 const releases=[
+ {date:'2026-12-22',slugs:['exams',...examIds.map(id=>'exams/'+id),'signature-resizer','delete-pdf-pages','duplex-pdf','signature','merge-pdf','pdf-to-word','heic-to-jpg','sign-pdf','all-tools']},
  {date:'2026-12-22',slugs:['exams']},
  {date:'2026-12-22',slugs:['resize-image-to-100kb','resize-image-to-200kb','compress-pdf-to-100kb','compress-pdf-to-300kb','compress-image','compress-pdf']},
  {date:'2026-12-20',slugs:['']},
@@ -56,7 +58,8 @@ const releases=[
  ]}
 ]
 export const lastModified=slug=>releases.find(r=>r.slugs.includes(slug))?.date??firstPublished
-export const releasePaths=releases[0].slugs.flatMap(slug=>{
+// Several entries can share the newest date. Announce all of them, once each.
+export const releasePaths=[...new Set(releases.filter(r=>r.date===releases[0].date).flatMap(r=>r.slugs))].flatMap(slug=>{
  const path=slug?'/'+slug+'/':'/'
  return [path,'/hi'+path]
 })

@@ -1,9 +1,9 @@
 import {catalog,pathFor,translate,toolCount,type Language} from './catalog'
 import {countries,countryTitle,artName,spec} from './countries'
 import {hubs,formId} from './collections'
-import {directory,examHead,examTitle} from './exams'
+import {directory,examHead,examTitle,examAnswer} from './exams'
 import {lessons,library} from './lessons'
-import {presets,infoPages} from './pages'
+import {presets,infoPages,postDates} from './pages'
 import {questions} from './questions'
 
 export function pageData(origin:string,lang:Language,slug:string){
@@ -13,7 +13,7 @@ export function pageData(origin:string,lang:Language,slug:string){
  const tool=tools.find(a=>a.id===(country?'passport-photo':size?.id||slug))
  const hub=collections.find(c=>c.id===slug),parent=tool&&collections.find(c=>c.tools.includes(tool.id))
  const exams=slug.startsWith('exams')?directory(t):[],exam=exams.find(e=>'exams/'+e.id===slug)
- const entry=exam?{title:examHead(exam,t),description:exam.region+' · '+exam.edition+'. '+t('Photo','फ़ोटो')+' '+exam.photo.spec+'. '+t('Signature','हस्ताक्षर')+' '+exam.sign.spec+'.'}:slug==='exams'?{title:t('Exam photo and signature size in KB – SSC, UPSC, IBPS','परीक्षा फ़ोटो और हस्ताक्षर का साइज़ KB में – SSC, UPSC'),description:t('Check SSC, UPSC, IBPS, RRB, NEET, JEE, PAN and international photo and signature rules with official sources and JPG presets.','SSC, UPSC, IBPS, RRB, NEET, JEE, PAN और अंतरराष्ट्रीय परीक्षा के नियम, आधिकारिक स्रोत और JPG सेटिंग।')}:null
+ const entry=exam?{title:examHead(exam,t),description:examAnswer(exam,t)}:slug==='exams'?{title:t('Exam photo and signature size in KB – SSC, UPSC, IBPS','परीक्षा फ़ोटो और सिग्नेचर का साइज़ KB में – SSC, UPSC'),description:t('Check SSC, UPSC, IBPS, RRB, NEET, JEE, PAN and international photo and signature rules with official sources and JPG presets.','SSC, UPSC, IBPS, RRB, NEET, JEE, PAN और अंतरराष्ट्रीय परीक्षा के नियम, आधिकारिक स्रोत और JPG सेटिंग।')}:null
  const lesson=lessons(t).find(x=>x.slug===slug),guide=entry||(slug==='guides'?library(t):lesson)
  const studio=slug==='studio',home=!slug
  const abs=(id:string)=>origin+pathFor(lang,id)
@@ -27,7 +27,15 @@ export function pageData(origin:string,lang:Language,slug:string){
   'compress-image':t('Image Resizer in KB – Compress JPG, PNG or WebP','फ़ोटो का साइज़ KB में कम करें – JPG, PNG, WebP'),
   'compress-pdf':t('Compress PDF to 200 KB, 500 KB or 1 MB Online','PDF को 200 KB, 500 KB या 1 MB तक छोटा करें'),
   'images-to-pdf':t('Image to PDF Converter – Combine Photos by Size','इमेज से PDF बनाएँ – फ़ोटो जोड़ें और साइज़ चुनें'),
-  'signature-resizer':t('Signature Resizer – Set Pixels and JPG Size in KB','हस्ताक्षर का साइज़ पिक्सेल और KB में बदलें'),
+  'signature-resizer':t('Signature Resizer – 140×60 px, 10 to 20 KB JPG','सिग्नेचर का साइज़ 10 से 20 KB करें – हस्ताक्षर रिसाइज़र'),
+  'delete-pdf-pages':t('Delete PDF pages online – pages or ranges','PDF से पन्ने हटाएँ – एक या कई'),
+  'duplex-pdf':t('Merge front and back scans into one PDF','आगे और पीछे के स्कैन एक PDF में जोड़ें'),
+  'signature':t('Signature cleaner – remove paper background','सिग्नेचर साफ़ करें – कागज़ की पृष्ठभूमि हटाएँ'),
+  'merge-pdf':t('Merge PDF files in your browser – no upload','PDF जोड़ें – ब्राउज़र में, बिना अपलोड'),
+  'pdf-to-word':t('PDF to Word – editable text or page layout','PDF से Word – टेक्स्ट या मूल लेआउट'),
+  'heic-to-jpg':t('HEIC to JPG converter for iPhone photos','iPhone की HEIC फ़ोटो को JPG में बदलें'),
+  'sign-pdf':t('Sign a PDF – draw or add a signature image','PDF पर हस्ताक्षर करें – बनाएँ या इमेज लगाएँ'),
+  'all-tools':t('All '+toolCount+' PDF and image tools, plus 3 forms','सभी '+toolCount+' PDF और इमेज टूल और 3 फ़ॉर्म'),
   'increase-image-size-in-kb':t('Increase Image Size in KB – Set an Exact JPG Size','फ़ोटो का साइज़ बढ़ाएँ – JPG का साइज़ KB में चुनें'),
   'ocr-pdf':t('OCR in seven languages – searchable PDF and Word','सात भाषाओं में OCR – खोजने योग्य PDF और Word'),
   'remove-aadhaar-pdf-password':t('Remove Aadhaar PDF password – offline with your password','आधार PDF का पासवर्ड ऑफ़लाइन हटाएँ'),
@@ -43,32 +51,36 @@ export function pageData(origin:string,lang:Language,slug:string){
   'convert-to-pdf':t('Convert Word, Excel, PowerPoint and images to PDF','Word, Excel, PowerPoint और इमेज से PDF बनाएँ'),
   'convert-from-pdf':t('Convert PDF to Word, Excel, PowerPoint and images','PDF को Word, Excel, PowerPoint और इमेज में बदलें')
  }
- const heading=country?name+t(' sizes and requirements',' का आकार और नियम'):info?.title||size?.title||guide?.title||
-   (Object.hasOwn(specific,slug)?specific[slug]:tool&&formId(tool.id)?name+t(' form – Fill and download a copy',' फ़ॉर्म भरें और डाउनलोड करें'):name+t(' online for free',' मुफ़्त'))
+ const heading=country?name+t(' size and rules',' का आकार और नियम'):info?.title||(size?size.title+t(' – no upload',' – बिना अपलोड'):undefined)||guide?.title||
+   (Object.hasOwn(specific,slug)?specific[slug]:tool&&formId(tool.id)?name+t(' form – Fill and download a copy',' फ़ॉर्म भरें और डाउनलोड करें'):name+t(' – free, in your browser',' – मुफ़्त, ब्राउज़र में'))
  const title=home?t('Free PDF and image tools without sign-up','बिना साइन अप के मुफ़्त PDF और इमेज टूल')+' | FilePetal':heading+' | FilePetal'
  const detail=country?name+' · '+country.list.map(r=>r.name+' '+spec(r,t)).join(', ')+'.':
    info?.description||size?.description||guide?.description||hub?.description||tool?.description||(studio?t('Prepare multiple files with custom size limits and download one ZIP.','अलग-अलग साइज़ की फ़ाइलें तैयार करें और एक ZIP डाउनलोड करें।'):
    t('Edit and compress PDFs, convert photos to PDF and resize signatures. Try '+toolCount+' free tools and 3 forms.','PDF एडिट और छोटी करें, फ़ोटो से PDF बनाएँ और हस्ताक्षर का साइज़ बदलें। '+toolCount+' मुफ़्त टूल और 3 फ़ॉर्म।'))
- const description=detail+(info?'':t(' No sign-up. Files stay on your device.',' साइन अप नहीं। फ़ाइलें आपके डिवाइस पर रहती हैं।'))
+ const description=detail+(info||exam?'':t(' No sign-up. Files stay on your device.',' साइन अप नहीं। फ़ाइलें आपके डिवाइस पर रहती हैं।'))
  const crumbs=[['','FilePetal']]
  if(country&&tool)crumbs.push([tool.id,tool.title])
  else if(parent)crumbs.push([parent.id,parent.title])
- else if(exam)crumbs.push(['exams',examTitle(t)])
+ else if(exam)crumbs.push(['exams',t('Exams','परीक्षाएँ')])
  else if(lesson)crumbs.push(['guides',library(t).title])
  if(info?.slug.startsWith('blog/'))crumbs.push(['blog',t('FilePetal blog','FilePetal ब्लॉग')])
  if(size&&tool)crumbs.push([tool.id,tool.title])
  if(!home)crumbs.push([slug,name])
  const items=slug==='exams'?exams.map(e=>['exams/'+e.id,e.name]):hub?hub.tools.map(id=>[id,tools.find(a=>a.id===id)!.title]):slug==='guides'?lessons(t).map(x=>[x.slug,x.title]):[]
- const schema={
-   '@context':'https://schema.org','@type':slug==='faq'?'FAQPage':slug==='about'?'AboutPage':slug==='contact'?'ContactPage':slug==='blog'?'Blog':slug.startsWith('blog/')?'BlogPosting':home||items.length?'CollectionPage':'WebPage',inLanguage:lang,name:title,url,image,description,
-   ...(slug.startsWith('blog/')?{headline:name,datePublished:'2026-12-19',author:{'@type':'Organization',name:'FilePetal',url:origin+'/about/'}}:{}),
+ const organization={'@type':'Organization','@id':origin+'/#organization',name:'FilePetal',url:origin+'/',logo:origin+'/icon-512.png',sameAs:['https://github.com/sujan1-3/filepetal']}
+ const website={'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'FilePetal',alternateName:'FilePetal.online',inLanguage:['en','hi'],publisher:organization}
+ const node={
+   '@type':slug==='faq'?'FAQPage':slug==='about'?'AboutPage':slug==='contact'?'ContactPage':slug==='blog'?'Blog':slug.startsWith('blog/')?'BlogPosting':home||items.length?'CollectionPage':'WebPage',inLanguage:lang,name:title,url,image,description,
+   ...(slug.startsWith('blog/')?{headline:name,datePublished:postDates[slug],author:{'@type':'Organization','@id':origin+'/#organization',name:'FilePetal',url:origin+'/about/'}}:{}),
    ...(exam?{dateModified:exam.checked,citation:exam.sources.map(a=>a[1])}:{}),
-   isPartOf:{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'FilePetal',inLanguage:['en','hi'],publisher:{'@type':'Organization','@id':origin+'/#organization',name:'FilePetal',url:origin+'/',logo:origin+'/icon-512.png',sameAs:['https://github.com/sujan1-3/filepetal']}},
+   '@id':url+'#webpage',isPartOf:website,
    ...(!home?{breadcrumb:{'@type':'BreadcrumbList',itemListElement:crumbs.map(([id,label],i)=>({'@type':'ListItem',position:i+1,name:label,item:abs(id)}))}}:{}),
    ...(slug==='faq'?{mainEntity:questions(t).map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))}:
    items.length?{mainEntity:{'@type':'ItemList',itemListElement:items.map(([id,label],i)=>({'@type':'ListItem',position:i+1,name:label,url:abs(id)}))}}:
-   tool||studio?{mainEntity:{'@type':'WebApplication',name,url,description,operatingSystem:'Any',applicationCategory:'UtilitiesApplication',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}}:{})
+   tool||studio?{mainEntity:{'@type':'WebApplication','@id':url+'#app',publisher:{'@id':origin+'/#organization'},name,url,description,operatingSystem:'Any',applicationCategory:'UtilitiesApplication',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}}}:{})
  }
+ // The home page states the site and its publisher as separate entities.
+ const schema={'@context':'https://schema.org',...(home?{'@graph':[{...node,isPartOf:{'@id':website['@id']}},{...website,publisher:{'@id':organization['@id']}},organization]}:node)}
  return {title,description,image,url,schema}
 }
 export function refreshHead(lang:Language,slug:string){

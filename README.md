@@ -27,7 +27,7 @@ FilePetal offers 72 tools and 3 forms in English and Hindi. Press `/` to find a 
 
 The four guides and their calculators are in `src/lessons.ts` and `src/Guides.tsx`. Keep matching titles in `utility-illustrations.mjs`. Page metadata comes from `src/seo.ts` for both static pages and client-side navigation.
 
-Record significant content changes in `search-releases.mjs` before building. After publishing, `node submit-indexnow.mjs --check-all` verifies the sitemap, public proof and all 222 pages over HTTPS. Run `node submit-indexnow.mjs --submit` once per content release to notify IndexNow of just the latest group in both languages. The text file is an intentionally public ownership marker. A different host needs its own proof and release configuration. No search console credentials are needed by the site. A notification cannot guarantee indexing or traffic.
+Record significant content changes in `search-releases.mjs` before building. After publishing, `node submit-indexnow.mjs --check-all` verifies the sitemap, public proof and every page in the sitemap over HTTPS. Run `node submit-indexnow.mjs --submit` once per content release to notify IndexNow of just the latest group in both languages. The text file is an intentionally public ownership marker. A different host needs its own proof and release configuration. No search console credentials are needed by the site. A notification cannot guarantee indexing or traffic.
 
 ## Try it
 

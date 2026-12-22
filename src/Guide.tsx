@@ -104,7 +104,7 @@ export function Guide({id,t}:{id:ID,t:Local}){
  const [en,hi,answer,answerHi,other]=tips[id as keyof Tips]
  const next=catalog(t).find(tool=>tool.id===other)!
  return <><section className="tool-guide">
-  <img className="guide-picture" width="1200" height="630" loading="lazy" src={'/diagrams/'+t('en','hi')+'/'+id.replaceAll('/','-')+'.svg'} alt={catalog(t).find(x=>x.id===id)!.description}/>
+  <img className="guide-picture" width="1200" height="630" loading="lazy" src={'/diagrams/'+t('en','hi')+'/'+id.replaceAll('/','-')+'.svg'} alt=""/>
   <div><h2>{t(en,hi)}</h2><p>{t(answer,answerHi)}</p>
   <a className="text-btn" href={pathFor(t('en','hi')==='en'?'en':'hi',next.id)}>{next.title}</a></div>
  </section><SizeHelp id={id} t={t}/></>

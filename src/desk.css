@@ -170,7 +170,7 @@ body .tool-drop .drop-icon{
 .work .title-row>button{max-width:100%}
 body .size-title{color:var(--ink)}
 .panel .field,.size-number{font-weight:550;color:#42435b}
-.panel .field input:not([type=range]),.panel .field select,.rules textarea{border-color:#dcdde8;border-radius:11px}
+.panel .field input:not([type=range]),.panel .field select,.rules textarea{border-color:#85839c;border-radius:11px}
 .work .chips button,.ex-switch button,.work .size-copy .share-qr{border-radius:10px}
 body .chips button[aria-pressed=true],body .chips .selected,.ex-switch button[aria-pressed=true]{color:var(--press);background:var(--light);border-color:#9c8ced}
 body .mat,body .paper-scroll,body .proof-window{background:#eeeff7}

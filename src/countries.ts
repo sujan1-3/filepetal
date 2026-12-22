@@ -49,7 +49,7 @@ export function countries(t:Local):Country[]{
  {id:'netherlands',code:'NL',name:t('Netherlands','नीदरलैंड'),list:[
  {name:passport,mode:'guide',w:35,h:45,head:[26/45*100,30/45*100],tip:t('For ages 11 and older the head height is 26–30 mm. Below age 11 it is 19–30 mm. Face width 16–20 mm excluding ears. Use an unaltered print at 400 dpi or higher.','11 वर्ष से सिर 26–30 मिमी हो। इससे कम उम्र पर 19–30 मिमी। कानों को छोड़कर चेहरा 16–20 मिमी चौड़ा हो। बिना बदलाव का 400 dpi या अधिक का प्रिंट लें।'),links:['https://www.government.nl/themes/justice-security-and-defence/identification-documents/requirements-for-photos']}]}]
 }
-export const countryTitle=(c:Country,t:Local)=>c.name+' '+(c.list.some(m=>/visa|वीज़ा/i.test(m.name))?(c.list.some(m=>/passport|पासपोर्ट/i.test(m.name))?t('passport and visa photos','पासपोर्ट और वीज़ा फ़ोटो'):t('visa photo','वीज़ा फ़ोटो')):t('passport photo','पासपोर्ट फ़ोटो'))
+export const countryTitle=(c:Country,t:Local)=>c.name+' '+(c.list.some(m=>/visa|वीज़ा/i.test(m.name))?(c.list.some(m=>/passport|पासपोर्ट/i.test(m.name))?t('passport and visa photo','पासपोर्ट और वीज़ा फ़ोटो'):t('visa photo','वीज़ा फ़ोटो')):t('passport photo','पासपोर्ट फ़ोटो'))
 export const paper=(r:Rule)=>r.mode==='guide'||r.mode==='print'
 export function spec(r:Rule,t:Local){
  const d=r.w+' × '+r.h
