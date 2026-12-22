@@ -12,7 +12,7 @@ for(const path of ['pdf-offline.js','models/u2netp.onnx','models/modnet-int8.onn
 }
 const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]))
 const all=new Set(pages.map(u=>u.pathname)),titles=new Set()
-const expected=270+products.length*2
+const expected=280+products.length*2
 assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'))
 const localized=[...sitemap.matchAll(/<url>(.*?)<\/url>/gs)].map(m=>m[1])
 assert.equal(localized.length,expected)
@@ -122,7 +122,9 @@ for(const [index,url] of pages.entries()){
   assert.match(guide,/<h3>.+<\/h3>/,url.href+' FAQ')
  }
  titles.add(html.match(/<title>([^<]+)<\/title>/)[1])
- const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])
+ const data=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])
+ const schema=data['@graph']?.[0]??data
+ if(en==='/')assert.deepEqual(data['@graph'].slice(1).map(x=>x['@type']),['WebSite','Organization'])
  if(schema.mainEntity?.['@type']==='WebApplication'){
    utilities++
    const nav=body.match(/<nav class="related-tools"[^>]*>(.*?)<\/nav>/s)?.[1]
@@ -138,7 +140,7 @@ for(const [index,url] of pages.entries()){
    }
  }
  assert.equal(schema.url,url.href)
- assert.equal(schema.isPartOf.name,'FilePetal')
+ assert.ok(schema.isPartOf['@id'].endsWith('/#website')&&html.includes('"name":"FilePetal"'))
  assert.ok(html.includes(hindi?'साइन अप':'No sign-up'))
  assert.ok(html.includes('property="og:url" content="'+url.href+'"'))
  assert.equal(schema.inLanguage,hindi?'hi':'en')
@@ -170,7 +172,7 @@ for(const [index,url] of pages.entries()){
  }
  assert.doesNotMatch(appHtml,/<(?:script|img) [^>]*src="https?:\/\//)
 }
-assert.equal(expanded,60)
+assert.equal(expanded,70)
 const reachable=new Set(['/'])
 for(const path of reachable)for(const target of graph.get(path))reachable.add(target)
 assert.deepEqual([...all].filter(path=>!reachable.has(path)),[])

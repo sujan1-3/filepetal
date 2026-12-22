@@ -42,10 +42,10 @@ async function fixtures(){
  return [{name:'CONFIDENTIAL_X.jpg',buffer:bytes,mimeType:'image/jpeg'},{name:'CONFIDENTIAL_X.pdf',buffer:Buffer.from(await doc.save()),mimeType:'application/pdf'}]
 }
 
-const item=async(id,lang='')=>{await page(lang+'/exams/'+id+'/');await p.locator('.ex-table').waitFor();assert.equal(await p.locator('tbody tr').count(),2);assert.ok((await p.locator('.ex-cite a').count())>0);assert.match(await p.locator('time').getAttribute('datetime'),/^\d{4}-\d\d-\d\d$/);await inspect(id+lang)}
+const item=async(id,lang='')=>{await page(lang+'/exams/'+id+'/');await p.locator('.ex-table').waitFor();assert.equal(await p.locator('.ex-layout tbody tr').count()>=2,true);assert.ok((await p.locator('.ex-cite a').count())>0);assert.match(await p.locator('time').getAttribute('datetime'),/^\d{4}-\d\d-\d\d$/);await inspect(id+lang)}
 const choose=async ()=>{const [im]=await fixtures();await fixture(im)}
 const save=async(min,max,w,h,dpi)=>{
- await p.locator('.ex-save,.ex-low,.alert').first().waitFor()
+ await p.locator('.ex-save,.result-line.incorrect,.alert').first().waitFor()
  if(!await p.locator('.ex-save').count())throw Error(await p.locator('.ex-make').innerText())
  const data=await files('.ex-save')
  assert.ok(data.length>=min*1024&&data.length<=max*1000,'bytes '+data.length)
@@ -62,8 +62,8 @@ const tests={
    assert.equal(await p.locator('#results a').first().getAttribute('href'),'/exams/'+(id?id+'/':''),q)
   }
   await field.press('Enter');await p.locator('.ex-item').first().waitFor()
-  assert.equal(await p.locator('.ex-item').count(),36);await shot('v6-exams')
-  await button('India');assert.equal(await p.locator('.ex-item').count(),9)
+  assert.equal(await p.locator('.ex-item').count(),41);await shot('v6-exams')
+  await button('India');assert.equal(await p.locator('.ex-item').count(),14)
   await button('World');assert.equal(await p.locator('.ex-item').count(),27)
   await button('JPG presets');console.log('Presets',await p.locator('.ex-item').count())
   await button('All')
@@ -92,7 +92,7 @@ const tests={
   const sharp=(await import('sharp')).default
   const buffer=await sharp({create:{width:100,height:90,channels:3,background:'#fff'}}).png().toBuffer()
   await fixture({name:'CONFIDENTIAL_X.png',buffer,mimeType:'image/png'})
-  await p.locator('.ex-low').waitFor()
+  await p.locator('.result-line.incorrect').waitFor()
   assert.equal(await p.locator('.ex-save').count(),0)
   await button('Clear');await p.locator('.drop').waitFor()
   await item('rrb');await choose();await save(30,49,551,315,400)
@@ -109,7 +109,7 @@ const tests={
     await page(lang+'/exams/');await inspect('exams '+width);if(width===390&&lang)await shot('v6-mobile-directory')
     await item('upsc',lang);if(width===390&&lang)await shot('v6-mobile-hi',true)
     await item('ibps',lang)
-    if(width===320){await choose();await p.locator('.ex-pass,.ex-low').first().waitFor();await inspect('ibps photo')}
+    if(width===320){await choose();await p.locator('.result-line').first().waitFor();await inspect('ibps photo')}
    }
   }
  }

@@ -26,9 +26,9 @@ const en:Record<string,LessonCopy>={
   "A crop changes the area, while the amount of texture and the quality setting affect the encoded size. Grass, hair and patterned fabric need more space than a flat background. Measure the saved result in bytes."
  ],
  "signature-resizer":[
-  "How to fit a signature into a small JPG",
+  "How to make a 10 to 20 KB signature JPG",
   "Sign once on clean paper in the ink your application specifies. Photograph it straight from above. Keep your phone parallel to the page and move the light if the phone casts a shadow.",
-  "Choose the required frame and type the lower and upper KB limits. Leave the minimum blank if none is listed. Check the preview before accepting automatic trimming.",
+  "Choose the required frame and type the lower and upper KB limits. Leave the minimum blank if none is listed. For SSC, IBPS or SBI, use the 10–20 KB exam buttons, which set both limits. Check the preview before accepting automatic trimming.",
   "Inspect dots, loops and the ends of long strokes. Adjust ink sensitivity or turn trimming off if a light stroke disappears. Download the JPG and verify its dimensions separately.",
   "For a 140 × 60 pixel box, a wide signature may leave white space above and below the writing. That space preserves the shape. Stretching the writing to fill every pixel would change its proportions.",
   "Why does the writing look tiny?",
@@ -237,9 +237,9 @@ const hi:Record<string,LessonCopy>={
   "काटने से क्षेत्र बदलता है। टेक्सचर और गुणवत्ता भी फ़ाइल का साइज़ तय करते हैं। घास, बाल और छपे कपड़ों को सादी पृष्ठभूमि से अधिक जगह लगती है। नतीजा बाइट में जाँचें।"
  ],
  "signature-resizer":[
-  "हस्ताक्षर को छोटी JPG में कैसे रखें",
+  "सिग्नेचर का साइज़ 10 से 20 KB कैसे करें",
   "आवेदन में बताई गई स्याही से साफ़ कागज़ पर हस्ताक्षर करें। ठीक ऊपर से फ़ोटो लें। फ़ोन कागज़ के समानांतर रखें और उसकी परछाईं पड़े तो रोशनी की दिशा बदलें।",
-  "ज़रूरी फ़्रेम चुनें और न्यूनतम व अधिकतम KB भरें। न्यूनतम तय न हो तो खाली छोड़ें। अपने आप किनारे काटने का नतीजा पहले झलक में जाँचें।",
+  "ज़रूरी फ़्रेम चुनें और न्यूनतम व अधिकतम KB भरें। न्यूनतम तय न हो तो खाली छोड़ें। SSC, IBPS या SBI के लिए 10–20 KB वाला बटन चुनें, जो दोनों सीमाएँ भर देता है। अपने आप किनारे काटने का नतीजा पहले झलक में जाँचें।",
   "बिंदु, घुमाव और लंबी रेखाओं के सिरे देखें। हल्की रेखा गायब हो तो स्याही की संवेदनशीलता बदलें या किनारे काटना बंद करें। डाउनलोड करके माप फिर जाँचें।",
   "140 × 60 पिक्सेल के फ़्रेम में चौड़े हस्ताक्षर के ऊपर और नीचे सफ़ेद जगह बच सकती है। यह जगह लिखावट का असली आकार बनाए रखती है। पूरा फ़्रेम भरने के लिए खींचने से अनुपात बदल जाएगा।",
   "लिखावट बहुत छोटी क्यों दिख रही है?",

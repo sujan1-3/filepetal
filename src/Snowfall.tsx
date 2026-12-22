@@ -1,7 +1,6 @@
 import {startTransition,useEffect,useRef,useState} from 'react'
 import {Snowflake} from 'lucide-react'
 import type {Local} from './catalog'
-import {animateSnow} from './snowMotion'
 
 const key='filepetal-snow'
 function savedChoice(){
@@ -27,7 +26,17 @@ export function useSnowfall(t:Local,home:boolean){
   }
  },[])
  useEffect(()=>{
-  if(active&&canvas.current)return animateSnow(canvas.current,home)
+  if(!active)return
+  // Decoration waits until the page has settled or the visitor starts using it.
+  let stop:(()=>void)|undefined,ended=false
+  const events=['pointerdown','scroll','keydown'] as const
+  const begin=()=>{
+   clearTimeout(timer);events.forEach(name=>removeEventListener(name,begin))
+   import('./snowMotion').then(m=>{if(!ended&&canvas.current)stop=m.animateSnow(canvas.current,home)}).catch(()=>{})
+  }
+  const timer=setTimeout(begin,4000)
+  events.forEach(name=>addEventListener(name,begin,{passive:true}))
+  return ()=>{ended=true;clearTimeout(timer);events.forEach(name=>removeEventListener(name,begin));stop?.()}
  },[active,home])
  function toggle(){
   activate(!active)

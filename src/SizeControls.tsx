@@ -29,6 +29,8 @@ export function sizePreset(id:ID,hash:string):Partial<Config>{
 }
 const sizeCap=(id:ID)=>special(id)?10000:id==='compress-pdf'?120000:100000
 
+// SSC states about 6 × 2 cm without a DPI. 472 × 157 px is that box at 200 DPI. IBPS and SBI prefer 140 × 60 px.
+const examLimits=[['SSC · 10–20 KB',{kb:20,minKB:10,width:472,height:157}],['IBPS, SBI · 10–20 KB',{kb:20,minKB:10,width:140,height:60}]] as const
 type Props={toolId:ID,o:Config,t:Local,update:(c:Partial<Config>)=>void,pages?:number}
 function CopySize({hash,t,toolId,detail}:{hash:string,t:Local,toolId:ID,detail:string}){
  const [copied,setCopied]=useState(''),[manual,setManual]=useState('')
@@ -74,6 +76,10 @@ export function SizeControls({toolId,o,t,update,pages}:Props){
    {valid&&<CopySize key={hash} toolId={toolId} t={t} hash={hash} detail={detail}/>}
   </div>
   {sign&&<div className="size-frames">
+   <div className="chips" role="group" aria-label={t('Exam limits','परीक्षा की सीमाएँ')}>{examLimits.map(([label,p])=>{
+     const on=o.kb===p.kb&&o.minKB===p.minKB&&o.width===p.width&&o.height===p.height
+     return <button key={label} type="button" aria-pressed={on} className={on?'selected':''} onClick={()=>update(p)}>{label}</button>
+   })}</div>
    <div className="fields">{input('width',t('Width (px)','चौड़ाई (px)'),10000)}{input('height',t('Height (px)','ऊँचाई (px)'),10000)}</div>
    <div className="chips">{[[140,60],[300,80],[400,150]].map(([width,height])=>{
      const selected=o.width===width&&o.height===height
@@ -97,6 +103,7 @@ export function SizeControls({toolId,o,t,update,pages}:Props){
    {pages} {t('pages','पन्ने')} · {Number((o.kb/pages).toFixed(2))}{t(' KB per page on average, including PDF structure. Check small print after saving.',' KB प्रति पन्ना औसत, PDF संरचना सहित। सेव करके छोटे अक्षर जाँचें।')}
   </output>}
   {exact&&<p className="note">{t('Use a target above the original size. The JPG is re-encoded and may include blank JPEG comments to reach that size. Extra bytes add no image detail.','मूल फ़ाइल से बड़ा साइज़ चुनें। नई JPG में साइज़ पूरा करने के लिए खाली JPEG टिप्पणियाँ जुड़ सकती हैं। इससे तस्वीर में नई बारीकियाँ नहीं आतीं।')}</p>}
+  {sign&&o.minKB===10&&o.kb===20&&<p className="note">{t('IBPS and SBI prefer 140 × 60 px, a frame that often stays under 10 KB. If that happens, use a clearer scan or a larger frame with the same shape, such as 280 × 120 px, and check the portal preview. SSC gives about 6 × 2 cm and no pixel size, so 472 × 157 px is an example at 200 DPI.','IBPS और SBI में 140 × 60 px बेहतर बताया गया है, पर इस माप की फ़ाइल अक्सर 10 KB से छोटी रहती है। ऐसा हो तो ज़्यादा साफ़ स्कैन लें या उसी अनुपात का बड़ा फ़्रेम चुनें, जैसे 280 × 120 px, और पोर्टल पर झलक देखें। SSC में लगभग 6 × 2 सेमी लिखा है, पिक्सेल नहीं। 472 × 157 px, 200 DPI पर एक उदाहरण है।')}</p>}
   {sign&&<p className="note">{t('The signature fits inside a white JPG. Check your form for the required dimensions.','हस्ताक्षर सफ़ेद JPG में पूरा रखा जाएगा। ज़रूरी पिक्सेल अपने फ़ॉर्म में देखें।')}</p>}
  </div>
 }

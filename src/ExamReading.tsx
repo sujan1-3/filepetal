@@ -14,6 +14,61 @@ const en:Record<string,LessonCopy>={
   "Which signature dimensions should I choose?",
   "The two linked sections give different approximate measurements. Check the current upload screen and any correction notice. If those also disagree, ask SSC for clarification before committing to a crop."
  ],
+ "ssc-chsl":[
+  "How to prepare the SSC CHSL signature and live photo",
+  "Start with the signature because it is the only image file this notice asks you to upload. Sign on plain white paper the way you normally do and photograph or scan it in even light.",
+  "Keep the file between 10 and 20 KB. Aim for about 15 KB so that a different way of counting KB does not push it over either edge. Save it as a JPG and give it a name you will recognise.",
+  "Plan the live photo separately. The annexure asks for good light, a plain background and a camera at eye level. Do not wear a cap, mask or glasses while the application takes the picture.",
+  "The two parts of this notice disagree about the frame. Section 9.6 describes a box about 6 cm wide and 2 cm high. The annexure describes 4 cm by 2 cm. A signature 5 cm wide fits the first box and would need to shrink for the second, so read the upload screen before you crop.",
+  "Can I upload an old passport photo for CHSL?",
+  "The notice describes a photograph captured by the application itself. Use the official camera step. Specimens of acceptable and unacceptable photos are in Annexure V of the same document.",
+  "Why was a signature inside the KB range still rejected?",
+  "The notice also rejects blurred and miniature signatures. Open the saved file at full size. If the strokes look soft or the name fills only a small corner, scan the paper again and crop closer."
+ ],
+ "ssc-gd":[
+  "How to get the SSC GD signature right",
+  "Check which GD notice you are applying under. The limits here come from the 2026 examination notice dated 1 December 2025. A later notice can change them, so compare the file size line first.",
+  "Write your signature along the length of the paper, not at an angle. The annexure asks for a signature that is horizontally aligned. Leave a small white margin so that no stroke touches the edge.",
+  "Prepare your phone or webcam for the live photo. Clean the lens, face a window or lamp and stand before a plain wall. The notice wants a clear full-frontal view without a cap or spectacles.",
+  "Suppose your scan is 1,200 pixels wide and 400 pixels high. That is a 3-to-1 shape, the same as the 6 × 2 cm box in the notice. Reduce the file to about 15 KB and the shape stays correct. A square crop of the same signature would leave most of the box empty.",
+  "Does the notice give a pixel size?",
+  "No. It gives centimetres and a KB range. Websites that quote exact pixels are converting the centimetres with a resolution they chose. Follow any number shown on the official upload screen instead.",
+  "What should I do if the camera step fails?",
+  "Allow camera access for the official site in your browser settings and close other apps that use the camera. Try again well before the last date, since the notice warns about heavy load on the website."
+ ],
+ "ssc-mts":[
+  "How to prepare for the SSC MTS and Havaldar application",
+  "Use one signature for the whole application. MTS and Havaldar posts share this notice, and the same upload rule applies to both. Keep a clean copy of the scan for the next time you need it.",
+  "Photograph the signed paper from directly above. A tilted phone makes one end of the signature larger than the other. Then crop close to the writing and leave a thin white border on all sides.",
+  "Read the instructions for the live photo before you open the form. You will stand or sit before the camera when the application asks. Look straight at the lens and keep your whole face visible.",
+  "Imagine a signature file of 8 KB. It is under the 20 KB ceiling, yet it misses the 10 KB floor. Going back to the original scan and saving it with less compression is better than enlarging the small copy, because the extra detail is real.",
+  "Is this the notice for the next MTS examination?",
+  "No. The linked notice is for the 2025 examination and its application window has closed. Treat the numbers as preparation. Open the new notice when SSC publishes it and check the signature paragraph again.",
+  "Do the main text and the annexure agree?",
+  "Yes, in this notice both give JPEG, 10 to 20 KB and about 6 × 2 cm. That is different from the CHSL 2026 notice, which gives two widths. Always read the document for your own examination."
+ ],
+ "ibps-clerk":[
+  "Which files does the IBPS Clerk form need?",
+  "List the files before you begin. Annexure IV asks for a photograph, a signature, a left thumb impression, a handwritten declaration and the Class 10 certificate. Some candidates also need a further certificate named in Clause K.",
+  "Write the declaration yourself in English with black ink on white paper. Use the exact text printed in the annexure and do not write in capital letters. A declaration in another person’s writing makes the application invalid.",
+  "Press your left thumb on white paper with black or blue ink. Scan at 200 DPI or higher. Then prepare the five files in the kit on this page and compare each name with its upload field.",
+  "A thumb impression at 240 × 240 pixels and 200 DPI covers about 3 × 3 cm. A declaration at 800 × 400 pixels covers about 10 × 5 cm. If you photograph a full A4 sheet and shrink it to 800 pixels, the writing becomes tiny. Crop to the writing first.",
+  "Why does my 140 × 60 signature stay under 10 KB?",
+  "A small frame holds little detail, so the JPG is often only a few KB. The annexure calls 140 × 60 preferred. Start from a sharp scan, or keep the original dimensions, and check the result in the portal.",
+  "Is the uploaded photo enough?",
+  "No. The annexure also asks for a live picture taken by webcam or phone during registration. Wear no cap or dark glasses, and choose a light background for both pictures."
+ ],
+ "sbi-clerk":[
+  "How to prepare SBI Junior Associate documents",
+  "Match the advertisement to your drive. SBI published more than one Junior Associate advertisement in 2026. The numbers here come from the backlog drive, so open your own advertisement and find its Annexure II.",
+  "Make four scans: photograph, signature, left thumb impression and handwritten declaration. Use black ink for the signature and the declaration. The thumb impression may be in black or blue ink.",
+  "Preview every upload before final submission. The advertisement says the system shows an error when a size or format is wrong, and lets you replace an unclear image before you submit the form.",
+  "Think of the four limits as two pairs. The photo and thumb impression each take 20 to 50 KB. The signature takes 10 to 20 KB and the declaration 50 to 100 KB. A 45 KB signature therefore fails even though 45 KB is fine for the photo beside it.",
+  "What happens if the photo and signature are swapped?",
+  "The advertisement warns that a candidate will not be allowed to appear for the exam if the photo is not in the photo field and the signature is not in the signature field. Check both previews carefully.",
+  "Can someone else write the declaration for me?",
+  "The advertisement says the signature, thumb impression and declaration must be the applicant’s own. Read the annexure for its instructions if you are unable to write or do not have a left thumb."
+ ],
  "upsc":[
   "How to prepare the UPSC photo and three signatures",
   "Confirm the examination year. The table describes the listed CSE notice. Keep the upcoming calendar separate from the upload instructions, which may be revised for a new application.",
@@ -136,6 +191,61 @@ const hi:Record<string,LessonCopy>={
   "इस संस्करण में लाइव फ़ोटो माँगी गई है। सेव की गई तस्वीर से वह चरण पूरा नहीं होगा। आधिकारिक पोर्टल की कैमरा अनुमति जाँचें और वहीं के निर्देश पढ़ें।",
   "हस्ताक्षर के लिए कौन सा माप लूँ?",
   "दोनों भागों में अलग अनुमानित माप हैं। अपलोड स्क्रीन और कोई नया संशोधन देखें। वहाँ भी अंतर हो तो काटने से पहले SSC से स्पष्टीकरण लें।"
+ ],
+ "ssc-chsl":[
+  "SSC CHSL के सिग्नेचर और लाइव फ़ोटो की तैयारी",
+  "पहले हस्ताक्षर तैयार करें, क्योंकि इस सूचना में अपलोड के लिए यही एक इमेज फ़ाइल माँगी गई है। सादे सफ़ेद कागज़ पर रोज़ जैसे हस्ताक्षर करें और बराबर रोशनी में स्कैन करें।",
+  "फ़ाइल 10 से 20 KB के बीच रखें। लगभग 15 KB ठीक है, ताकि KB गिनने का तरीका बदलने पर भी फ़ाइल सीमा में रहे। इसे JPG में सेव करें और पहचानने लायक नाम दें।",
+  "लाइव फ़ोटो की तैयारी अलग करें। अनुलग्नक में अच्छी रोशनी, सादी पृष्ठभूमि और आँखों की ऊँचाई पर कैमरा रखने को कहा गया है। फ़ोटो के समय टोपी, मास्क या चश्मा न पहनें।",
+  "इस सूचना के दो हिस्सों में माप अलग है। धारा 9.6 में बॉक्स लगभग 6 सेमी चौड़ा और 2 सेमी ऊँचा है। अनुलग्नक में 4 × 2 सेमी है। 5 सेमी चौड़े हस्ताक्षर पहले बॉक्स में आ जाएँगे, दूसरे के लिए छोटे करने होंगे। काटने से पहले अपलोड स्क्रीन पढ़ें।",
+  "क्या CHSL में पुरानी पासपोर्ट फ़ोटो लगा सकते हैं?",
+  "सूचना के अनुसार फ़ोटो आवेदन के अंदर ही ली जाती है। आधिकारिक कैमरा चरण का उपयोग करें। सही और गलत फ़ोटो के नमूने उसी दस्तावेज़ के अनुलग्नक V में हैं।",
+  "KB सही होने पर भी सिग्नेचर क्यों अस्वीकार हुआ?",
+  "धुंधले और बहुत छोटे हस्ताक्षर भी अस्वीकार होते हैं। सेव फ़ाइल को पूरे आकार में खोलें। रेखाएँ हल्की दिखें या नाम एक कोने में सिमटा हो तो कागज़ फिर स्कैन करें और किनारे पास से काटें।"
+ ],
+ "ssc-gd":[
+  "SSC GD का सिग्नेचर सही कैसे बनाएँ",
+  "पहले देखें कि आप किस GD सूचना के तहत आवेदन कर रहे हैं। यहाँ की सीमाएँ 1 दिसंबर 2025 की 2026 परीक्षा सूचना से हैं। नई सूचना में बदलाव हो सकता है, इसलिए फ़ाइल साइज़ वाली पंक्ति पहले मिलाएँ।",
+  "हस्ताक्षर कागज़ पर सीधे करें, तिरछे नहीं। अनुलग्नक में हस्ताक्षर आड़ी सीध में रखने को कहा गया है। चारों ओर थोड़ी सफ़ेद जगह छोड़ें ताकि कोई रेखा किनारे को न छुए।",
+  "लाइव फ़ोटो के लिए फ़ोन या वेबकैम तैयार रखें। लेंस साफ़ करें, रोशनी की ओर मुँह रखें और सादी दीवार के सामने खड़े हों। चेहरा सामने से साफ़ दिखे, टोपी और चश्मा न हो।",
+  "मान लें स्कैन 1,200 पिक्सेल चौड़ा और 400 पिक्सेल ऊँचा है। यह 3:1 का आकार है, जो सूचना के 6 × 2 सेमी बॉक्स जैसा है। फ़ाइल लगभग 15 KB करने पर भी आकार सही रहेगा। वही हस्ताक्षर चौकोर काटें तो बॉक्स का बड़ा हिस्सा खाली रहेगा।",
+  "क्या सूचना में पिक्सेल दिए गए हैं?",
+  "नहीं। सूचना में सेंटीमीटर और KB की सीमा है। जो वेबसाइटें पिक्सेल बताती हैं, वे अपने चुने रिज़ॉल्यूशन से हिसाब लगाती हैं। आधिकारिक अपलोड स्क्रीन पर दिया अंक ही मानें।",
+  "कैमरा न चले तो क्या करें?",
+  "ब्राउज़र सेटिंग में आधिकारिक साइट को कैमरे की अनुमति दें और कैमरा इस्तेमाल कर रहे दूसरे ऐप बंद करें। अंतिम तारीख से काफ़ी पहले फिर कोशिश करें, क्योंकि आखिरी दिनों में साइट पर भीड़ रहती है।"
+ ],
+ "ssc-mts":[
+  "SSC MTS और हवलदार आवेदन की तैयारी",
+  "पूरे आवेदन के लिए एक ही हस्ताक्षर रखें। MTS और हवलदार पद एक ही सूचना में हैं और अपलोड का नियम दोनों पर लागू है। स्कैन की एक साफ़ प्रति आगे के लिए भी सँभालकर रखें।",
+  "हस्ताक्षर वाले कागज़ की फ़ोटो ठीक ऊपर से लें। फ़ोन तिरछा होने पर एक सिरा बड़ा दिखता है। फिर लिखावट के पास से काटें और चारों ओर पतली सफ़ेद जगह छोड़ें।",
+  "फ़ॉर्म खोलने से पहले लाइव फ़ोटो के निर्देश पढ़ें। आवेदन के कहने पर कैमरे के सामने बैठना या खड़ा होना होगा। सीधे लेंस की ओर देखें और पूरा चेहरा दिखने दें।",
+  "मान लें सिग्नेचर की फ़ाइल 8 KB की है। यह 20 KB से कम है, पर 10 KB की न्यूनतम सीमा पूरी नहीं करती। छोटी प्रति को बड़ा करने के बजाय मूल स्कैन से कम कंप्रेशन पर फिर सेव करें। इसमें असली बारीकी बनी रहती है।",
+  "क्या यह अगली MTS परीक्षा की सूचना है?",
+  "नहीं। यह 2025 की परीक्षा की सूचना है और इसके आवेदन बंद हो चुके हैं। इन अंकों को तैयारी के लिए देखें। SSC की नई सूचना आने पर हस्ताक्षर वाला हिस्सा फिर जाँचें।",
+  "क्या मुख्य सूचना और अनुलग्नक में एक ही माप है?",
+  "हाँ, इस सूचना में दोनों जगह JPEG, 10 से 20 KB और लगभग 6 × 2 सेमी है। CHSL 2026 की सूचना में दो अलग चौड़ाई दी गई हैं। हमेशा अपनी परीक्षा का दस्तावेज़ पढ़ें।"
+ ],
+ "ibps-clerk":[
+  "IBPS क्लर्क फ़ॉर्म में कौन सी फ़ाइलें लगती हैं?",
+  "शुरू करने से पहले फ़ाइलों की सूची बनाएँ। अनुलग्नक IV में फ़ोटो, हस्ताक्षर, बाएँ अंगूठे की छाप, हस्तलिखित घोषणा और कक्षा 10 का प्रमाणपत्र माँगा गया है। कुछ उम्मीदवारों को खंड K वाला प्रमाणपत्र भी चाहिए।",
+  "घोषणा खुद अंग्रेज़ी में, सफ़ेद कागज़ पर काली स्याही से लिखें। अनुलग्नक में छपा पाठ ही लिखें और कैपिटल अक्षरों का उपयोग न करें। किसी और की लिखावट होने पर आवेदन अमान्य माना जाता है।",
+  "सफ़ेद कागज़ पर काली या नीली स्याही से बाएँ अंगूठे की छाप लगाएँ। कम से कम 200 DPI पर स्कैन करें। फिर इस पेज की किट में पाँचों फ़ाइलें बनाएँ और हर नाम को अपलोड की जगह से मिलाएँ।",
+  "200 DPI पर 240 × 240 पिक्सेल की छाप लगभग 3 × 3 सेमी होती है। 800 × 400 पिक्सेल की घोषणा लगभग 10 × 5 सेमी होती है। पूरे A4 पन्ने की फ़ोटो को 800 पिक्सेल तक घटाने पर लिखावट बहुत छोटी हो जाएगी। पहले लिखावट के पास से काटें।",
+  "140 × 60 का सिग्नेचर 10 KB से छोटा क्यों रहता है?",
+  "छोटे फ़्रेम में कम बारीकी आती है, इसलिए JPG अक्सर कुछ ही KB की बनती है। अनुलग्नक में 140 × 60 को बेहतर माप कहा गया है। साफ़ स्कैन से शुरू करें या मूल पिक्सेल रखें और पोर्टल पर नतीजा जाँचें।",
+  "क्या अपलोड की गई फ़ोटो काफ़ी है?",
+  "नहीं। पंजीकरण के समय वेबकैम या फ़ोन से लाइव फ़ोटो भी ली जाती है। टोपी या काला चश्मा न पहनें और दोनों तस्वीरों के लिए हल्की पृष्ठभूमि चुनें।"
+ ],
+ "sbi-clerk":[
+  "SBI जूनियर एसोसिएट के दस्तावेज़ कैसे तैयार करें",
+  "अपनी भर्ती का विज्ञापन पहचानें। SBI ने 2026 में जूनियर एसोसिएट के एक से अधिक विज्ञापन निकाले। यहाँ के अंक बैकलॉग भर्ती से हैं, इसलिए अपना विज्ञापन खोलकर उसका अनुलग्नक II देखें।",
+  "चार स्कैन बनाएँ: फ़ोटो, हस्ताक्षर, बाएँ अंगूठे की छाप और हस्तलिखित घोषणा। हस्ताक्षर और घोषणा के लिए काली स्याही लें। अंगूठे की छाप काली या नीली स्याही में हो सकती है।",
+  "अंतिम जमा से पहले हर अपलोड की झलक देखें। विज्ञापन के अनुसार साइज़ या फ़ॉर्मैट गलत होने पर त्रुटि दिखती है और जमा करने से पहले अस्पष्ट इमेज बदली जा सकती है।",
+  "चारों सीमाएँ अलग याद रखें। फ़ोटो और अंगूठे की छाप 20 से 50 KB की होती है। हस्ताक्षर 10 से 20 KB और घोषणा 50 से 100 KB की। इसलिए 45 KB का सिग्नेचर नहीं चलेगा, जबकि 45 KB की फ़ोटो सीमा में है।",
+  "फ़ोटो और सिग्नेचर की जगह बदल जाए तो?",
+  "विज्ञापन में चेतावनी है कि फ़ोटो की जगह फ़ोटो और हस्ताक्षर की जगह हस्ताक्षर न होने पर उम्मीदवार को परीक्षा में बैठने नहीं दिया जाएगा। दोनों झलक ध्यान से देखें।",
+  "क्या कोई और मेरी घोषणा लिख सकता है?",
+  "विज्ञापन के अनुसार हस्ताक्षर, अंगूठे की छाप और घोषणा आवेदक की अपनी होनी चाहिए। लिखने में असमर्थ हों या बायाँ अंगूठा न हो तो अनुलग्नक के निर्देश पढ़ें।"
  ],
  "upsc":[
   "UPSC की फ़ोटो और तीन हस्ताक्षर कैसे तैयार करें",

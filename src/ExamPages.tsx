@@ -1,13 +1,13 @@
 import {useState,useEffect,useRef} from 'react'
 import {ArrowRight,BookOpen,CalendarDays,CheckCircle2,Download,ExternalLink,FileCheck2,GraduationCap,Image,PenLine,Search,ShieldCheck} from 'lucide-react'
 import {pathFor,type Language,type Local} from './catalog'
-import {directory,searchExams,asDate,examHead,examTitle,type Exam} from './exams'
+import {directory,searchExams,asDate,examHead,examTitle,examAnswer,type Exam} from './exams'
 import {SizeResult,sizeVerdict} from './SizeResult'
 import {SizeTargetError,defaults,frame,openImage,saveAs,message} from './engine'
 import {Drop,Alert} from './ui'
 import './exams.css'
 
-import {kitIds,kitSlots,specFor,tripleSheet,fitJpeg,type KB} from './examFiles'
+import {kitIds,hasPreferredSize,kitSlots,specFor,tripleSheet,fitJpeg,type KB} from './examFiles'
 import {ExamKit,ResultLine,UnitChoice} from './ExamKit'
 function Maker({exam,t}:{exam:Exam,t:Local}){
  const [sign,change]=useState(!exam.photo.recipe)
@@ -66,7 +66,7 @@ function Maker({exam,t}:{exam:Exam,t:Local}){
   <div className="ex-switch">{[false,true].map(s=>(s?exam.sign:exam.photo).recipe&&<button key={String(s)} aria-pressed={s===sign} onClick={()=>{if(s!==sign){clear();change(s)}}}>{s?<PenLine size={16}/>:<Image size={16}/>}{s?t('Signature','हस्ताक्षर'):t('Photo','फ़ोटो')}</button>)}</div>
   <p className="ex-settings">{triple?'450 × 450 px':editable?p.width+' × '+p.height+' px':t('Keep original pixels','मूल पिक्सेल रखें')}{p.dpi?' · '+p.dpi+' DPI':''} · {p.min?p.min+'–':'≤'}{p.max} KB</p>
   <UnitChoice t={t} unit={unit} change={u=>{set(undefined);setMiss(undefined);chooseUnit(u)}}/>
-  {exam.id==='ibps'&&<label className="ex-option"><input type="checkbox" checked={original} onChange={e=>{set(undefined);setOriginal(e.target.checked);setZoom(100)}}/>{t('Keep original dimensions instead of preferred size','सुझाए गए आकार की जगह मूल पिक्सेल रखें')}</label>}
+  {hasPreferredSize(exam.id)&&<label className="ex-option"><input type="checkbox" checked={original} onChange={e=>{set(undefined);setOriginal(e.target.checked);setZoom(100)}}/>{t('Keep original dimensions instead of preferred size','सुझाए गए आकार की जगह मूल पिक्सेल रखें')}</label>}
   {!source?<Drop t={t} accepts="image/jpeg,image/png,image/webp" onFiles={place} multiple={false} compact><span className="formats">{title} · JPG, PNG, WebP</span></Drop>:<>
    <div className="ex-meter"><canvas ref={canvas} aria-label={t('JPG framing preview','JPG का पूर्वावलोकन')}/></div>
    <div className="ex-readout"><small>{t('Original','मूल')} · {input}</small><button className="text-btn" onClick={clear}>{t('Clear','हटाएँ')}</button></div>
@@ -123,14 +123,14 @@ export function Exams({exam,t,lang}:{exam?:Exam,t:Local,lang:Language}){
   <div className="ex-tools"><label className="search"><Search size={18}/><input type="search" maxLength={80} autoComplete="off" aria-label={t('Search exams','परीक्षाएँ खोजें')} placeholder={t('Search SSC, JEE, SAT, Japan…','SSC, JEE, SAT, जापान खोजें…')} value={q} onChange={a=>type(a.target.value)}/></label>
    <div className="ex-switch">{[t('All','सभी'),india,t('World','विश्व'),t('JPG presets','JPG सेटिंग')].map((s,i)=><button key={i} aria-pressed={filter===i} onClick={()=>select(i)}>{s}</button>)}</div>
   </div>
-  {!q&&!filter&&!!dates.length&&<section className="ex-window"><h2><CalendarDays size={19}/>{t('Next four weeks','अगले चार हफ़्ते')}</h2>
-  <div>{dates.map(e=><a key={e.id} href={link(e.id)}><span>{asDate(e.opens!,t)}</span><strong>{e.name}</strong><small>{e.id==='upsc'?t('Tentative notice','संभावित सूचना'):t('Applications open','आवेदन शुरू')}</small><ArrowRight size={17}/></a>)}</div></section>}
   {!q&&!filter&&<section className="ex-compare" aria-labelledby="exam-sizes"><h2 id="exam-sizes">{t('Photo and signature size in KB for Indian exams and PAN','भारतीय परीक्षाओं और PAN के लिए फ़ोटो और हस्ताक्षर का साइज़ KB में')}</h2>
    <p>{t('Each limit comes from the official notice linked in its row and applies to the edition shown. These applications ask for a live photo instead of a photo file: ','हर सीमा उसी पंक्ति में दी गई आधिकारिक सूचना से है और सिर्फ़ बताए गए संस्करण पर लागू है। इन आवेदनों में फ़ोटो फ़ाइल की जगह लाइव फ़ोटो ली जाती है: ')+all.filter(e=>e.region===india&&e.photo.spec===t('Live capture','लाइव फ़ोटो')).map(e=>e.name).join(', ')+t('.','।')}</p>
-   <div className="ex-scroll" tabIndex={0} role="region" aria-labelledby="exam-sizes"><table className="ex-table">
-    <thead><tr>{[t('Exam','परीक्षा'),t('Photo','फ़ोटो'),t('Signature','हस्ताक्षर'),t('Source and date checked','स्रोत और जाँच की तारीख')].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
-    <tbody>{all.filter(e=>e.region===india).map(e=><tr key={e.id}><th scope="row"><a href={link(e.id)}>{e.name}</a><small>{e.edition}</small></th><td>{e.photo.spec}</td><td>{e.sign.spec}</td><td><a href={e.sources[0][1]} target="_blank" rel="noopener noreferrer">{e.sources[0][0]}</a><small><time dateTime={e.checked}>{asDate(e.checked,t)}</time></small></td></tr>)}</tbody>
+   <div className="ex-scroll" tabIndex={0} role="region" aria-labelledby="exam-sizes"><table className="ex-table" role="table">
+    <thead role="rowgroup"><tr role="row">{[t('Exam','परीक्षा'),t('Photo','फ़ोटो'),t('Signature','हस्ताक्षर'),t('Source and date checked','स्रोत और जाँच की तारीख')].map(h=><th scope="col" role="columnheader" key={h}>{h}</th>)}</tr></thead>
+    <tbody role="rowgroup">{all.filter(e=>e.region===india).map(e=><tr role="row" key={e.id}><th scope="row" role="rowheader"><a href={link(e.id)}>{e.name}</a><small>{e.edition}</small></th><td role="cell" data-label={t('Photo','फ़ोटो')}>{e.photo.spec}</td><td role="cell" data-label={t('Signature','हस्ताक्षर')}>{e.sign.spec}</td><td role="cell" data-label={t('Source','स्रोत')}><a href={e.sources[0][1]} target="_blank" rel="noopener noreferrer">{e.sources[0][0]}</a><small><time dateTime={e.checked}>{asDate(e.checked,t)}</time></small></td></tr>)}</tbody>
    </table></div></section>}
+  {!q&&!filter&&!!dates.length&&<section className="ex-window"><h2><CalendarDays size={19}/>{t('Next four weeks','अगले चार हफ़्ते')}</h2>
+  <div>{dates.map(e=><a key={e.id} href={link(e.id)}><span>{asDate(e.opens!,t)}</span><strong>{e.name}</strong><small>{e.id==='upsc'?t('Tentative notice','संभावित सूचना'):t('Applications open','आवेदन शुरू')}</small><ArrowRight size={17}/></a>)}</div></section>}
   <h2 className="ex-count" role="status">{q||filter?t('Matching guides','मिली हुई गाइड'):t('All guides','सभी गाइड')} <span>{hits.length}</span></h2>
   <div className="ex-directory-grid">{hits.map(e=><a className="ex-item" key={e.id} href={link(e.id)}>
     <div><small>{e.region}</small>{badge(e)}</div><h3>{e.name}<ArrowRight size={17}/></h3><p>{e.edition}</p>
@@ -139,10 +139,12 @@ export function Exams({exam,t,lang}:{exam?:Exam,t:Local,lang:Language}){
   {!hits.length&&<div className="empty"><p>{t('No match in this list. Try an acronym or clear your filters.','कोई परिणाम नहीं मिला। छोटा नाम खोजें या फ़िल्टर हटाएँ।')}</p><button className="button soft" onClick={()=>{type('');select(0)}}>{t('Show all guides','सभी गाइड देखें')}</button></div>}
  </div>
  const e=exam
- const related=all.filter(a=>a.id!==e.id).sort((a,b)=>Number(b.region===e.region)-Number(a.region===e.region)).slice(0,3)
+ // Walk on from this entry so every guide receives links, same region first.
+ const at=all.findIndex(a=>a.id===e.id),after=[...all.slice(at+1),...all.slice(0,at)]
+ const related=[...after.filter(a=>a.region===e.region),...after.filter(a=>a.region!==e.region)].slice(0,4)
  return <article className="exam-detail">
   <div className="tool-guide ex-detail-title"><div><span className="ex-eyebrow"><GraduationCap size={18}/>{e.region} · {e.edition}</span>
-    <h1>{examHead(e,t)}</h1><div className="ex-checked"><CheckCircle2 size={16}/>{t('Official sources checked','आधिकारिक स्रोत जाँचे')} <time dateTime={e.checked}>{asDate(e.checked,t)}</time>{badge(e)}</div>
+    <h1>{examHead(e,t)}</h1><p className="ex-answer">{examAnswer(e,t)}</p><div className="ex-checked"><CheckCircle2 size={16}/>{t('Official sources checked','आधिकारिक स्रोत जाँचे')} <time dateTime={e.checked}>{asDate(e.checked,t)}</time>{badge(e)}</div>
   </div></div>
   {kitIds.includes(e.id)&&<nav className="pack-start">
    {e.id==='upsc'&&<a className="button primary" href={pathFor(lang,'upsc-triple-signature')}>{t('Make triple signature','तीन हस्ताक्षर बनाएँ')}</a>}

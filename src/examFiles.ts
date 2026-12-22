@@ -5,7 +5,9 @@ import type {Exam,Recipe} from './exams'
 
 export type KB=1000|1024
 export type Slot=Recipe&{key:string,title:string,kind:'photo'|'ink'|'pdf'|'triple'|'scan',optional?:boolean,note?:string}
-export const kitIds=['upsc','jee','ibps','neet']
+const bankIds=['ibps','ibps-clerk','sbi-clerk']
+export const kitIds=['upsc','jee','neet',...bankIds]
+export const hasPreferredSize=(id:string)=>bankIds.includes(id)
 export function kitSlots(e:Exam,t:Local,custom=false):Slot[]{
  const photo=t('Passport photo','पासपोर्ट फ़ोटो'),sign=t('Signature','हस्ताक्षर')
  const cert=(key:string,title:string,optional=false):Slot=>({key,title,kind:'pdf',min:50,max:300,optional})
@@ -14,9 +16,10 @@ export function kitSlots(e:Exam,t:Local,custom=false):Slot[]{
  if(e.sign.recipe)list.push({...e.sign.recipe,key:'signature',title:sign,kind:'ink'})
  if(e.id==='upsc')list[1]={...list[1],title:t('Triple signature','तीन हस्ताक्षर'),kind:'triple',width:450,height:450,filename:'signature.jpg'}
  if(e.id==='jee')list.push(cert('class-10',t('Class 10 certificate or marksheet','कक्षा 10 प्रमाणपत्र या अंकपत्र')))
- if(e.id==='ibps')list.push(
+ if(bankIds.includes(e.id))list.push(
   {key:'thumb',title:t('Left thumb impression','बाएँ अंगूठे की छाप'),kind:'scan',min:20,max:50,width:240,height:240,dpi:200},
   {key:'declaration',title:t('Handwritten declaration','हस्तलिखित घोषणा'),kind:'scan',min:50,max:100,width:800,height:400,dpi:200})
+ if(e.id==='ibps-clerk')list.push({key:'class-10',title:t('Class 10 certificate, A4','कक्षा 10 प्रमाणपत्र, A4'),kind:'pdf',min:0,max:500})
  if(e.id==='neet'){
   list.push({key:'impressions',title:t('Finger and thumb impressions · both hands','दोनों हाथों की उँगलियों और अंगूठों की छाप'),kind:'scan',min:10,max:200},
     cert('class-10',t('Class 10 certificate','कक्षा 10 प्रमाणपत्र')),
@@ -28,7 +31,7 @@ export function kitSlots(e:Exam,t:Local,custom=false):Slot[]{
  return list
 }
 export function specFor(s:Slot){
- return [s.kind==='pdf'?'PDF':'JPG',s.min+'–'+s.max+' KB',s.width?s.width+' × '+s.height+' px':'',s.dpi?s.dpi+' DPI':''].filter(Boolean).join(' · ')
+ return [s.kind==='pdf'?'PDF':'JPG',(s.min?s.min+'–':'≤')+s.max+' KB',s.width?s.width+' × '+s.height+' px':'',s.dpi?s.dpi+' DPI':''].filter(Boolean).join(' · ')
 }
 
 export async function fitJpeg(c:HTMLCanvasElement,p:Recipe,unit:KB,pad:boolean,t:Local){

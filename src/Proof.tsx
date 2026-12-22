@@ -4,6 +4,7 @@ import {size,type Local} from './catalog'
 import {sample,samplePhoto,defaults,imageOutput} from './engine'
 
 // Use the same sample and encoder as the full tool. Never read the user's files here.
+const phone='(max-width:840px)'
 export function Proof({t,open}:{t:Local,open:(file:File,kb:number)=>void}){
  const [kb,limit]=useState(20)
  const [source,set]=useState<File>()
@@ -11,6 +12,8 @@ export function Proof({t,open}:{t:Local,open:(file:File,kb:number)=>void}){
  const [failed,fail]=useState(false)
  const lang=t('en','hi')
  useEffect(()=>{
+   // Phones show only the button, so prepare the sample when it is pressed.
+   if(matchMedia(phone).matches)return
    let active=true
    sample(false).then(([file])=>{if(active)set(file)}).catch(()=>fail(true))
    return ()=>{active=false}
@@ -27,12 +30,12 @@ export function Proof({t,open}:{t:Local,open:(file:File,kb:number)=>void}){
  const ready=source&&preview?.kb===kb&&!failed
  const saved=ready?Math.round(100*(1-preview.bytes/source.size)):0
  return <aside className="proof" aria-label={t('Live compression example','कंप्रेशन का उदाहरण')}>
-  <button type="button" className="phone-sample" disabled={!source} onClick={()=>source&&open(source,kb)}>
+  <button type="button" className="phone-sample" onClick={()=>source?open(source,kb):sample(false).then(([file])=>open(file,kb)).catch(()=>fail(true))}>
    <Photo aria-hidden="true"/>
    {ready?<>{t('Try a sample','नमूना आज़माएँ')} <span>{size(source.size)}</span><ArrowRight aria-hidden="true"/><b>{size(preview.bytes)}</b></>:t('Try a sample','नमूना आज़माएँ')}
   </button>
   <div className="print">
-   <img width="1500" height="1000" alt={t('Moonrise over a tree at sunset','सूर्यास्त में पेड़ और चाँद')} src={preview?.url||samplePhoto}/>
+   <picture><source media={phone} srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA="/><img width="1500" height="1000" alt={t('Moonrise over a tree at sunset','सूर्यास्त में पेड़ और चाँद')} src={preview?.url||samplePhoto}/></picture>
    <span><Photo aria-hidden="true"/>sunset.jpg</span>
   </div>
   <div className="proof-data">

@@ -25,7 +25,23 @@ export interface Exam {
  dateNote?:string
 }
 export const examTitle=(t:Local)=>t('Exam photo & signature requirements','परीक्षा फ़ोटो और हस्ताक्षर के नियम')
-export const examHead=(e:Exam,t:Local)=>e.name+(e.photo.recipe||e.sign.recipe?t(' photo and signature size',' फ़ोटो और हस्ताक्षर का साइज़'):t(' photo and signature requirements',' फ़ोटो और हस्ताक्षर के नियम'))
+// Put the cycle or place in the heading when the rules cover only that one.
+const headNames:Record<string,[string,string]>={
+ ssc:['SSC CGL 2026','SSC CGL 2026'],'ssc-chsl':['SSC CHSL 2026','SSC CHSL 2026'],'ssc-gd':['SSC GD 2026','SSC GD 2026'],'ssc-mts':['SSC MTS 2025','SSC MTS 2025'],
+ 'ibps-clerk':['IBPS Clerk 2026','IBPS क्लर्क 2026'],'sbi-clerk':['SBI Clerk 2026','SBI क्लर्क 2026'],
+ neet:['NEET UG 2026','NEET UG 2026'],rrb:['RRB ALP and NTPC','RRB ALP और NTPC'],upsc:['UPSC CSE 2026','UPSC CSE 2026'],jee:['JEE Main 2027','JEE Main 2027'],
+ topik:['TOPIK Bolivia 2026','TOPIK बोलीविया 2026'],gaokao:['Gaokao 2027 (Shandong)','Gaokao 2027 (शानदोंग)']
+}
+// One plain sentence that answers the search. The page and its description share it.
+export function examAnswer(e:Exam,t:Local){
+ const live=t('Live capture','लाइव फ़ोटो'),who=e.name+' ('+e.edition+')'
+ if(!e.photo.recipe&&!e.sign.recipe)return who+': '+e.photo.note.split(/(?<=[.।]) /)[0]
+ const both=e.photo.spec.endsWith(' + '+live),spec=e.photo.spec.replace(' + '+live,'')
+ const photo=e.photo.spec===live?t('the photo is captured live in the application','फ़ोटो आवेदन में लाइव ली जाती है'):t('photo ','फ़ोटो ')+spec+(both?t(' plus a live photo',' और साथ में लाइव फ़ोटो'):'')
+ const sign=e.sign.recipe?t('signature ','हस्ताक्षर (सिग्नेचर) ')+e.sign.spec:t('no signature file size is listed','हस्ताक्षर की फ़ाइल का साइज़ नहीं दिया गया है')
+ return who+': '+photo+t('; ','; ')+sign+t('.','।')
+}
+export const examHead=(e:Exam,t:Local)=>(headNames[e.id]?t(...headNames[e.id]):e.name)+(e.photo.recipe||e.sign.recipe?t(' photo and signature size',' फ़ोटो और सिग्नेचर का साइज़'):t(' photo and signature requirements',' फ़ोटो और हस्ताक्षर के नियम'))
 export const asDate=(day:string,t:Local)=>new Intl.DateTimeFormat(t('en-IN','hi-IN'),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(day+'T00:00:00Z'))
 export function directory(t:Local):Exam[]{
  const r=(spec:string,note:string,recipe?:Recipe)=>({spec,note,recipe})
@@ -54,10 +70,24 @@ export function directory(t:Local):Exam[]{
  add('ssc','SSC CGL',indian,'CGL 2026','ssc cgl staff selection commission एसएससी कर्मचारी चयन',r(live,camera),
  r('JPG/JPEG · 10–20 KB',t('Section 9.6 says about 6 × 2 cm. Annex IV shows about 4 × 2 cm. Follow the upload screen for dimensions. This preset only adjusts file size.','धारा 9.6 में लगभग 6 × 2 सेमी और अनुलग्नक IV में लगभग 4 × 2 सेमी है। माप के लिए पोर्टल देखें। यहाँ सिर्फ़ फ़ाइल साइज़ बदलेगा।'),jpg(10,20)),
  [['SSC · §§9.4–9.6','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf#page=18'],['SSC · Annex IV','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_cgl_2026.pdf#page=71']])
+ const sscSign=t('Sign clearly on white paper and scan it. The notice asks for about 6 × 2 cm and rejects blurred or very small signatures. It gives no pixel size, so this preset only adjusts file size.','सफ़ेद कागज़ पर साफ़ हस्ताक्षर करके स्कैन करें। सूचना में माप लगभग 6 × 2 सेमी है और धुंधले या बहुत छोटे हस्ताक्षर अस्वीकार होते हैं। पिक्सेल नहीं दिए हैं, इसलिए यहाँ सिर्फ़ फ़ाइल साइज़ बदलेगा।')
+ add('ssc-chsl','SSC CHSL',indian,'CHSL 2026','ssc chsl 10+2 ldc deo staff selection commission एसएससी सीएचएसएल',r(live,camera),
+ r('JPG/JPEG · 10–20 KB',t('Section 9.6 says about 6 × 2 cm. The application annexure says about 4 × 2 cm. Follow the upload screen for dimensions. This preset only adjusts file size.','धारा 9.6 में लगभग 6 × 2 सेमी और आवेदन के अनुलग्नक में लगभग 4 × 2 सेमी है। माप के लिए पोर्टल देखें। यहाँ सिर्फ़ फ़ाइल साइज़ बदलेगा।'),jpg(10,20)),
+ [['SSC · CHSL 2026 §9.6','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2026.pdf#page=12'],['SSC · Annexure, PDF p. 53','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_chsl_2026.pdf#page=53']],undefined,t('Applications for this edition closed on 7 October 2026. Use these limits to prepare, then check the next notice.','इस संस्करण के आवेदन 7 अक्टूबर 2026 को बंद हो गए। तैयारी के लिए ये सीमाएँ देखें और अगली सूचना में फिर जाँचें।'),'2026-12-22')
+ add('ssc-gd','SSC GD Constable',indian,'GD 2026','ssc gd constable capf assam rifles एसएससी जीडी कांस्टेबल',r(live,camera),r('JPG/JPEG · 10–20 KB',sscSign,jpg(10,20)),
+ [['SSC · GD 2026 §8.7','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf#page=10'],['SSC · Annexure, PDF p. 45','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf#page=45']],undefined,t('These rules are from the notice of 1 December 2025. Applications closed on 31 December 2025. Check the next GD notice before applying.','ये नियम 1 दिसंबर 2025 की सूचना से हैं। आवेदन 31 दिसंबर 2025 को बंद हो गए। आवेदन से पहले अगली GD सूचना देखें।'),'2026-12-22')
+ add('ssc-mts','SSC MTS & Havaldar',indian,'MTS 2025','ssc mts havaldar cbic multi tasking एसएससी एमटीएस हवलदार',r(live,camera),r('JPG/JPEG · 10–20 KB',sscSign,jpg(10,20)),
+ [['SSC · MTS 2025 §10.6','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf#page=13'],['SSC · Annexure, PDF p. 56','https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf#page=56']],undefined,t('These rules are from the notice of 26 June 2025. Applications closed on 24 July 2025. Check the next MTS notice before applying.','ये नियम 26 जून 2025 की सूचना से हैं। आवेदन 24 जुलाई 2025 को बंद हो गए। आवेदन से पहले अगली MTS सूचना देखें।'),'2026-12-22')
  add('ibps','IBPS PO',indian,'PO/MT XVI · 2026','ibps banking bank po mt आईबीपीएस बैंक पीओ',
  r('JPG/JPEG · 20–50 KB + '+live,t('200 × 230 px preferred. Use a recent colour passport photo. A separate live camera photo is required.','200 × 230 px बेहतर है। हाल की रंगीन पासपोर्ट फ़ोटो और एक अलग लाइव फ़ोटो चाहिए।'),jpg(20,50,200,230)),
  r('JPG/JPEG · 10–20 KB',t('140 × 60 px preferred. Use black ink on plain white paper and keep all strokes visible.','140 × 60 px बेहतर है। सफ़ेद कागज़ पर काली स्याही से लिखें। कोई रेखा कटनी नहीं चाहिए।'),jpg(10,20,140,60)),
  [['IBPS · Annex III, pp. 39–42','https://www.ibps.in/wp-content/uploads/Detailed-Notification_CRP-PO-XVI_Final_V1_30.06.2026.pdf#page=39']])
+ const bankPhoto=r('JPG/JPEG · 20–50 KB + '+live,t('200 × 230 px preferred. Use a recent colour passport photo on a light background, preferably white. A webcam or phone photo is also taken during registration.','200 × 230 px बेहतर है। हल्की, बेहतर हो तो सफ़ेद पृष्ठभूमि पर हाल की रंगीन पासपोर्ट फ़ोटो लें। पंजीकरण में वेबकैम या फ़ोन से लाइव फ़ोटो भी ली जाती है।'),jpg(20,50,200,230))
+ const bankSign=r('JPG/JPEG · 10–20 KB',t('140 × 60 px preferred. Sign in black ink on white paper. A signature in capital letters is not accepted.','140 × 60 px बेहतर है। सफ़ेद कागज़ पर काली स्याही से हस्ताक्षर करें। कैपिटल अक्षरों वाले हस्ताक्षर मान्य नहीं हैं।'),jpg(10,20,140,60))
+ add('ibps-clerk','IBPS Clerk',indian,'CSA XVI · 2026','ibps clerk csa customer service associate bank आईबीपीएस क्लर्क बैंक',bankPhoto,bankSign,
+ [['IBPS · CSA XVI Annexure IV, PDF pp. 55–57','https://www.ibps.in/wp-content/uploads/Notification_CRP_CSA_XVI-Final.pdf#page=55']],undefined,t('Registration for this edition closed on 21 August 2026. Check the next notification before using these limits.','इस संस्करण का पंजीकरण 21 अगस्त 2026 को बंद हो गया। इन सीमाओं का उपयोग करने से पहले अगली अधिसूचना देखें।'),'2026-12-22')
+ add('sbi-clerk','SBI Clerk',indian,t('Junior Associates · Backlog drive 2026','जूनियर एसोसिएट · बैकलॉग भर्ती 2026'),'sbi clerk junior associate ja state bank एसबीआई क्लर्क स्टेट बैंक',bankPhoto,bankSign,
+ [['SBI · JA 2026 Annexure II, PDF p. 9','https://sbi.bank.in/webfiles/uploads/files_2627/08/JA_2026_Backlog_Detailed_Advt_ENG.pdf#page=9']],undefined,t('These rules come from the 2026 backlog advertisement, which closed on 27 August 2026. Check the advertisement for your own drive.','ये नियम 2026 के बैकलॉग विज्ञापन से हैं, जो 27 अगस्त 2026 को बंद हुआ। अपनी भर्ती का विज्ञापन देखें।'),'2026-12-22')
  add('rrb','RRB Railways',indian,'ALP 01/2026 · NTPC Graduate 06/2025','rrb ntpc alp railways railway रेलवे आरआरबी',r(live,camera),
  r('JPG/JPEG · 30–49 KB',t('At least 140 × 60 px and 100 DPI. Centre a cursive black-ink signature in a 35 × 20 mm box on white paper. The larger scan preset uses 400 DPI.','कम से कम 140 × 60 px और 100 DPI। सफ़ेद कागज़ पर 35 × 20 मिमी के बॉक्स में बीच में काली स्याही से जुड़े अक्षरों में हस्ताक्षर करें। यहाँ 400 DPI का उदाहरण है।'),jpg(30,49,551,315,400)),
  [['RRB · ALP §§13.4–13.5','https://rrbbilaspur.gov.in/file/notice/CEN%2001_2026%20english%20.pdf#page=17'],['RRB · NTPC 06/2025, pp. 14–16','https://www.rrbcdg.gov.in/uploads/2025/06-NTPCG/062025NTPCG-ApplicationFAQs.pdf#page=15']])
@@ -112,7 +142,7 @@ export function searchExams(raw:string,t:Local){
  const words=q.split(/\s+/)
  const all=directory(t)
  if(!q||/^(exams?|exam presets?|exam photos?|परीक्षा|परीक्षाएँ)$/.test(q))return all
- const parts=words.filter(w=>!['exam','photo','signature','sign','size','image','and','upload','preset','requirements','kb','px','for','form','फोटो','फ़ोटो','परीक्षा','हस्ताक्षर','साइज़','का','की','के','लिए'].includes(w))
+ const parts=words.filter(w=>!['exam','photo','signature','sign','size','image','and','upload','preset','requirements','kb','px','for','form','फोटो','फ़ोटो','परीक्षा','हस्ताक्षर','सिग्नेचर','साइन','साइज़','का','की','के','लिए'].includes(w))
  if(!parts.length)return []
  return all.filter(e=>{
    const names=(e.name+' '+e.alias+' '+e.id+' '+e.edition+' '+e.region).toLowerCase().split(/[^\p{L}\p{M}\d]+/u)
